@@ -9,22 +9,22 @@
 | Tên nhóm | `Nhóm 3 con gián` |
 | Lớp / môn học | `67TTNT1` · Đại số tuyến tính CSE122 |
 | Nhóm trưởng | `Vũ Trang Anh · 2551260987` |
-| Thành viên 1 | `Vũ Trang Anh · 2551260987 · [Vai trò]` |
-| Thành viên 2 | `Vũ Ngọc Chinh · 2551260992 · [Vai trò]` |
-| Thành viên 3 | `Dương Thị Thảo · 2551261085 · [Vai trò]` |
+| Thành viên 1 | `Vũ Trang Anh · 2551260987 · SV1: Nhóm trưởng, Khách & Sinh viên, Thiết kế UI/UX & Responsive` |
+| Thành viên 2 | `Vũ Ngọc Chinh · 2551260992 · SV2: Giảng viên, JavaScript / Dữ liệu / Mock API & Review PR` |
+| Thành viên 3 | `Dương Thị Thảo · 2551261085 · SV3: Quản trị viên, Tích hợp điều hướng, Kiểm thử & Phát hành` |
 
 | Khoảng thời gian thực hiện | `[Ngày bắt đầu] — [Ngày bàn giao]` |
 
 ## 2. Vai trò chính
 
 | Vai trò | Người phụ trách | Trách nhiệm chính |
-
-| Nhóm trưởng / điều phối | `[Họ tên]` | Chốt phạm vi, chia việc, theo dõi tiến độ, tổng hợp tài liệu và kiểm tra bản bàn giao cuối |
-| Thiết kế UI/UX | `[Họ tên]` | Design system, màu sắc, nhân vật, layout 12 cột, responsive, dark mode và Canvas |
-| Frontend lõi | `[Họ tên]` | Header/footer, routing, session, dữ liệu mẫu, trang công khai và xác thực |
-| Công cụ học tập | `[Họ tên]` | Lab 2D/3D, máy tính ma trận, đề thi, tự luận, flashcards, Q&A và Tháp giải đố |
-| Chức năng vai trò | `[Họ tên]` | Sinh viên, giảng viên, quản trị, hồ sơ, cài đặt và thông báo |
-| Kiểm thử / bàn giao | `[Họ tên]` | Kiểm tra chức năng, quyền, responsive, accessibility, tài liệu và đóng gói |
+| --- | --- | --- |
+| Nhóm trưởng / điều phối | `Vũ Trang Anh (SV1)` | Chốt phạm vi, chia việc, theo dõi tiến độ, tổng hợp tài liệu và kiểm tra bản bàn giao cuối |
+| Thiết kế UI/UX & Responsive | `Vũ Trang Anh (SV1)` | Design system, màu sắc, nhân vật, layout 12 cột, responsive, dark mode và tài liệu Figma/Canvas |
+| Frontend lõi & Tích hợp | `Dương Thị Thảo (SV3)` | Header/footer (`main.js`), routing, session, phân quyền (`data-auth`, 403/404), xác thực và thông báo |
+| Dữ liệu & Công cụ học tập | `Vũ Ngọc Chinh (SV2)` | Mock API (`js/data.js`, `js/api.js`), thuật toán `js/matrix.js`, sao lưu JSON, review PR; phối hợp `Vũ Trang Anh` mảng Lab 2D/3D |
+| Chức năng theo vai trò | `Vũ Trang Anh` · `Vũ Ngọc Chinh` · `Dương Thị Thảo` | **SV1 (Vũ Trang Anh):** Khách & Sinh viên · **SV2 (Vũ Ngọc Chinh):** Giảng viên · **SV3 (Dương Thị Thảo):** Quản trị viên |
+| Kiểm thử / phát hành | `Dương Thị Thảo (SV3)` | Kiểm tra nhất quán toàn dự án, chức năng, quyền, responsive, accessibility, tài liệu và đóng gói bàn giao |
 
 ## 3. Nguyên tắc phối hợp
 
@@ -41,70 +41,70 @@
 
 | Màn hình | Nội dung | Phụ trách chính | Hỗ trợ / review |
 | --- | --- | --- | --- |
-| VS-01 | Trang chủ, hero 3D, nhân vật, khóa nổi bật | `[Họ tên]` | `[Họ tên]` |
-| VS-02 | Khóa học, tìm kiếm, lọc, accordion | `[Họ tên]` | `[Họ tên]` |
-| VS-03 | Lab 3D / 2D, preset, xoay, zoom | `[Họ tên]` | `[Họ tên]` |
-| VS-04 | Bài giảng, mô phỏng, hoàn thành | `[Họ tên]` | `[Họ tên]` |
-| VS-05 | Máy tính ma trận, Gauss, det, inverse, solve | `[Họ tên]` | `[Họ tên]` |
-| VS-06 | Đề kiểm tra, đồng hồ, nháp, nộp, kết quả | `[Họ tên]` | `[Họ tên]` |
-| VS-07 | Tự luận, nháp, gợi ý, nộp bài | `[Họ tên]` | `[Họ tên]` |
-| VS-08 | Flashcards, lật thẻ, phím Space | `[Họ tên]` | `[Họ tên]` |
-| VS-09 | Hỏi đáp, vote, trả lời, đáp án hay nhất | `[Họ tên]` | `[Họ tên]` |
-| VS-10 | Đăng nhập, demo, chuyển hướng theo vai trò | `[Họ tên]` | `[Họ tên]` |
-| VS-11 | Đăng ký, kiểm tra trùng, tạo tài khoản chờ duyệt | `[Họ tên]` | `[Họ tên]` |
-| VS-12 | Quên mật khẩu, thông báo trung lập | `[Họ tên]` | `[Họ tên]` |
-| VS-13 | Trang thiếu quyền | `[Họ tên]` | `[Họ tên]` |
-| VS-14 | Trang không tìm thấy | `[Họ tên]` | `[Họ tên]` |
-| VS-15 | Tiến độ sinh viên, KPI, biểu đồ, lịch sử | `[Họ tên]` | `[Họ tên]` |
-| VS-16 | Soạn bài giảng, nháp/xuất bản | `[Họ tên]` | `[Họ tên]` |
-| VS-17 | Quản lý bài tập và ngân hàng đề | `[Họ tên]` | `[Họ tên]` |
-| VS-18 | Chấm bài, nhận xét, mở lại, huỷ | `[Họ tên]` | `[Họ tên]` |
-| VS-19 | Thống kê lớp | `[Họ tên]` | `[Họ tên]` |
-| VS-20 | Quản lý người dùng | `[Họ tên]` | `[Họ tên]` |
-| VS-21 | Quản lý khóa học và chương | `[Họ tên]` | `[Họ tên]` |
-| VS-22 | Dashboard và cấu hình hệ thống | `[Họ tên]` | `[Họ tên]` |
-| VS-23 | Hồ sơ cá nhân | `[Họ tên]` | `[Họ tên]` |
-| VS-24 | Cài đặt và sao lưu JSON | `[Họ tên]` | `[Họ tên]` |
-| VS-25 | Thông báo | `[Họ tên]` | `[Họ tên]` |
-| VS-26 | Tháp giải đố và mở tầng | `[Họ tên]` | `[Họ tên]` |
+| VS-01 | Trang chủ, hero 3D, nhân vật, khóa nổi bật (`index.html`) | `Vũ Trang Anh (SV1)` | `Dương Thị Thảo` |
+| VS-02 | Khóa học, tìm kiếm, lọc, accordion (`courses.html`) | `Vũ Trang Anh (SV1)` | `Vũ Ngọc Chinh` |
+| VS-03 | Lab 3D / 2D, preset, xoay, zoom (`vector-visual.html`) | `Vũ Trang Anh (SV1)` | `Vũ Ngọc Chinh` |
+| VS-04 | Bài giảng, mô phỏng, hoàn thành (`lesson-view.html`) | `Vũ Trang Anh (SV1)` | `Vũ Ngọc Chinh` |
+| VS-05 | Máy tính ma trận, Gauss, det, inverse, solve (`matrix-practice.html`) | `Vũ Trang Anh (SV1)` | `Vũ Ngọc Chinh` |
+| VS-06 | Đề kiểm tra, đồng hồ, nháp, nộp, kết quả (`exam-taking.html`) | `Vũ Trang Anh (SV1)` | `Vũ Ngọc Chinh` |
+| VS-07 | Tự luận, nháp, gợi ý, nộp bài (`essay-practice.html`) | `Vũ Ngọc Chinh (SV2)` | `Vũ Trang Anh` |
+| VS-08 | Flashcards, lật thẻ, phím Space (`flashcards.html`) | `Vũ Trang Anh (SV1)` | `Dương Thị Thảo` |
+| VS-09 | Hỏi đáp, vote, trả lời, đáp án hay nhất (`qa.html`) | `Vũ Ngọc Chinh (SV2)` | `Vũ Trang Anh` |
+| VS-10 | Đăng nhập, demo, chuyển hướng theo vai trò (`login.html`) | `Dương Thị Thảo (SV3)` | `Vũ Trang Anh` |
+| VS-11 | Đăng ký, kiểm tra trùng, tạo tài khoản chờ duyệt (`register.html`) | `Dương Thị Thảo (SV3)` | `Vũ Ngọc Chinh` |
+| VS-12 | Quên mật khẩu, thông báo trung lập (`forgot-password.html`) | `Dương Thị Thảo (SV3)` | `Vũ Trang Anh` |
+| VS-13 | Trang thiếu quyền (`403.html`) | `Dương Thị Thảo (SV3)` | `Vũ Ngọc Chinh` |
+| VS-14 | Trang không tìm thấy (`404.html`) | `Dương Thị Thảo (SV3)` | `Vũ Trang Anh` |
+| VS-15 | Tiến độ sinh viên, KPI, biểu đồ, lịch sử (`my-progress.html`) | `Vũ Trang Anh (SV1)` | `Vũ Ngọc Chinh` |
+| VS-16 | Soạn bài giảng, nháp/xuất bản (`lesson-editor.html`) | `Vũ Ngọc Chinh (SV2)` | `Vũ Trang Anh` |
+| VS-17 | Quản lý bài tập và ngân hàng đề (`assignment-manager.html`) | `Vũ Ngọc Chinh (SV2)` | `Dương Thị Thảo` |
+| VS-18 | Chấm bài, nhận xét, mở lại, huỷ (`grading.html`) | `Vũ Ngọc Chinh (SV2)` | `Vũ Trang Anh` |
+| VS-19 | Thống kê lớp (`class-stats.html`) | `Vũ Ngọc Chinh (SV2)` | `Dương Thị Thảo` |
+| VS-20 | Quản lý người dùng (`admin-users.html`) | `Dương Thị Thảo (SV3)` | `Vũ Ngọc Chinh` |
+| VS-21 | Quản lý khóa học và chương (`admin-courses.html`) | `Dương Thị Thảo (SV3)` | `Vũ Ngọc Chinh` |
+| VS-22 | Dashboard và cấu hình hệ thống (`admin-dashboard.html`) | `Dương Thị Thảo (SV3)` | `Vũ Trang Anh` |
+| VS-23 | Hồ sơ cá nhân (`profile.html`) | `Vũ Trang Anh (SV1)` | `Dương Thị Thảo` |
+| VS-24 | Cài đặt và sao lưu JSON (`settings.html`) | `Vũ Ngọc Chinh (SV2)` | `Dương Thị Thảo` |
+| VS-25 | Thông báo (`notifications.html`) | `Dương Thị Thảo (SV3)` | `Vũ Trang Anh` |
+| VS-26 | Tháp giải đố và mở tầng (`puzzle-tower.html`) | `Vũ Ngọc Chinh (SV2)` | `Vũ Trang Anh` |
 
 ## 5. Phân công theo hạng mục kỹ thuật
 
 | Hạng mục | Phụ trách | Việc cần hoàn thành |
 | --- | --- | --- |
-| Design system | `[Họ tên]` | Màu, typography, spacing, radius, focus, dark mode |
-| Layout 12 cột | `[Họ tên]` | Grid desktop/tablet/mobile, gutter 18, margin 22 |
-| Header/footer | `[Họ tên]` | Nav theo vai trò, mobile menu, chuông, tài khoản |
-| Session và phân quyền | `[Họ tên]` | `data-auth`, `next`, 403, kiểm tra lúc ghi dữ liệu |
-| Dữ liệu mẫu | `[Họ tên]` | Collection, ID liên kết, reset, backup |
-| Mô phỏng 2D/3D | `[Họ tên]` | Canvas/WebGL, fallback, preset, tương tác |
-| Máy tính ma trận | `[Họ tên]` | Fraction, Gauss, hạng, det, inverse, solve |
-| Trạng thái giao diện | `[Họ tên]` | Loading, empty, error, disabled, success, pending |
-| Accessibility | `[Họ tên]` | Focus, label, aria, keyboard, reduced motion |
-| Tài liệu thiết kế | `[Họ tên]` | Sitemap, flow, screen list, wireframe, CSV, Canvas |
-| Kiểm thử | `[Họ tên]` | Ma trận vai trò × màn hình × viewport |
+| Design system | `Vũ Trang Anh (SV1)` | Màu, typography, spacing, radius, focus, dark mode |
+| Layout 12 cột | `Vũ Trang Anh (SV1)` | Grid desktop/tablet/mobile, gutter 18, margin 22 |
+| Header/footer | `Dương Thị Thảo (SV3)` | Nav theo vai trò, mobile menu, chuông, tài khoản |
+| Session và phân quyền | `Dương Thị Thảo (SV3)` | `data-auth`, `next`, 403, kiểm tra lúc ghi dữ liệu |
+| Dữ liệu mẫu & Mock API | `Vũ Ngọc Chinh (SV2)` | Collection (`js/data.js`, `js/api.js`), ID liên kết, reset, backup |
+| Mô phỏng 2D/3D | `Vũ Trang Anh (SV1)` · `Vũ Ngọc Chinh (SV2)` | Canvas/WebGL (`gl3d.js`, `sim2d.js`), fallback, preset, tương tác |
+| Máy tính ma trận | `Vũ Ngọc Chinh (SV2)` · `Vũ Trang Anh (SV1)` | Thuật toán Fraction, Gauss, hạng, det, inverse, solve (`matrix.js`) & UI `VS-05` |
+| Trạng thái giao diện | `Dương Thị Thảo (SV3)` · `Cả nhóm` | Loading, empty, error, disabled, success, pending |
+| Accessibility | `Dương Thị Thảo (SV3)` | Focus, label, aria, keyboard, reduced motion |
+| Tài liệu thiết kế | `Vũ Trang Anh (SV1)` | Sitemap, flow, screen list, wireframe, CSV, Canvas |
+| Kiểm thử & Phát hành | `Dương Thị Thảo (SV3)` · `Vũ Ngọc Chinh (SV2)` | Ma trận vai trò × màn hình × viewport, review PR và chốt bản phát hành |
 
 ## 6. Trách nhiệm theo vai trò người dùng
 
-### Khách
+### Khách — `Vũ Trang Anh (SV1)`
 
 - Phụ trách kiểm tra mọi trang công khai không cần đăng nhập.
 - Xác nhận thao tác ghi dữ liệu đều yêu cầu đăng nhập đúng lúc.
 - Kiểm tra empty state khi tìm kiếm không có kết quả hoặc ID không tồn tại.
 
-### Sinh viên
+### Sinh viên — `Vũ Trang Anh (SV1)`
 
 - Kiểm tra đăng nhập, hoàn thành bài, làm đề, nộp tự luận và lưu tiến độ.
 - Xác nhận bài nháp và kết quả không bị mất khi tải lại trang.
-- Kiểm tra hồ sơ, cài đặt, thông báo và xuất/nhập JSON.
+- Kiểm tra hồ sơ, cài đặt, thông báo và xuất/nhập JSON (phối hợp `Vũ Ngọc Chinh` & `Dương Thị Thảo`).
 
-### Giảng viên
+### Giảng viên — `Vũ Ngọc Chinh (SV2)`
 
 - Kiểm tra soạn bài, xuất bản, quản lý câu hỏi và giao bài.
 - Chấm thử bài trắc nghiệm và tự luận.
 - Xác nhận mở lại bài, huỷ bài và thống kê cập nhật đúng.
 
-### Quản trị viên
+### Quản trị viên — `Dương Thị Thảo (SV3)`
 
 - Kiểm tra duyệt/từ chối, khoá/mở khoá và tạo người dùng.
 - Kiểm tra CRUD khóa/chương, sắp xếp, lưu trữ và xoá cascade.
@@ -124,18 +124,28 @@
 
 | Hạng mục | Kiểm tra | Người thực hiện |
 | --- | --- | --- |
-| Khách | Mở các trang công khai, lọc, tìm kiếm, học thử | `[Họ tên]` |
-| Sinh viên | Đăng nhập, hoàn thành bài, làm đề, nộp bài, xem tiến độ | `[Họ tên]` |
-| Giảng viên | Soạn bài, giao bài, chấm điểm, thống kê | `[Họ tên]` |
-| Quản trị | Quản lý user/course, duyệt, reset, backup | `[Họ tên]` |
-| Desktop 1440px | Không tràn ngang, đủ nội dung, hover/focus | `[Họ tên]` |
-| Tablet 768px | Grid và menu đúng, bảng cuộn trong khung | `[Họ tên]` |
-| Mobile 390px | Không tràn ngang, chạm được, thứ tự nội dung hợp lý | `[Họ tên]` |
-| Dark mode | Chữ, nền, border, form và biểu đồ đọc được | `[Họ tên]` |
-| Keyboard | Tab, Enter, Space, Esc và focus quay lại | `[Họ tên]` |
-| JSON | Xuất, nhập sai tệp, nhập đúng, xác nhận ghi đè | `[Họ tên]` |
+| Khách | Mở các trang công khai, lọc, tìm kiếm, học thử | `Vũ Trang Anh (SV1)` |
+| Sinh viên | Đăng nhập, hoàn thành bài, làm đề, nộp bài, xem tiến độ | `Vũ Trang Anh (SV1)` |
+| Giảng viên | Soạn bài, giao bài, chấm điểm, thống kê | `Vũ Ngọc Chinh (SV2)` |
+| Quản trị | Quản lý user/course, duyệt, reset, backup | `Dương Thị Thảo (SV3)` |
+| Desktop 1440px | Không tràn ngang, đủ nội dung, hover/focus | `Vũ Trang Anh (SV1)` |
+| Tablet 768px | Grid và menu đúng, bảng cuộn trong khung | `Vũ Trang Anh (SV1)` |
+| Mobile 390px | Không tràn ngang, chạm được, thứ tự nội dung hợp lý | `Vũ Trang Anh (SV1)` |
+| Dark mode | Chữ, nền, border, form và biểu đồ đọc được | `Dương Thị Thảo (SV3)` |
+| Keyboard | Tab, Enter, Space, Esc và focus quay lại | `Dương Thị Thảo (SV3)` |
+| JSON | Xuất, nhập sai tệp, nhập đúng, xác nhận ghi đè | `Vũ Ngọc Chinh (SV2)` |
 
-## 9. Checklist bàn giao cuối
+## 9. Minh chứng bắt buộc theo học phần CSE122 (OBS & Git)
+
+Mỗi thành viên tự hoàn thành ít nhất 1 luồng end-to-end (**Figma/Canva → HTML → CSS → JS → Mock API → Responsive → Git branch/PR → Video OBS giảng giải + làm lại được**):
+
+| Thành viên | Mã SV | Mảng chính & Chéo | Quy ước tên video OBS | Nhánh Git gợi ý |
+| --- | --- | --- | --- | --- |
+| `Vũ Trang Anh` | `2551260987` | **SV1:** Khách + Sinh viên (`VS-01..06, 08, 15, 23`); Design system, Responsive, Tài liệu thiết kế | `SV1-01-ten-man-hinh.mp4` | `feature/sv1-*` |
+| `Vũ Ngọc Chinh` | `2551260992` | **SV2:** Giảng viên (`VS-16..19`) + Mở rộng & JS/Dữ liệu (`VS-07, 09, 24, 26`); Mock API, Review PR | `SV2-01-ten-man-hinh.mp4` | `feature/sv2-*` |
+| `Dương Thị Thảo` | `2551261085` | **SV3:** Quản trị viên (`VS-20..22`) + Tích hợp & Dùng chung (`VS-10..14, 25`); Điều hướng, Phân quyền, Kiểm thử | `SV3-01-ten-man-hinh.mp4` | `feature/sv3-*` |
+
+## 10. Checklist bàn giao cuối
 
 - [ ] Đủ 26 màn hình và 14 luồng người dùng.
 - [ ] Mỗi màn hình có trạng thái mặc định và ít nhất một trạng thái biên.
@@ -144,9 +154,10 @@
 - [ ] Responsive 390/768/1440px không tràn ngang.
 - [ ] Dark mode không có chữ mất tương phản.
 - [ ] Nút vô hiệu hóa có thông điệp và điều kiện mở.
-- [ ] Tài liệu phân công đã điền đủ tên và người phụ trách.
+- [x] Tài liệu phân công đã điền đủ tên và người phụ trách.
+- [ ] Đủ video OBS giảng giải cho từng màn hình đã duyệt và cập nhật khai báo AI (`docs/ai-usage-report.md`).
 
-## 10. Tài liệu liên quan
+## 11. Tài liệu liên quan
 
 - [Đề xuất dự án](project-proposal.md)
 - [Bảng kiểm kê màn hình](screen-list.md)
