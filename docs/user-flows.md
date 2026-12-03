@@ -381,23 +381,3 @@ Sao lưu gồm 12 collection: `users`, `courses`, `chapters`, `lessons`, `assign
 | Lỗi JavaScript toàn cục | `data-js-error` trên `<html>` | Dùng thông báo lỗi thay vì trang trắng |
 | Lỗi localStorage/quota | Thông báo lỗi tại thao tác | Không ghi một phần dữ liệu |
 
-## 16. Bảng tóm tắt để đưa vào Figma/Canvas
-
-| Luồng | Điểm bắt đầu | Điểm kết thúc | Nhánh lỗi chính | Dữ liệu thay đổi |
-| --- | --- | --- | --- | --- |
-| UF-01 | VS-01 | VS-02/03/04/05/08/09 | Empty tìm kiếm, ID không tồn tại | Không |
-| UF-02 | VS-10 | VS-15/16/22 | Sai khoá, pending, rejected, locked | `vs_session_v1` |
-| UF-03 | VS-11 | VS-10/20 | Form lỗi, email trùng | `users` |
-| UF-04 | VS-12 | VS-12 success | Email không hợp lệ | Không |
-| UF-05 | VS-04 | VS-15 | Chưa đăng nhập | `completedLessons` |
-| UF-06 | VS-05 | VS-05 result | Ô nhập sai, suy biến | Không |
-| UF-07 | VS-06 | VS-06 result/VS-15 | Hết giờ, nháp, huỷ | `submissions`, `sessionStorage` |
-| UF-08 | VS-07 | VS-07/VS-18 | Bài quá ngắn | `submissions`, draft localStorage |
-| UF-09 | VS-08 | VS-08 | Bộ lọc rỗng | Flashcard state |
-| UF-10 | VS-09 | VS-09 | Chưa đăng nhập, câu đã xoá | `qa`, answers, votes |
-| UF-11 | VS-16 | VS-19 | Validation, xác nhận xoá | `lessons`, `assignments`, `exams`, `submissions` |
-| UF-12 | VS-22 | VS-20/21/22 | Tự xoá, cascade, reset | Toàn bộ mock DB |
-| UF-13 | VS-24 | VS-10 | JSON sai, quota, huỷ | Toàn bộ mock DB |
-| UF-14 | Bất kỳ | VS-10/13/14 | Sai quyền, sai route | Không |
-
-Tài liệu liên quan: [Sơ đồ trang](sitemap.md) · [Wireframe](wireframes.md) · [Trạng thái](states.md) · [Hướng dẫn Figma/Canvas](figma-canvas-guide.md).

@@ -34,11 +34,9 @@ Khi có, dán link vào dòng dưới:
 [Chưa có link Figma]
 
 5. LINK QODER CANVAS CÔNG KHAI
-Chưa có link vì chưa xuất bản Canvas.
-Khi có, dán link vào dòng dưới:
-[Chưa có link Qoder Canvas]
+https://chinh28307.github.io/cse122-vectorspace-team2/vectorspace-canvas.html
 
 Ghi chú:
-- Trong Qoder Canvas, dùng Publish → Copy link để tạo link chia sẻ nếu tài khoản Teams/Enterprise hỗ trợ.
-- Không thay các dòng “Chưa có link” bằng URL giả hoặc link localhost vì người nhận không thể mở được trên máy khác.
-- Khi gửi bản HTML/ZIP, người nhận cần tải về và giải nén trước khi mở.
+- Link bản chạy giao diện (Web Demo): [https://chinh28307.github.io/cse122-vectorspace-team2/vectorspace-canvas.html](https://chinh28307.github.io/cse122-vectorspace-team2/vectorspace-canvas.html)
+
+- Link mã nguồn (GitHub): [https://github.com/Chinh28307/cse122-vectorspace-team2/blob/main/vectorspace-canvas.html](https://github.com/Chinh28307/cse122-vectorspace-team2/blob/main/vectorspace-canvas.html)

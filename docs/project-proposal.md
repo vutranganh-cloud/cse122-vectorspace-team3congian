@@ -1,8 +1,8 @@
 # Đề xuất dự án VectorSpace
 
-**Môn học:** Đại số tuyến tính · CSE122  
-**Phiên bản tài liệu:** v1.0 · 27/11/2026  
-**Sản phẩm:** Website hỗ trợ học và giảng dạy Đại số tuyến tính bằng hình ảnh, mô phỏng và bài tập tương tác.
+Môn học:Đại số tuyến tính · CSE122  
+Phiên bản tài liệu: v1.0 · 27/11/2026  
+Sản phẩm: Website hỗ trợ học và giảng dạy Đại số tuyến tính bằng hình ảnh, mô phỏng và bài tập tương tác.
 
  1. Tóm tắt dự án
 
@@ -180,7 +180,7 @@ Ngoài ra, giảng viên cần một công cụ để soạn nội dung, giao b�
 - Thêm đề kiểm tra, tự luận, flashcards và hỏi đáp.
 - Hoàn thiện tiến độ và Tháp giải đố.
 
-### Giai đoạn 3 — Vai trò chuyên sâu
+# Giai đoạn 3 — Vai trò chuyên sâu
 
 - Hoàn thiện chức năng giảng viên.
 - Hoàn thiện chức năng quản trị.

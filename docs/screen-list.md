@@ -37,13 +37,13 @@ Bảng trạng thái dùng các ký hiệu: **L** đang tải, **E** rỗng, **E
 ## 3. Nhóm Sinh viên
 
 | ID | Màn hình | File | Quyền | Nội dung chính | Component / trạng thái bắt buộc |
-| --- | --- | --- | --- | --- | --- |
+
 | VS-15 | Tiến độ của tôi | `my-progress.html` | SV | 4 KPI, biểu đồ điểm, tiến độ bài giảng, lịch sử nộp và phản hồi | KPI, chart, progress, filter, table; L/E/OK/P/X |
 
 ## 4. Nhóm Giảng viên / Quản trị
 
 | ID | Màn hình | File | Quyền | Nội dung chính | Component / trạng thái bắt buộc |
-| --- | --- | --- | --- | --- | --- |
+
 | VS-16 | Soạn bài giảng | `lesson-editor.html` | GV | CRUD bài giảng, chương, nháp/xuất bản, mô phỏng, xem trước | Split editor, form, preview, dialog; L/E/ERR/D/OK/P |
 | VS-17 | Bài tập & ngân hàng đề | `assignment-manager.html` | GV | CRUD bài tập/đề, trạng thái mở/đóng, câu hỏi MCQ/tự luận | Tabs, form, question editor, list; L/E/ERR/D/OK |
 | VS-18 | Chấm bài & phản hồi | `grading.html` | GV | Hàng chờ, tìm kiếm/lọc, điểm gợi ý, nhận xét, mở lại, bài huỷ | Filter, table, detail panel, score input; L/E/ERR/D/OK/P/X |
@@ -52,7 +52,7 @@ Bảng trạng thái dùng các ký hiệu: **L** đang tải, **E** rỗng, **E
 ## 5. Nhóm Quản trị viên
 
 | ID | Màn hình | File | Quyền | Nội dung chính | Component / trạng thái bắt buộc |
-| --- | --- | --- | --- | --- | --- |
+
 | VS-20 | Quản lý tài khoản | `admin-users.html` | AD | Duyệt/từ chối, khoá/mở, tạo/xoá tài khoản, lọc vai trò/trạng thái | Filter, table, dialog, confirm; L/E/ERR/D/OK/P/R |
 | VS-21 | Khóa học & chương | `admin-courses.html` | AD | CRUD khóa/chương, sắp xếp, lưu trữ, xoá cascade | Tabs, card list, reorder, dialog; L/E/ERR/D/OK |
 | VS-22 | Tổng quan hệ thống | `admin-dashboard.html` | AD | KPI toàn hệ thống, biểu đồ vai trò/bài nộp, nhật ký, công tắc hệ thống, reset dữ liệu | KPI, chart, activity, switch, danger action; L/E/ERR/D/OK |
@@ -60,7 +60,7 @@ Bảng trạng thái dùng các ký hiệu: **L** đang tải, **E** rỗng, **E
 ## 6. Nhóm dùng chung
 
 | ID | Màn hình | File | Quyền | Nội dung chính | Component / trạng thái bắt buộc |
-| --- | --- | --- | --- | --- | --- |
+
 | VS-23 | Hồ sơ cá nhân | `profile.html` | LOGIN | Xem/sửa họ tên, email, tiểu sử, đổi mật khẩu | Profile header, form, avatar; L/E/ERR/OK |
 | VS-24 | Cài đặt | `settings.html` | LOGIN | Theme, giảm chuyển động, thông báo, xuất/nhập JSON, reset, đăng xuất | Settings row, switch, segmented, backup status; L/E/ERR/D/OK |
 | VS-25 | Thông báo | `notifications.html` | LOGIN | Danh sách, lọc loại, đánh dấu đã đọc/tất cả, badge chuông | Filter, notification item; L/E/OK |
@@ -68,7 +68,7 @@ Bảng trạng thái dùng các ký hiệu: **L** đang tải, **E** rỗng, **E
 ## 7. Ma trận trạng thái theo màn hình
 
 | ID | L | E | ERR | D | P | R | OK | X | Ghi chú triển khai |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+
 | VS-01 | — | C | C | — | — | — | — | — | Dữ liệu mock nạp đồng bộ; lỗi JS toàn cục |
 | VS-02 | — | C | C | — | — | — | — | — | Empty khi tìm/lọc không có kết quả |
 | VS-03 | C | — | C | C | — | — | — | — | Lỗi ma trận/kích thước hiển thị inline |

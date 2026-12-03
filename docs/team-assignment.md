@@ -1,25 +1,24 @@
 # Phân công nhóm — VectorSpace
 
 **Phiên bản:** v1.0 · 27/11/2026  
-**Cách dùng:** thay `[Họ tên]`, `[MSSV]` và `[Vai trò]` bằng thông tin thật. Một thành viên có thể đảm nhiệm nhiều vai trò nếu nhóm có ít người.
 
 ## 1. Thông tin nhóm
 
 | Hạng mục | Nội dung |
-| --- | --- |
-| Tên nhóm | `[Tên nhóm]` |
-| Lớp / môn học | `[Lớp]` · Đại số tuyến tính CSE122 |
-| Nhóm trưởng | `[Họ tên] · [MSSV]` |
-| Thành viên 1 | `[Họ tên] · [MSSV] · [Vai trò]` |
-| Thành viên 2 | `[Họ tên] · [MSSV] · [Vai trò]` |
-| Thành viên 3 | `[Họ tên] · [MSSV] · [Vai trò]` |
-| Thành viên khác | `[Họ tên] · [MSSV] · [Vai trò]` |
+
+| Tên nhóm | `Nhóm 3 con gián` |
+| Lớp / môn học | `67TTNT1` · Đại số tuyến tính CSE122 |
+| Nhóm trưởng | `Vũ Trang Anh · 2551260987` |
+| Thành viên 1 | `Vũ Trang Anh · 2551260987 · [Vai trò]` |
+| Thành viên 2 | `Vũ Ngọc Chinh · 2551260992 · [Vai trò]` |
+| Thành viên 3 | `Dương Thị Thảo · 2551261085 · [Vai trò]` |
+
 | Khoảng thời gian thực hiện | `[Ngày bắt đầu] — [Ngày bàn giao]` |
 
 ## 2. Vai trò chính
 
 | Vai trò | Người phụ trách | Trách nhiệm chính |
-| --- | --- | --- |
+
 | Nhóm trưởng / điều phối | `[Họ tên]` | Chốt phạm vi, chia việc, theo dõi tiến độ, tổng hợp tài liệu và kiểm tra bản bàn giao cuối |
 | Thiết kế UI/UX | `[Họ tên]` | Design system, màu sắc, nhân vật, layout 12 cột, responsive, dark mode và Canvas |
 | Frontend lõi | `[Họ tên]` | Header/footer, routing, session, dữ liệu mẫu, trang công khai và xác thực |
@@ -84,7 +83,6 @@
 | Accessibility | `[Họ tên]` | Focus, label, aria, keyboard, reduced motion |
 | Tài liệu thiết kế | `[Họ tên]` | Sitemap, flow, screen list, wireframe, CSV, Canvas |
 | Kiểm thử | `[Họ tên]` | Ma trận vai trò × màn hình × viewport |
-| Đóng gói | `[Họ tên]` | HTML độc lập, ZIP, hướng dẫn mở bằng VS Code |
 
 ## 6. Trách nhiệm theo vai trò người dùng
 
@@ -146,8 +144,6 @@
 - [ ] Responsive 390/768/1440px không tràn ngang.
 - [ ] Dark mode không có chữ mất tương phản.
 - [ ] Nút vô hiệu hóa có thông điệp và điều kiện mở.
-- [ ] Có hướng dẫn chạy bằng VS Code và Live Server.
-- [ ] Có bản Canvas/HTML gửi được cho người khác.
 - [ ] Tài liệu phân công đã điền đủ tên và người phụ trách.
 
 ## 10. Tài liệu liên quan
