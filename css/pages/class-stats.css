@@ -1,0 +1,13 @@
+.cs-charts { display: grid; grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr)); gap: 16px; }
+    .cs-charts > * { grid-column: span 6; }
+    @media (max-width: 860px) { .cs-charts > :nth-child(n) { grid-column: 1 / -1; } }
+    .cs-chart-box { height: 230px; }
+    .diff-row { padding: 10px 0; border-bottom: 1px dashed var(--line); }
+    .diff-row:last-child { border-bottom: 0; }
+    .diff-row .q { font-size: 13px; line-height: 1.5; }
+    .rate-pill { font-family: var(--mono); font-weight: 600; font-size: 12.5px; }
+    .prog-xs { height: 6px; }
+    .student-weak { color: var(--danger); }
+    .cs-split > :first-child { grid-column: span 7; }
+    .cs-split > :last-child { grid-column: span 5; }
+    @media (max-width: 900px) { .cs-split > :nth-child(n) { grid-column: 1 / -1; } }

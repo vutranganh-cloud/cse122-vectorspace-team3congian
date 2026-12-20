@@ -1,6 +1,6 @@
 # Bảng kiểm kê màn hình — VectorSpace
 
-Phiên bản bàn giao: **v1.1 · 26/11/2026**. Nguồn sự thật: 25 tệp HTML trong thư mục gốc `vectorspace/`. Mã màn hình `VS-xx` được dùng nhất quán cho Figma, Canvas và tài liệu kiểm thử.
+Phiên bản bàn giao: **v1.2 · 20/12/2026**. Nguồn sự thật: 26 màn hình ứng dụng trong `pages/`. Mã màn hình `VS-xx` được dùng nhất quán cho Figma, Canvas và tài liệu kiểm thử.
 
 ## 1. Quy ước kiểm kê
 
@@ -19,51 +19,52 @@ Bảng trạng thái dùng các ký hiệu: **L** đang tải, **E** rỗng, **E
 
 | ID | Màn hình | File | Quyền | Nội dung chính | Component / trạng thái bắt buộc |
 | --- | --- | --- | --- | --- | --- |
-| VS-01 | Trang chủ | `index.html` | C | Hero + lab 3D thu nhỏ, số liệu, 5 nhân vật, 3 cách học, ứng dụng, khóa nổi bật, Q&A, tài khoản demo | Hero canvas, crew card, course card, Q&A preview; E nếu danh sách trống; ERR toàn cục |
-| VS-02 | Khóa học | `courses.html` | C | Tìm kiếm, lọc trạng thái, thẻ khóa, chương và bài giảng, tiến độ | Search, filter, card, accordion; E không có kết quả |
-| VS-03 | Phòng lab 3D | `vector-visual.html` | C | 2 không gian: vector/biến đổi 2×2 và thí nghiệm 3×3; xoay, zoom, preset, diện tích/thể tích | Canvas, toolbar, parameter panel, formula; L nạp engine; ERR dữ liệu không hợp lệ |
-| VS-04 | Bài giảng | `lesson-view.html?id=` | C; ghi tiến độ cần SV | Mục tiêu, nội dung HTML, mô phỏng nhúng, bài trước/sau, đánh dấu hoàn thành | Article, simulation, progress CTA; E bài không tồn tại; ERR bài bị lỗi |
-| VS-05 | Máy tính ma trận | `matrix-practice.html` | C | Nhập phân số, Gauss từng bước, hạng, det, nghịch đảo, giải hệ Ax = b | Matrix input, operation tabs, step timeline; ERR từng ô; L khi tính; D thao tác không hợp lệ |
-| VS-06 | Làm đề kiểm tra | `exam-taking.html` | C; lưu kết quả cần SV | Giới thiệu, đồng hồ, câu hỏi, bảng trả lời, nộp, huỷ, khôi phục nháp, kết quả | Intro, timer, question card, palette, result; L/P/ERR/D/OK/X |
-| VS-07 | Tự luận luyện câu khó | `essay-practice.html` | C; nộp cần SV | 8 câu tự luận, 3 mức độ, nháp, gợi ý, đáp án mẫu, nộp bài | Filter, prompt, editor, solution; L/P/ERR/D |
-| VS-08 | Flashcards | `flashcards.html` | C | 14 thẻ, lật thẻ, đánh dấu nhớ/ôn, lọc chủ đề, phím Space | Flashcard, filter, progress; E bộ lọc rỗng |
-| VS-09 | Hỏi đáp | `qa.html`, `qa.html#/id` | C; hỏi/trả lời cần login | Danh sách, tìm kiếm, tag, chi tiết, vote, trả lời, chọn đáp án hay nhất | Q&A item, answer, composer; E chưa có câu hỏi; ERR bài bị xoá |
-| VS-10 | Đăng nhập | `login.html?next=&as=` | C | Email/mật khẩu, ghi nhớ, quên mật khẩu, tài khoản demo, chuyển hướng theo vai trò | Auth split, field, demo account; L nút; ERR sai khoá/chờ duyệt/bị từ chối |
-| VS-11 | Đăng ký | `register.html` | C | Tạo tài khoản SV/GV, kiểm tra trùng, đồng ý điều khoản, chờ duyệt | Auth split, field row, select, checkbox; L/P/ERR/OK |
-| VS-12 | Quên mật khẩu | `forgot-password.html` | C | Nhập email, gửi liên kết giả lập, xác nhận | Auth split, field, success state; L/ERR/OK |
-| VS-13 | 403 — thiếu quyền | `403.html?need=` | ALL | Thông báo vai trò cần thiết, về trang chủ, đổi tài khoản | Error page, mascot, notice; R |
-| VS-14 | 404 — không tìm thấy | `404.html` | ALL | Thông báo đường dẫn không tồn tại, CTA khóa học/hỏi đáp | Error page, mascot, formula; ERR |
+| VS-01 | Trang chủ | `pages/index.html` | C | Hero + lab 3D thu nhỏ, số liệu, 5 nhân vật, 3 cách học, ứng dụng, khóa nổi bật, Q&A, tài khoản demo | Hero canvas, crew card, course card, Q&A preview; E nếu danh sách trống; ERR toàn cục |
+| VS-02 | Khóa học | `pages/courses.html` | C | Tìm kiếm, lọc trạng thái, thẻ khóa, chương và bài giảng, tiến độ | Search, filter, card, accordion; E không có kết quả |
+| VS-03 | Phòng lab 3D | `pages/vector-visual.html` | C | 2 không gian: vector/biến đổi 2×2 và thí nghiệm 3×3; xoay, zoom, preset, diện tích/thể tích | Canvas, toolbar, parameter panel, formula; L nạp engine; ERR dữ liệu không hợp lệ |
+| VS-04 | Bài giảng | `pages/lesson-view.html?id=` | C; ghi tiến độ cần SV | Mục tiêu, nội dung HTML, mô phỏng nhúng, bài trước/sau, đánh dấu hoàn thành | Article, simulation, progress CTA; E bài không tồn tại; ERR bài bị lỗi |
+| VS-05 | Máy tính ma trận | `pages/matrix-practice.html` | C | Nhập phân số, Gauss từng bước, hạng, det, nghịch đảo, giải hệ Ax = b | Matrix input, operation tabs, step timeline; ERR từng ô; L khi tính; D thao tác không hợp lệ |
+| VS-06 | Làm đề kiểm tra | `pages/exam-taking.html` | C; lưu kết quả cần SV | Giới thiệu, đồng hồ, câu hỏi, bảng trả lời, nộp, huỷ, khôi phục nháp, kết quả | Intro, timer, question card, palette, result; L/P/ERR/D/OK/X |
+| VS-07 | Tự luận luyện câu khó | `pages/essay-practice.html` | C; nộp cần SV | 8 câu tự luận, 3 mức độ, nháp, gợi ý, đáp án mẫu, nộp bài | Filter, prompt, editor, solution; L/P/ERR/D |
+| VS-08 | Flashcards | `pages/flashcards.html` | C | 14 thẻ, lật thẻ, đánh dấu nhớ/ôn, lọc chủ đề, phím Space | Flashcard, filter, progress; E bộ lọc rỗng |
+| VS-26 | Tháp giải đố | `pages/puzzle-tower.html` | C | Giải đố toán theo tầng, mở khóa và theo dõi tiến độ | Puzzle board, hint, progress; E khi chưa mở tầng |
+| VS-09 | Hỏi đáp | `pages/qa.html`, `pages/qa.html#/id` | C; hỏi/trả lời cần login | Danh sách, tìm kiếm, tag, chi tiết, vote, trả lời, chọn đáp án hay nhất | Q&A item, answer, composer; E chưa có câu hỏi; ERR bài bị xoá |
+| VS-10 | Đăng nhập | `pages/login.html?next=&as=` | C | Email/mật khẩu, ghi nhớ, quên mật khẩu, tài khoản demo, chuyển hướng theo vai trò | Auth split, field, demo account; L nút; ERR sai khoá/chờ duyệt/bị từ chối |
+| VS-11 | Đăng ký | `pages/register.html` | C | Tạo tài khoản SV/GV, kiểm tra trùng, đồng ý điều khoản, chờ duyệt | Auth split, field row, select, checkbox; L/P/ERR/OK |
+| VS-12 | Quên mật khẩu | `pages/forgot-password.html` | C | Nhập email, gửi liên kết giả lập, xác nhận | Auth split, field, success state; L/ERR/OK |
+| VS-13 | 403 — thiếu quyền | `pages/403.html?need=` | ALL | Thông báo vai trò cần thiết, về trang chủ, đổi tài khoản | Error page, mascot, notice; R |
+| VS-14 | 404 — không tìm thấy | `pages/404.html` | ALL | Thông báo đường dẫn không tồn tại, CTA khóa học/hỏi đáp | Error page, mascot, formula; ERR |
 
 ## 3. Nhóm Sinh viên
 
 | ID | Màn hình | File | Quyền | Nội dung chính | Component / trạng thái bắt buộc |
 
-| VS-15 | Tiến độ của tôi | `my-progress.html` | SV | 4 KPI, biểu đồ điểm, tiến độ bài giảng, lịch sử nộp và phản hồi | KPI, chart, progress, filter, table; L/E/OK/P/X |
+| VS-15 | Tiến độ của tôi | `pages/my-progress.html` | SV | 4 KPI, biểu đồ điểm, tiến độ bài giảng, lịch sử nộp và phản hồi | KPI, chart, progress, filter, table; L/E/OK/P/X |
 
 ## 4. Nhóm Giảng viên / Quản trị
 
 | ID | Màn hình | File | Quyền | Nội dung chính | Component / trạng thái bắt buộc |
 
-| VS-16 | Soạn bài giảng | `lesson-editor.html` | GV | CRUD bài giảng, chương, nháp/xuất bản, mô phỏng, xem trước | Split editor, form, preview, dialog; L/E/ERR/D/OK/P |
-| VS-17 | Bài tập & ngân hàng đề | `assignment-manager.html` | GV | CRUD bài tập/đề, trạng thái mở/đóng, câu hỏi MCQ/tự luận | Tabs, form, question editor, list; L/E/ERR/D/OK |
-| VS-18 | Chấm bài & phản hồi | `grading.html` | GV | Hàng chờ, tìm kiếm/lọc, điểm gợi ý, nhận xét, mở lại, bài huỷ | Filter, table, detail panel, score input; L/E/ERR/D/OK/P/X |
-| VS-19 | Thống kê lớp học | `class-stats.html` | GV | KPI lớp, phổ điểm, điểm trung bình theo bài, tiến độ sinh viên, câu hỏi khó nhất | KPI, chart, table; L/E/ERR |
+| VS-16 | Soạn bài giảng | `pages/lesson-editor.html` | GV | CRUD bài giảng, chương, nháp/xuất bản, mô phỏng, xem trước | Split editor, form, preview, dialog; L/E/ERR/D/OK/P |
+| VS-17 | Bài tập & ngân hàng đề | `pages/assignment-manager.html` | GV | CRUD bài tập/đề, trạng thái mở/đóng, câu hỏi MCQ/tự luận | Tabs, form, question editor, list; L/E/ERR/D/OK |
+| VS-18 | Chấm bài & phản hồi | `pages/grading.html` | GV | Hàng chờ, tìm kiếm/lọc, điểm gợi ý, nhận xét, mở lại, bài huỷ | Filter, table, detail panel, score input; L/E/ERR/D/OK/P/X |
+| VS-19 | Thống kê lớp học | `pages/class-stats.html` | GV | KPI lớp, phổ điểm, điểm trung bình theo bài, tiến độ sinh viên, câu hỏi khó nhất | KPI, chart, table; L/E/ERR |
 
 ## 5. Nhóm Quản trị viên
 
 | ID | Màn hình | File | Quyền | Nội dung chính | Component / trạng thái bắt buộc |
 
-| VS-20 | Quản lý tài khoản | `admin-users.html` | AD | Duyệt/từ chối, khoá/mở, tạo/xoá tài khoản, lọc vai trò/trạng thái | Filter, table, dialog, confirm; L/E/ERR/D/OK/P/R |
-| VS-21 | Khóa học & chương | `admin-courses.html` | AD | CRUD khóa/chương, sắp xếp, lưu trữ, xoá cascade | Tabs, card list, reorder, dialog; L/E/ERR/D/OK |
-| VS-22 | Tổng quan hệ thống | `admin-dashboard.html` | AD | KPI toàn hệ thống, biểu đồ vai trò/bài nộp, nhật ký, công tắc hệ thống, reset dữ liệu | KPI, chart, activity, switch, danger action; L/E/ERR/D/OK |
+| VS-20 | Quản lý tài khoản | `pages/admin-users.html` | AD | Duyệt/từ chối, khoá/mở, tạo/xoá tài khoản, lọc vai trò/trạng thái | Filter, table, dialog, confirm; L/E/ERR/D/OK/P/R |
+| VS-21 | Khóa học & chương | `pages/admin-courses.html` | AD | CRUD khóa/chương, sắp xếp, lưu trữ, xoá cascade | Tabs, card list, reorder, dialog; L/E/ERR/D/OK |
+| VS-22 | Tổng quan hệ thống | `pages/admin-dashboard.html` | AD | KPI toàn hệ thống, biểu đồ vai trò/bài nộp, nhật ký, công tắc hệ thống, reset dữ liệu | KPI, chart, activity, switch, danger action; L/E/ERR/D/OK |
 
 ## 6. Nhóm dùng chung
 
 | ID | Màn hình | File | Quyền | Nội dung chính | Component / trạng thái bắt buộc |
 
-| VS-23 | Hồ sơ cá nhân | `profile.html` | LOGIN | Xem/sửa họ tên, email, tiểu sử, đổi mật khẩu | Profile header, form, avatar; L/E/ERR/OK |
-| VS-24 | Cài đặt | `settings.html` | LOGIN | Theme, giảm chuyển động, thông báo, xuất/nhập JSON, reset, đăng xuất | Settings row, switch, segmented, backup status; L/E/ERR/D/OK |
-| VS-25 | Thông báo | `notifications.html` | LOGIN | Danh sách, lọc loại, đánh dấu đã đọc/tất cả, badge chuông | Filter, notification item; L/E/OK |
+| VS-23 | Hồ sơ cá nhân | `pages/profile.html` | LOGIN | Xem/sửa họ tên, email, tiểu sử, đổi mật khẩu | Profile header, form, avatar; L/E/ERR/OK |
+| VS-24 | Cài đặt | `pages/settings.html` | LOGIN | Theme, giảm chuyển động, thông báo, xuất/nhập JSON, reset, đăng xuất | Settings row, switch, segmented, backup status; L/E/ERR/D/OK |
+| VS-25 | Thông báo | `pages/notifications.html` | LOGIN | Danh sách, lọc loại, đánh dấu đã đọc/tất cả, badge chuông | Filter, notification item; L/E/OK |
 
 ## 7. Ma trận trạng thái theo màn hình
 
@@ -94,6 +95,7 @@ Bảng trạng thái dùng các ký hiệu: **L** đang tải, **E** rỗng, **E
 | VS-23 | C | C | C | D | — | — | C | — | Guest thấy empty “Bạn chưa đăng nhập” |
 | VS-24 | C | C | C | D | C | — | C | — | Nhập JSON: kiểm tra → xác nhận → lưu → đăng nhập lại |
 | VS-25 | C | C | C | — | — | — | C | — | Guest thấy empty “Cần đăng nhập” |
+| VS-26 | C | C | C | C | — | — | C | — | Tiến độ và trạng thái mở khóa tầng |
 
 ## 8. Checklist bàn giao mỗi frame
 

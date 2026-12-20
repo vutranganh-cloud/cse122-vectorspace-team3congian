@@ -1,0 +1,17 @@
+body { background: var(--bg); }
+    .board-head { padding: 34px 0 10px; }
+    .board-head h1 { font-size: clamp(26px, 4vw, 38px); letter-spacing: -.03em; }
+    .board-grid { padding-bottom: 48px; row-gap: 20px; }
+    .state-card { padding: 22px; min-height: 286px; display: flex; flex-direction: column; gap: 14px; }
+    .state-card h2 { font-size: 16px; }
+    .state-card .state-code { font: 12px var(--mono); color: var(--muted); }
+    .state-preview { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 16px; background: var(--surface-2); border-radius: 10px; }
+    .state-note { color: var(--muted); font-size: 12.5px; }
+    .state-card .empty { padding: 8px; }
+    .state-card .empty .empty-ic { width: 42px; height: 42px; border-radius: 13px; margin-bottom: 8px; }
+    .state-card .empty h3 { font-size: 14px; }
+    .confirm-demo { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; box-shadow: var(--shadow); }
+    .exam-timer { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .exam-timer b { font: 24px var(--mono); color: var(--danger); }
+    @media (max-width: 980px) { .state-card { grid-column: span 6; } }
+    @media (max-width: 720px) { .state-card { grid-column: 1 / -1; min-height: 0; } }

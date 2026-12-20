@@ -1,0 +1,9 @@
+.pf-split > :first-child { grid-column: span 7; }
+    .pf-split > :last-child { grid-column: span 5; }
+    @media (max-width: 900px) { .pf-split > :nth-child(n) { grid-column: 1 / -1; } }
+    .pf-avatar { width: 88px; height: 88px; font-size: 30px; }
+    .meter { height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; margin-top: 6px; }
+    .meter > div { height: 100%; width: 0; transition: width .2s; }
+    .kv { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px dashed var(--line); font-size: 13.5px; }
+    .kv:last-child { border-bottom: 0; }
+    .kv span:first-child { color: var(--muted); }

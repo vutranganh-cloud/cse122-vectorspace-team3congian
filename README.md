@@ -19,7 +19,7 @@ Một số tài khoản mẫu khác để thử trạng thái: `thu@vs.edu.vn` (
 
 **Khách / Sinh viên**
 - Trang chủ, danh sách khóa học → chương → bài giảng; tìm kiếm, lọc trạng thái.
-- **Lab 3D** (`vector-visual.html`): mô phỏng ma trận 3×3, vector, hệ tọa độ, định thức — kéo xoay, cuộn zoom, preset biến đổi, đọc `det`.
+- **Lab 3D** (`pages/vector-visual.html`): mô phỏng ma trận 3×3, vector, hệ tọa độ, định thức — kéo xoay, cuộn zoom, preset biến đổi, đọc `det`.
 - **Máy tính ma trận từng bước**: nhập phân số, Gauss, hạng, định thức, nghịch đảo, giải hệ — có kiểm tra từng ô nhập.
 - **Luyện thi**: đề trắc nghiệm + tự luận có đồng hồ, bảng câu hỏi, đánh dấu xem lại, tự chấm trắc nghiệm, huỷ bài (lưu trạng thái *Đã huỷ*).
 - **Tự luận câu khó**: lưu nháp, nộp bài chờ giảng viên chấm, tự chấm sơ bộ.
@@ -44,8 +44,11 @@ Một số tài khoản mẫu khác để thử trạng thái: `thu@vs.edu.vn` (
 
 ```
 vectorspace/
-├── index.html, courses.html, vector-visual.html, ...
-├── css/style.css          # design system + responsive
+├── index.html             # chuyển tiếp đến pages/index.html
+├── pages/                 # 26 màn hình ứng dụng
+├── css/style.css          # design system and shared components
+├── css/responsive.css     # responsive breakpoints
+├── css/pages/             # CSS riêng cho màn hình cần quy tắc đặc thù
 ├── js/
 │   ├── data.js            # dữ liệu mock (VS_SEED)
 │   ├── api.js             # VS.store / session / trạng thái
@@ -61,7 +64,7 @@ vectorspace/
 └── docs/
     ├── sitemap.md         # sơ đồ trang và phân quyền
     ├── user-flows.md      # 14 luồng người dùng
-    ├── screen-list.md     # 25 màn hình + trạng thái
+    ├── screen-list.md     # danh mục màn hình + trạng thái
     ├── wireframes.md      # wireframe và hệ thống 12 cột
     ├── components.md      # component và design token
     ├── states.md          # tải/rỗng/lỗi/chờ/thành công
@@ -76,7 +79,8 @@ vectorspace/
 - Header/footer dựng bằng JS (`VS.ui.renderChrome`), phân quyền qua `data-auth` trên `<body>`.
 - Dữ liệu lưu ở `localStorage` (`vs_db_v1`, `vs_session_v1`, cài đặt, flashcards, bản nháp…). Phiên làm bài lưu ở `sessionStorage`.
 - Engine 3D tự viết trên WebGL; có fallback canvas 2D khi thiếu WebGL.
-- Đã kiểm thử bằng Chrome headless: 25 trang không lỗi JS, luồng tương tác chính của cả 4 vai trò, responsive 390–1440px.
+- Các trang ứng dụng nằm trong `pages/`; CSS responsive dùng chung được tách tại `css/responsive.css`.
+- Mở `index.html` ở thư mục gốc để tự chuyển đến ứng dụng trong `pages/`.
 - Layout chính dùng CSS grid 12 cột thật (`--grid-columns: 12`), gutter 18px, max-width 1180px; các split 6/6, 8/4, 9/3, 3/9 đều nằm trên lưới này.
 - Trang chủ có hero 3D tương tác với bốn preset ma trận, thẻ tính năng minh họa bằng hình toán, typography Be Vietnam Pro và các trạng thái chuyển động tôn trọng cài đặt giảm chuyển động.
 - Mở `design-handoff.html` để xem toàn bộ mockup, wireframe, component, trạng thái và bảng CSV bàn giao.

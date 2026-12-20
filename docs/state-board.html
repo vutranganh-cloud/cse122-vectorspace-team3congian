@@ -5,25 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Bảng trạng thái · VectorSpace Design Handoff</title>
   <link rel="stylesheet" href="../css/style.css?v=20261126-5">
-  <style>
-    body { background: var(--bg); }
-    .board-head { padding: 34px 0 10px; }
-    .board-head h1 { font-size: clamp(26px, 4vw, 38px); letter-spacing: -.03em; }
-    .board-grid { padding-bottom: 48px; row-gap: 20px; }
-    .state-card { padding: 22px; min-height: 286px; display: flex; flex-direction: column; gap: 14px; }
-    .state-card h2 { font-size: 16px; }
-    .state-card .state-code { font: 12px var(--mono); color: var(--muted); }
-    .state-preview { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 16px; background: var(--surface-2); border-radius: 10px; }
-    .state-note { color: var(--muted); font-size: 12.5px; }
-    .state-card .empty { padding: 8px; }
-    .state-card .empty .empty-ic { width: 42px; height: 42px; border-radius: 13px; margin-bottom: 8px; }
-    .state-card .empty h3 { font-size: 14px; }
-    .confirm-demo { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; box-shadow: var(--shadow); }
-    .exam-timer { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .exam-timer b { font: 24px var(--mono); color: var(--danger); }
-    @media (max-width: 980px) { .state-card { grid-column: span 6; } }
-    @media (max-width: 720px) { .state-card { grid-column: 1 / -1; min-height: 0; } }
-  </style>
+  <link rel="stylesheet" href="../css/responsive.css">
+  <link rel="stylesheet" href="../css/pages/state-board.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
@@ -38,7 +21,7 @@
         <article class="card state-card vs-col-4">
           <div><span class="state-code">ST-L</span><h2>Đang tải</h2></div>
           <div class="state-preview" aria-busy="true" aria-label="Đang tải danh sách">
-            <div class="skeleton h-40"></div><div class="skeleton h-14"></div><div class="skeleton h-14" style="width:72%"></div>
+            <div class="skeleton h-40"></div><div class="skeleton h-14"></div><div class="skeleton h-14 vs-inline-46b44dffc1"></div>
           </div>
           <p class="state-note">Giữ kích thước, có nhãn trợ năng và không nhấp lại.</p>
         </article>
@@ -53,7 +36,7 @@
         <article class="card state-card vs-col-4">
           <div><span class="state-code">ST-E</span><h2>Danh sách rỗng</h2></div>
           <div class="state-preview">
-            <div class="empty"><div class="empty-ic">◇</div><h3>Chưa có đề nào được mở</h3><p class="small muted">Đề mới sẽ xuất hiện ở đây.</p><a class="btn btn-soft btn-sm" href="../courses.html">Xem khóa học</a></div>
+            <div class="empty"><div class="empty-ic">◇</div><h3>Chưa có đề nào được mở</h3><p class="small muted">Đề mới sẽ xuất hiện ở đây.</p><a class="btn btn-soft btn-sm" href="../pages/courses.html">Xem khóa học</a></div>
           </div>
           <p class="state-note">Giải thích vì sao rỗng và đưa ra bước tiếp theo.</p>
         </article>
@@ -83,7 +66,7 @@
           <div><span class="state-code">ST-S</span><h2>Thành công</h2></div>
           <div class="state-preview">
             <div class="notice"><b>Đăng ký thành công!</b><br>Tài khoản của bạn đang chờ quản trị viên duyệt.</div>
-            <div class="toast ok" style="position:static;box-shadow:none">Đã lưu thông tin.</div>
+            <div class="toast ok vs-inline-7167401c0e">Đã lưu thông tin.</div>
           </div>
           <p class="state-note">Một hành động không cần nhiều lớp xác nhận đồng thời.</p>
         </article>
@@ -99,7 +82,7 @@
         <article class="card state-card vs-col-4">
           <div><span class="state-code">ST-C</span><h2>Xác nhận thao tác nguy hiểm</h2></div>
           <div class="state-preview">
-            <div class="confirm-demo"><b>Xoá khóa “Đại số tuyến tính”?</b><p class="small muted mt-8">Chương và bài giảng liên quan cũng sẽ bị xoá.</p><div class="flex mt-16" style="justify-content:flex-end"><button class="btn btn-ghost btn-sm">Huỷ</button><button class="btn btn-danger btn-sm">Xác nhận xoá</button></div></div>
+            <div class="confirm-demo"><b>Xoá khóa “Đại số tuyến tính”?</b><p class="small muted mt-8">Chương và bài giảng liên quan cũng sẽ bị xoá.</p><div class="flex mt-16 vs-inline-455f8cca6d"><button class="btn btn-ghost btn-sm">Huỷ</button><button class="btn btn-danger btn-sm">Xác nhận xoá</button></div></div>
           </div>
           <p class="state-note">Nêu đối tượng và hậu quả; nút thoát không màu nguy hiểm.</p>
         </article>
@@ -122,7 +105,7 @@
           <div><span class="state-code">ST-S / Progress</span><h2>Tiến độ hoàn thành</h2></div>
           <div class="state-preview">
             <div class="flex between small"><b>Khóa Đại số tuyến tính</b><span>75%</span></div>
-            <div class="progress" role="progressbar" aria-label="Tiến độ khóa học" aria-valuemin="0" aria-valuemax="100" aria-valuenow="75"><div style="width:75%"></div></div>
+            <div class="progress" role="progressbar" aria-label="Tiến độ khóa học" aria-valuemin="0" aria-valuemax="100" aria-valuenow="75"><div class="vs-inline-fe6b4e4a93"></div></div>
             <span class="badge badge-ok">Đã hoàn thành 6/8 bài</span>
           </div>
           <p class="state-note">Fill hiển thị bằng div hoặc span; luôn có text phần trăm.</p>

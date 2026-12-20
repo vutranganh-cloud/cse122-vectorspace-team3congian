@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bài giảng · VectorSpace</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230e9f8a'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../css/style.css?v=20261126-5">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <link rel="stylesheet" href="../css/pages/lesson-view.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
+  <div id="header-root"></div>
+
+  <main id="main">
+    <div class="container vs-inline-dbd6bdb73f">
+      <div class="split-side lesson-layout">
+        <aside class="card card-pad" id="lessonNav">
+          <div class="skeleton h-14"></div><div class="skeleton h-14 vs-inline-10f249b1e6"></div><div class="skeleton h-14"></div>
+        </aside>
+        <article id="lessonMain">
+          <div class="card card-pad"><div class="skeleton h-40"></div><div class="skeleton h-14"></div><div class="skeleton h-14 vs-inline-50379a0182"></div></div>
+        </article>
+      </div>
+    </div>
+  </main>
+
+  <div id="footer-root"></div>
+  <script src="../js/data.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/main.js?v=20261126-4"></script>
+  <script src="../js/mascots.js"></script>
+  <script src="../js/banner.js"></script>
+  <script src="../js/sim2d.js"></script>
+  <script>
+    (function () {
+      const $ = VS.$;
+      const id = parseInt(VS.param("id") || "1", 10);
+      const db = VS.db();
+      const lesson = db.lessons.find(l => l.id === id);
+      const nav = $("#lessonNav"), main = $("#lessonMain");
+
+      setTimeout(() => {
+        if (!lesson) {
+          nav.innerHTML = `<a class="btn btn-ghost btn-sm btn-block" href="courses.html">← Về khóa học</a>`;
+          main.innerHTML = `<div class="card empty">
+            <div class="empty-ic">🔒</div><h3>Không tìm thấy bài giảng</h3>
+            <p>Bài giảng với mã <span class="mono">${VS.esc(String(id))}</span> không tồn tại hoặc đã bị gỡ.</p>
+            <a class="btn btn-primary btn-sm mt-16" href="courses.html">Xem danh sách bài giảng</a>
+          </div>`;
+          return;
+        }
+        const u = VS.user();
+        const course = db.courses.find(c => c.id === lesson.courseId);
+        const chapter = db.chapters.find(c => c.id === lesson.chapterId);
+        const chapters = db.chapters.filter(c => c.courseId === lesson.courseId).sort((a, b) => a.order - b.order);
+        const courseLessons = db.lessons.filter(l => l.courseId === lesson.courseId);
+        const published = courseLessons.filter(l => l.status === "published");
+        const done = u ? (u.completedLessons || []).filter(lid => courseLessons.some(l => l.id === lid)).length : 0;
+        const coursePct = published.length ? Math.round((done / published.length) * 100) : 0;
+        const related = db.assignments.filter(a => a.lessonId === lesson.id);
+        const lessonIcon = (item) => (u && (u.completedLessons || []).includes(item.id))
+          ? VS.icon("check", 12)
+          : item.status === "published" ? VS.icon("play", 11) : VS.icon("lock", 12);
+
+        nav.innerHTML = `
+          <div class="lesson-progress-head">
+            <div><span class="lesson-progress-label">Tiến độ bài học</span><b class="small">${course.code} · ${chapter.title}</b></div>
+            <strong id="lessonPct">0%</strong>
+          </div>
+          <div class="progress lesson-progress mb-8" id="lessonProgress" role="progressbar" aria-label="Tiến độ đọc bài giảng" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="lessonProgressBar" class="vs-inline-d2fba0f353"></span></div>
+          <div class="flex between xs muted mb-16"><span id="readStatus">Cuộn để cập nhật</span><span>Khóa học ${done}/${published.length} bài</span></div>
+          ${chapters.map(ch => `
+            <div class="lesson-chapter-title">Chương ${ch.order} — ${ch.title}</div>
+            ${courseLessons.filter(l => l.chapterId === ch.id).sort((a, b) => a.order - b.order).map(l => `
+              <a href="lesson-view.html?id=${l.id}" class="lesson-nav-item ${l.id === lesson.id ? "active" : ""} ${l.status !== "published" ? "locked" : ""}" ${l.id === lesson.id ? 'aria-current="page"' : ""}>
+                <span class="lesson-nav-icon">${lessonIcon(l)}</span><span>${l.title}</span>
+              </a>`).join("")}
+          `).join("")}
+          <hr class="hr">
+          <a class="btn btn-ghost btn-sm btn-block" href="courses.html">← Về khóa học</a>`;
+
+        const simBlock = lesson.hasSim ? `
+          <div class="card card-pad mt-24">
+            <div class="flex between flex-wrap mb-16 vs-inline-f3d7ce7732">
+              <div><h3>Mô phỏng: span của hai vector</h3><p class="muted small">αu + βv quét toàn bộ bao tuyến tính của {u, v}.</p></div>
+              <a class="btn btn-ghost btn-sm" href="vector-visual.html">Mở lab 3D</a>
+            </div>
+            <div class="canvas-box canvas-h-320 vs-inline-2b583d7389"><canvas id="spanCv"></canvas></div>
+            <div class="field-row">
+              <div class="field"><label>α = <b id="av">0.8</b></label><input type="range" id="ra" min="-2" max="2" step="0.1" value="0.8"></div>
+              <div class="field"><label>β = <b id="bv">0.8</b></label><input type="range" id="rb" min="-2" max="2" step="0.1" value="0.8"></div>
+            </div>
+            <div class="flex flex-wrap vs-inline-17dd99a096">
+              <button class="chip active" data-vec="indep">Độc lập tuyến tính</button>
+              <button class="chip" data-vec="dep">Phụ thuộc tuyến tính</button>
+              <button class="chip" data-vec="same">Cùng phương</button>
+            </div>
+            <div class="notice small" id="spanInfo"></div>
+          </div>` : "";
+
+        main.innerHTML = `
+          <nav class="xs muted mb-8"><a href="courses.html">Khóa học</a> / ${course.title} / Chương ${chapter.order}</nav>
+          <div class="flex flex-wrap between vs-inline-ed7b3d8791">
+            <div>
+              <h1 class="vs-inline-6ea0abfe3d">${lesson.title}</h1>
+              <div class="flex flex-wrap xs muted mt-8 vs-inline-34d1e8e86f">
+                <span>${VS.badge(lesson.status)} ${lesson.hasSim ? '<span class="badge badge-accent">Có mô phỏng</span>' : ""}</span>
+                <span>⏱ ${lesson.duration} phút</span><span>👨‍🏫 ${(db.users.find(x => x.id === course.lecturerId) || {}).name || "—"}</span>
+              </div>
+            </div>
+            <div class="flex vs-inline-4725bb7117">
+              <button class="btn ${u && (u.completedLessons || []).includes(lesson.id) ? "btn-soft" : "btn-primary"} btn-sm" id="doneBtn">
+                ${u && (u.completedLessons || []).includes(lesson.id) ? "✓ Đã học" : "Đánh dấu đã học"}
+              </button>
+            </div>
+          </div>
+          ${lesson.status === "draft" ? '<div class="notice warn mt-16 small">Bài giảng đang ở trạng thái <b>nháp</b> — có thể còn thay đổi. Chỉ sinh viên ghi danh mới thấy khi xuất bản.</div>' : ""}
+          <div class="card card-pad mt-24 lesson-body vs-inline-aebf48eb8e">
+            <p class="muted vs-inline-905d8b3da3">${lesson.summary}</p>
+            ${lesson.content}
+            ${lesson.objectives ? `<hr class="hr"><b>Mục tiêu bài học</b><ul class="mt-8 vs-inline-662e3d569f">${lesson.objectives.map(o => `<li>${o}</li>`).join("")}</ul>` : ""}
+          </div>
+          ${simBlock}
+          ${related.length ? `<div class="card card-pad mt-24">
+            <h3 class="mb-8">Bài tập liên quan</h3>
+            ${related.map(a => `<div class="flex between flex-wrap vs-inline-509bfcfec0">
+              <div><b class="small">${a.title}</b> <span class="badge badge-${a.type === "tu_luan" ? "accent" : "info"}">${VS.label(a.type)}</span> ${VS.badge(a.difficulty)}
+                <div class="xs muted">Hạn nộp ${VS.fmtDate(a.dueDate)} · ${a.status === "open" ? "đang mở" : "đã đóng"}</div>
+              </div>
+              <a class="btn btn-ghost btn-sm" href="${a.type === "tu_luan" ? "essay-practice.html" : "matrix-practice.html"}">Làm bài →</a>
+            </div>`).join("")}
+          </div>` : ""}
+          <div class="flex between mt-24 vs-inline-e4a4232f5d">
+            ${(() => { const idx = courseLessons.findIndex(l => l.id === lesson.id); const prev = courseLessons[idx - 1], next = courseLessons[idx + 1];
+              return `${prev ? `<a class="btn btn-ghost btn-sm" href="lesson-view.html?id=${prev.id}">← ${prev.title}</a>` : "<span></span>"}
+                      ${next ? `<a class="btn btn-primary btn-sm" href="lesson-view.html?id=${next.id}">${next.title} →</a>` : ""}`; })()}
+          </div>`;
+
+        if (lesson.hasSim) {
+          const vecSets = {
+            indep: { u: [2, 1], v: [-0.5, 2] },
+            dep: { u: [1.5, 1], v: [3, 2] },
+            same: { u: [2, 0.5], v: [2, 0.5] }
+          };
+          let vec = "indep";
+          const cv = $("#spanCv");
+          const draw = () => {
+            const { u: uu, v: vv } = vecSets[vec];
+            const a = parseFloat($("#ra").value), b = parseFloat($("#rb").value);
+            $("#av").textContent = a.toFixed(1);
+            $("#bv").textContent = b.toFixed(1);
+            const res = VS.SIM2.span(cv, { u: uu, v: vv, a, b, range: 5 });
+            const det = uu[0] * vv[1] - uu[1] * vv[0];
+            $("#spanInfo").className = "notice small" + (Math.abs(det) < 1e-9 ? " warn" : "");
+            $("#spanInfo").innerHTML = Math.abs(det) < 1e-9
+              ? `det[<i>u v</i>] = 0 → hai vector <b>phụ thuộc tuyến tính</b>. span chỉ là một đường thẳng (chiều 1); không thể tạo thành cơ sở của R².`
+              : `det[<i>u v</i>] = ${det.toFixed(2)} ≠ 0 → hai vector <b>độc lập tuyến tính</b>. span = toàn bộ R² (chiều 2): mọi điểm trong mặt phẳng đều biểu diễn được dạng αu + βv.`;
+          };
+          ["ra", "rb"].forEach(idr => $("#" + idr).addEventListener("input", draw));
+          VS.$$("[data-vec]").forEach(ch => ch.addEventListener("click", () => {
+            vec = ch.dataset.vec;
+            VS.$$("[data-vec]").forEach(x => x.classList.toggle("active", x === ch));
+            draw();
+          }));
+          draw();
+        }
+
+        $("#doneBtn").addEventListener("click", () => {
+          if (!VS.requireRole(["student"])) return;
+          const user = VS.user();
+          user.completedLessons = user.completedLessons || [];
+          const i = user.completedLessons.indexOf(lesson.id);
+          if (i >= 0) { user.completedLessons.splice(i, 1); VS.toast("Đã bỏ đánh dấu bài học."); }
+          else { user.completedLessons.push(lesson.id); VS.toast("Đã đánh dấu hoàn thành bài học."); }
+          VS.save();
+          setTimeout(() => location.reload(), 500);
+        });
+
+        const readKey = "vs_lesson_read_" + lesson.id;
+        let savedRead = 0;
+        try { savedRead = Math.max(0, Math.min(100, Number(localStorage.getItem(readKey)) || 0)); } catch (e) {}
+        let lastRead = -1;
+        let readFrame = 0;
+        const updateReadingProgress = () => {
+          readFrame = 0;
+          const rect = main.getBoundingClientRect();
+          const pageTop = window.scrollY + rect.top;
+          const start = pageTop - 100;
+          const end = Math.max(pageTop + rect.height - window.innerHeight * 0.78, document.documentElement.scrollHeight - window.innerHeight);
+          const ratio = (window.scrollY - start) / Math.max(end - start, 1);
+          const value = Math.round(Math.max(0, Math.min(1, ratio)) * 100);
+          if (value === lastRead) return;
+          lastRead = value;
+          $("#lessonPct").textContent = value + "%";
+          $("#lessonProgressBar").style.width = value + "%";
+          $("#lessonProgress").setAttribute("aria-valuenow", String(value));
+          $("#readStatus").textContent = value === 100
+            ? "Đã đọc hết bài"
+            : value === 0 && savedRead > 0 && window.scrollY < 10 ? `Lần trước ${savedRead}%` : "Đang đọc…";
+          try { localStorage.setItem(readKey, String(value)); } catch (e) {}
+        };
+        const queueReadingProgress = () => { if (!readFrame) readFrame = requestAnimationFrame(updateReadingProgress); };
+        window.addEventListener("scroll", queueReadingProgress, { passive: true });
+        window.addEventListener("resize", queueReadingProgress);
+        queueReadingProgress();
+      }, 350);
+    })();
+  </script>
+</body>
+</html>
