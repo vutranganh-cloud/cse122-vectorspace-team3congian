@@ -117,7 +117,8 @@
         const q = essays.find(x => x.id === state.id);
         const host = $("#workspace");
         if (!q) { host.innerHTML = ""; return; }
-        const draftKey = "vs_essay_draft_" + q.id;
+const draftUser = VS.user();
+        const draftKey = "vs_essay_draft_" + (draftUser ? draftUser.id : "guest") + "_" + q.id;
         let draft = {};
         try { draft = JSON.parse(localStorage.getItem(draftKey) || "{}"); } catch (e) { draft = {}; }
         host.innerHTML = `
