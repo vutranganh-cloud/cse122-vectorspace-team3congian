@@ -29,14 +29,10 @@ Gói gồm:
 - vectorspace-canvas-presentation-script.md
 
 4. LINK FIGMA CÔNG KHAI
-Chưa có link vì chưa xuất bản Figma.
-Khi có, dán link vào dòng dưới:
-[Chưa có link Figma]
+https://www.figma.com/design/G7OhA7vDFLlc783hO1tJvK/VectorSpace_CSE122?node-id=0-1&t=0NqVRPjlbJNnXAJF-1
 
-5. LINK QODER CANVAS CÔNG KHAI
-https://chinh28307.github.io/cse122-vectorspace-team2/vectorspace-canvas.html
 
 Ghi chú:
 - Link bản chạy giao diện (Web Demo): [https://chinh28307.github.io/cse122-vectorspace-team2/vectorspace-canvas.html](https://chinh28307.github.io/cse122-vectorspace-team2/vectorspace-canvas.html)
 
-- Link mã nguồn (GitHub): [https://github.com/Chinh28307/cse122-vectorspace-team2/blob/main/vectorspace-canvas.html](https://github.com/Chinh28307/cse122-vectorspace-team2/blob/main/vectorspace-canvas.html)
+- Link mã nguồn (GitHub): https://github.com/vutranganh-cloud/cse122-vectorspace-team3congian

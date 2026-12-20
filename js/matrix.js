@@ -151,7 +151,7 @@
       if (opts.pivot && opts.pivot[0] === r && opts.pivot[1] === c) cls = "hl-cell2";
       cells.push(`<span class="${cls}">${F.str(x)}</span>`);
     }));
-    return `<span class="mat" style="grid-template-columns:repeat(${cols},auto)">${cells.join("")}</span>`;
+    return `<span class="mat mat-cols-${cols}">${cells.join("")}</span>`;
   }
 
   VS.M = { F, Mx, gauss, det, inverse, solve, renderMatrix, sub };

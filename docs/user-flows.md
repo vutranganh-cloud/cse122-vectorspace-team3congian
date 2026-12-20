@@ -49,7 +49,7 @@ flowchart LR
 | 4 | Dùng lab hoặc máy tính | Tương tác ngay, không cần tài khoản | Giá trị không hợp lệ → thông báo inline |
 | 5 | Lật flashcard | Lật thẻ, đánh dấu nhớ/ôn | Khách không lưu tiến độ theo tài khoản |
 | 6 | Xem Q&A | Đọc câu hỏi và câu trả lời | ID không tồn tại → empty “Không tìm thấy câu hỏi” |
-| 7 | Hỏi/trả lời/vote | Yêu cầu đăng nhập | Khách → `login.html?next=qa.html...` |
+| 7 | Hỏi/trả lời/vote | Yêu cầu đăng nhập | Khách → `pages/login.html?next=qa.html...` |
 
 Điểm chuyển tiếp chính: CTA “Mở phòng lab”, “Xem khóa học”, breadcrumb khóa học, footer và menu Luyện tập.
 

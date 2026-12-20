@@ -1,0 +1,11 @@
+.kpi-val { font-size: 26px; font-weight: 800; letter-spacing: -.02em; }
+    .lesson-done { text-decoration: line-through; color: var(--muted); }
+    .hist-filter .chip { font-size: 12px; }
+    .detail-cell { background: var(--bg); }
+    .detail-cell .inner { padding: 4px 0 8px; }
+    .prog-list { display: grid; gap: 8px; }
+    .prog-list a { display: flex; justify-content: space-between; gap: 10px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 13.5px; color: var(--ink); }
+    .prog-list a:hover { border-color: var(--brand); text-decoration: none; }
+    .pr-split > :first-child { grid-column: span 7; }
+    .pr-split > :last-child { grid-column: span 5; }
+    @media (max-width: 900px) { .pr-split > :nth-child(n) { grid-column: 1 / -1; } }

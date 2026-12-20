@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thông báo · VectorSpace</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230e9f8a'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../css/style.css?v=20261126-5">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <link rel="stylesheet" href="../css/pages/notifications.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
+  <div id="header-root"></div>
+
+  <main id="main">
+    <section class="container vs-inline-9eab2eb99e">
+      <div id="ntRoot"></div>
+    </section>
+  </main>
+
+  <div id="footer-root"></div>
+  <script src="../js/data.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/main.js?v=20261126-4"></script>
+  <script src="../js/mascots.js"></script>
+  <script src="../js/banner.js"></script>
+  <script>
+    (function () {
+      const $ = VS.$;
+      const root = $("#ntRoot");
+      const u = VS.user();
+      if (!u) {
+        root.innerHTML = `<div class="empty"><div class="empty-ic">${VS.icon("bell", 24)}</div><h2>Cần đăng nhập</h2><p>Đăng nhập để xem thông báo bài tập, điểm và câu trả lời.</p><a class="btn btn-primary mt-16" href="login.html?next=notifications.html">Đăng nhập</a></div>`;
+        return;
+      }
+      const db = VS.db();
+      const state = { filter: "all" };
+      const ICONS = { assignment: "send", grade: "chart", qa: "users", system: "info" };
+      const TYPE_LABEL = { assignment: "Bài tập", grade: "Điểm số", qa: "Hỏi đáp", system: "Hệ thống" };
+
+      function list() {
+        const all = db.notifications.slice().sort((a, b) => (a.time < b.time ? 1 : -1));
+        return state.filter === "unread" ? all.filter(n => !n.read) : all;
+      }
+
+      function render() {
+        const unread = db.notifications.filter(n => !n.read).length;
+        const arr = list();
+        root.innerHTML = `
+          <div class="sec-head">
+            <div><span class="eyebrow">Hộp thư</span><h1 class="vs-inline-f606218d51">Thông báo</h1>
+            <p class="muted">Cập nhật mới nhất về bài tập, điểm số và hoạt động hỏi đáp.</p></div>
+            <div class="flex vs-inline-4725bb7117">
+              <span class="badge badge-brand" id="unreadBadge">${unread} chưa đọc</span>
+              <button class="btn btn-ghost btn-sm" id="markAll" ${unread ? "" : "disabled"}>Đánh dấu tất cả đã đọc</button>
+            </div>
+          </div>
+          <div class="flex mb-16 vs-inline-f0abc1db33" id="ntFilter">
+            <button class="chip ${state.filter === "all" ? "active" : ""}" data-f="all">Tất cả (${db.notifications.length})</button>
+            <button class="chip ${state.filter === "unread" ? "active" : ""}" data-f="unread">Chưa đọc (${unread})</button>
+          </div>
+          <div class="card vs-inline-22a267439b" id="ntList">
+            ${arr.length ? arr.map(n => `
+              <div class="notif-item ${n.read ? "" : "unread"}" data-id="${n.id}">
+                <div class="notif-ic ${n.type}">${VS.icon(ICONS[n.type] || "info", 17)}</div>
+                <div class="notif-body">
+                  <div class="flex between vs-inline-4725bb7117">
+                    <div class="vs-inline-3922d32600">
+                      ${n.href ? `<a class="t" href="${n.href}" data-nav="${n.id}">${VS.esc(n.title)}</a>` : `<b>${VS.esc(n.title)}</b>`}
+                      <span class="badge vs-inline-391ef1246f">${TYPE_LABEL[n.type] || "Khác"}</span>
+                    </div>
+                    <span class="xs muted vs-inline-86abdab991">${VS.fmtDate(n.time)}</span>
+                  </div>
+                  <div class="small muted vs-inline-96ad6099e2">${VS.esc(n.body)}</div>
+                  <div class="flex mt-8 vs-inline-c58a824630">
+                    ${n.href ? `<a class="xs strong vs-inline-f6664ffb76" href="${n.href}" data-nav="${n.id}">Xem chi tiết →</a>` : ""}
+                    ${n.read ? `<span class="xs muted">Đã đọc</span>` : `<button class="btn btn-ghost btn-xs" data-read="${n.id}">Đánh dấu đã đọc</button>`}
+                  </div>
+                </div>
+                ${n.read ? "" : '<span class="notif-dot" aria-label="Chưa đọc"></span>'}
+              </div>`).join("")
+              : `<div class="empty vs-inline-97e2fb5554"><div class="empty-ic">${VS.icon("bell", 22)}</div><h3>${state.filter === "unread" ? "Không còn thông báo chưa đọc" : "Chưa có thông báo"}</h3><p class="small muted">${state.filter === "unread" ? "Bạn đã xem hết — tuyệt vời!" : "Hoạt động mới sẽ xuất hiện ở đây."}</p></div>`}
+          </div>`;
+      }
+
+      function markRead(id) {
+        const n = db.notifications.find(x => x.id === id);
+        if (!n || n.read) return;
+        n.read = true; VS.save(); VS.ui.renderChrome();
+      }
+
+      root.addEventListener("click", (e) => {
+        const f = e.target.closest("[data-f]");
+        if (f) { state.filter = f.dataset.f; render(); return; }
+        if (e.target.closest("#markAll")) {
+          db.notifications.forEach(n => (n.read = true));
+          VS.save(); VS.ui.renderChrome(); VS.toast("Đã đánh dấu tất cả là đã đọc."); render(); return;
+        }
+        const nav = e.target.closest("[data-nav]");
+        if (nav) { markRead(Number(nav.dataset.nav)); return; } // điều hướng mặc định của thẻ <a>
+        const rb = e.target.closest("[data-read]");
+        if (rb) {
+          const id = Number(rb.dataset.read);
+          markRead(id);
+          VS.toast("Đã đánh dấu đã đọc.");
+          render();
+        }
+      });
+      render();
+    })();
+  </script>
+</body>
+</html>

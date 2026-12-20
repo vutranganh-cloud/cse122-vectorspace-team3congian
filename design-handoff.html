@@ -6,57 +6,8 @@
   <title>Gói bàn giao thiết kế · VectorSpace</title>
   <link rel="icon" href="assets/brand/vectorspace-mark.svg">
   <link rel="stylesheet" href="css/style.css?v=20261126-5">
-  <style>
-    .dh-hero { padding: 54px 0 30px; display: grid; grid-template-columns: repeat(var(--grid-columns), minmax(0,1fr)); column-gap: 40px; align-items: center; }
-    .dh-hero > :first-child { grid-column: span 7; }
-    .dh-hero > :last-child { grid-column: span 5; }
-    .dh-hero h1 { font-size: clamp(32px,5vw,52px); line-height: 1.08; letter-spacing: -.045em; margin: 8px 0 16px; }
-    .dh-hero p { color: var(--muted); max-width: 650px; font-size: 16px; }
-    .dh-mark { width: 170px; height: 170px; margin: auto; filter: drop-shadow(0 18px 30px color-mix(in srgb, var(--brand) 22%, transparent)); }
-    .dh-stat-val { font-size: 28px; font-weight: 800; letter-spacing: -.02em; }
-    .dh-toolbar { position: sticky; top: 64px; z-index: 20; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(10px); padding: 14px 0; display: flex; gap: 8px; flex-wrap: wrap; border-bottom: 1px solid var(--line); }
-    .dh-filter { border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 999px; padding: 7px 14px; font: 600 13px var(--font); cursor: pointer; }
-    .dh-filter.active { color: var(--surface); background: var(--ink); border-color: var(--ink); }
-    .dh-mock-grid { display: grid; grid-template-columns: repeat(var(--grid-columns), minmax(0,1fr)); gap: 22px; padding: 24px 0 52px; }
-    .dh-mock { grid-column: span 6; min-width: 0; }
-    .dh-mock[hidden] { display: none; }
-    .dh-mock-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
-    .dh-mock-head h3 { font-size: 15px; }
-    .dh-mock-head code { font: 11px var(--mono); color: var(--muted); }
-    .dh-shots { display: grid; grid-template-columns: 1.35fr .75fr; gap: 12px; align-items: start; }
-    .dh-shot { background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
-    .dh-shot img { display: block; width: 100%; height: auto; background: var(--surface-2); }
-    .dh-shot.mobile img { aspect-ratio: 390/844; object-fit: cover; object-position: top; }
-    .dh-shot-label { font: 11px var(--mono); color: var(--muted); padding: 7px 10px; border-top: 1px solid var(--line); }
-    .dh-doc-grid { padding-bottom: 52px; }
-    .dh-doc { height: 100%; display: flex; flex-direction: column; gap: 9px; }
-    .dh-doc h3 { font-size: 16px; }
-    .dh-doc p { color: var(--muted); font-size: 13px; }
-    .dh-doc a { margin-top: auto; font-weight: 700; }
-    .dh-mascots { display: grid; grid-template-columns: repeat(var(--grid-columns), minmax(0,1fr)); gap: 18px; }
-    .dh-mascots > * { grid-column: span 2; }
-    .dh-mascot { text-align: center; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 8px; }
-    .dh-mascot img { width: 112px; height: 112px; margin: auto; }
-    .dh-mascot b { display: block; font-size: 13px; margin-top: 6px; }
-    .dh-grid-demo { display: grid; grid-template-columns: repeat(var(--grid-columns), minmax(0,1fr)); gap: 18px; }
-    .dh-grid-demo > span { height: 66px; border-radius: 9px; background: linear-gradient(135deg,var(--brand-soft),var(--accent-soft)); display: grid; place-items: center; font: 11px var(--mono); color: var(--muted); border: 1px solid var(--line); }
-    .dh-note { background: var(--brand-soft); border: 1px solid color-mix(in srgb,var(--brand) 25%,var(--line)); border-radius: 14px; padding: 18px 22px; }
-    @media (max-width: 980px) {
-      .dh-hero > :nth-child(n) { grid-column: 1 / -1; }
-      .dh-mark { width: 120px; height: 120px; margin: 20px auto 0; }
-      .dh-mock { grid-column: 1 / -1; }
-      .dh-mascots > :nth-child(n) { grid-column: span 4; }
-    }
-    @media (max-width: 720px) {
-      .dh-toolbar { top: 60px; }
-      .dh-mock { grid-column: 1 / -1; }
-      .dh-shots { grid-template-columns: 1fr; }
-      .dh-shot.mobile { max-width: 230px; margin: auto; }
-      .dh-mascots > :nth-child(n) { grid-column: span 6; }
-      .dh-grid-demo { gap: 8px; }
-      .dh-grid-demo > span { height: 46px; font-size: 9px; }
-    }
-  </style>
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/pages/design-handoff.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
@@ -106,7 +57,7 @@
     <section class="container">
       <div class="sec-head"><div><span class="eyebrow">States</span><h2>Tải · rỗng · lỗi · chờ · thành công</h2><p class="muted">Bảng mẫu dùng class và token thật của website.</p></div><a class="btn btn-ghost btn-sm" href="assets/mockups/states/state-board-desktop.png">Ảnh bảng trạng thái</a></div>
       <div class="grid cols-2 mb-24">
-        <a class="card card-hover" href="docs/state-board.html"><img src="assets/mockups/states/state-board-desktop.png" alt="Bảng trạng thái desktop" loading="lazy" style="width:100%;border-radius:14px 14px 0 0"></a>
+        <a class="card card-hover" href="docs/state-board.html"><img src="assets/mockups/states/state-board-desktop.png" alt="Bảng trạng thái desktop" loading="lazy" class="vs-inline-531129b0a3"></a>
         <a class="card card-pad dh-doc" href="docs/states.md"><span class="eyebrow">State matrix</span><h3>Quy ước hành vi từng trạng thái</h3><p>Copy mẫu, tín hiệu thị giác, hành vi, accessibility và ma trận cho cả 25 màn hình.</p><a>Đọc tài liệu trạng thái →</a></a>
       </div>
     </section>
@@ -135,7 +86,7 @@
         <a class="card card-pad dh-doc" href="docs/tables/screens.csv"><span class="eyebrow">08 · CSV</span><h3>Bảng màn hình</h3><p>Import trực tiếp 25 dòng màn hình vào bảng thiết kế.</p><a>Tải screens.csv →</a></a>
         <a class="card card-pad dh-doc" href="docs/tables/design-tokens.csv"><span class="eyebrow">09 · Tokens</span><h3>Bảng design token</h3><p>Màu sáng/tối, spacing, radius, typography, grid và shadow.</p><a>Tải tokens.csv →</a></a>
       </div>
-      <div class="flex flex-wrap mb-24" style="gap:10px"><a class="btn btn-soft" href="docs/tables/user-flows.csv">user-flows.csv</a><a class="btn btn-soft" href="docs/tables/components.csv">components.csv</a><a class="btn btn-soft" href="docs/tables/states.csv">states.csv</a><a class="btn btn-soft" href="docs/tables/grid-layouts.csv">grid-layouts.csv</a></div>
+      <div class="flex flex-wrap mb-24 vs-inline-f3d7ce7732"><a class="btn btn-soft" href="docs/tables/user-flows.csv">user-flows.csv</a><a class="btn btn-soft" href="docs/tables/components.csv">components.csv</a><a class="btn btn-soft" href="docs/tables/states.csv">states.csv</a><a class="btn btn-soft" href="docs/tables/grid-layouts.csv">grid-layouts.csv</a></div>
     </section>
   </main>
   <footer class="site-footer"><div class="container footer-in"><div><a class="brand" href="index.html">VectorSpace</a><p class="small muted mt-8">Gói bàn giao thiết kế cho CSE122 · Nhóm 3.</p></div><div><h4>Tài liệu</h4><a href="docs/design-handoff.md">Mục lục</a><a href="docs/screen-list.md">Màn hình</a></div><div><h4>Thiết kế</h4><a href="docs/wireframes.md">Wireframe</a><a href="docs/components.md">Component</a></div><div><h4>Phiên bản</h4><p class="small muted">v1.1<br>26/11/2026</p></div></div></footer>

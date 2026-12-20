@@ -135,7 +135,7 @@ window.addEventListener("error", function (e) {
             ${VS.icon("chev", 14)}
           </button>
           <div class="menu-panel">
-            <div class="muted xs" style="padding:8px 12px;border-bottom:1px solid var(--line);margin-bottom:6px">${VS.esc(u.email)}</div>
+            <div class="muted xs user-email">${VS.esc(u.email)}</div>
             <a href="profile.html">${VS.icon("user", 15)} Hồ sơ cá nhân</a>
             ${u.role === "student" ? `<a href="my-progress.html">${VS.icon("chart", 15)} Bảng điểm của tôi</a>` : ""}
             <a href="settings.html">${VS.icon("settings", 15)} Cài đặt</a>
@@ -159,8 +159,8 @@ window.addEventListener("error", function (e) {
     <div class="footer-in">
       <div>
         <a class="brand" href="index.html"><span class="brand-mark">${BRAND_SVG}</span><span>VectorSpace</span></a>
-        <p class="muted small" style="margin-top:12px;max-width:280px">Hệ thống hỗ trợ dạy và học Đại số tuyến tính bằng trực quan 2D/3D, máy tính ma trận từng bước và ngân hàng câu hỏi.</p>
-        <p class="xs muted" style="margin-top:10px">Đồ án CSE122 · Nhóm 3 sinh viên · Dữ liệu mock localStorage</p>
+        <p class="muted small footer-description">Hệ thống hỗ trợ dạy và học Đại số tuyến tính bằng trực quan 2D/3D, máy tính ma trận từng bước và ngân hàng câu hỏi.</p>
+        <p class="xs muted footer-meta">Đồ án CSE122 · Nhóm 3 sinh viên · Dữ liệu mock localStorage</p>
         <div class="footer-buddies" aria-hidden="true">
           <span data-mascot="shin" data-size="44"></span>
           <span data-mascot="kazama" data-size="44"></span>

@@ -6,50 +6,50 @@ Mã `VS-xx` khớp với [bảng kiểm kê màn hình](screen-list.md). Sơ đ�
 
 ```mermaid
 flowchart TB
-  HOME["VS-01 · index.html<br/>Trang chủ"]
+  HOME["VS-01 · pages/index.html<br/>Trang chủ"]
 
   subgraph PUB["Công khai · Khám phá & Học tập"]
-    COURSES["VS-02 · courses.html<br/>Khóa học"]
-    LESSON["VS-04 · lesson-view.html?id=<br/>Bài giảng"]
-    LAB["VS-03 · vector-visual.html<br/>Lab 3D / 2D"]
-    MATRIX["VS-05 · matrix-practice.html<br/>Máy tính ma trận"]
-    ESSAY["VS-07 · essay-practice.html<br/>Tự luận"]
-    EXAM["VS-06 · exam-taking.html<br/>Đề kiểm tra"]
-    FLASH["VS-08 · flashcards.html<br/>Flashcards"]
-    QA["VS-09 · qa.html#/<id><br/>Hỏi đáp"]
+    COURSES["VS-02 · pages/courses.html<br/>Khóa học"]
+    LESSON["VS-04 · pages/lesson-view.html?id=<br/>Bài giảng"]
+    LAB["VS-03 · pages/vector-visual.html<br/>Lab 3D / 2D"]
+    MATRIX["VS-05 · pages/matrix-practice.html<br/>Máy tính ma trận"]
+    ESSAY["VS-07 · pages/essay-practice.html<br/>Tự luận"]
+    EXAM["VS-06 · pages/exam-taking.html<br/>Đề kiểm tra"]
+    FLASH["VS-08 · pages/flashcards.html<br/>Flashcards"]
+    QA["VS-09 · pages/qa.html#/<id><br/>Hỏi đáp"]
   end
 
   subgraph AUTH["Xác thực"]
-    LOGIN["VS-10 · login.html<br/>Đăng nhập"]
-    REGISTER["VS-11 · register.html<br/>Đăng ký"]
-    FORGOT["VS-12 · forgot-password.html<br/>Quên mật khẩu"]
+    LOGIN["VS-10 · pages/login.html<br/>Đăng nhập"]
+    REGISTER["VS-11 · pages/register.html<br/>Đăng ký"]
+    FORGOT["VS-12 · pages/forgot-password.html<br/>Quên mật khẩu"]
   end
 
   subgraph SV["Sinh viên"]
-    PROGRESS["VS-15 · my-progress.html<br/>Tiến độ của tôi"]
+    PROGRESS["VS-15 · pages/my-progress.html<br/>Tiến độ của tôi"]
   end
 
   subgraph GV["Giảng viên / Quản trị"]
-    EDITOR["VS-16 · lesson-editor.html<br/>Soạn bài giảng"]
-    ASSIGN["VS-17 · assignment-manager.html<br/>Bài tập & đề"]
-    GRADING["VS-18 · grading.html<br/>Chấm bài"]
-    STATS["VS-19 · class-stats.html<br/>Thống kê lớp"]
+    EDITOR["VS-16 · pages/lesson-editor.html<br/>Soạn bài giảng"]
+    ASSIGN["VS-17 · pages/assignment-manager.html<br/>Bài tập & đề"]
+    GRADING["VS-18 · pages/grading.html<br/>Chấm bài"]
+    STATS["VS-19 · pages/class-stats.html<br/>Thống kê lớp"]
   end
 
   subgraph AD["Quản trị"]
-    USERS["VS-20 · admin-users.html<br/>Người dùng"]
-    ADMINCOURSES["VS-21 · admin-courses.html<br/>Khóa học & chương"]
-    DASHBOARD["VS-22 · admin-dashboard.html<br/>Dashboard"]
+    USERS["VS-20 · pages/admin-users.html<br/>Người dùng"]
+    ADMINCOURSES["VS-21 · pages/admin-courses.html<br/>Khóa học & chương"]
+    DASHBOARD["VS-22 · pages/admin-dashboard.html<br/>Dashboard"]
   end
 
   subgraph COMMON["Tài khoản · Cần đăng nhập"]
-    PROFILE["VS-23 · profile.html<br/>Hồ sơ"]
-    SETTINGS["VS-24 · settings.html<br/>Cài đặt & sao lưu"]
-    NOTIF["VS-25 · notifications.html<br/>Thông báo"]
+    PROFILE["VS-23 · pages/profile.html<br/>Hồ sơ"]
+    SETTINGS["VS-24 · pages/settings.html<br/>Cài đặt & sao lưu"]
+    NOTIF["VS-25 · pages/notifications.html<br/>Thông báo"]
   end
 
-  ERROR403["VS-13 · 403.html?need=<br/>Thiếu quyền"]
-  ERROR404["VS-14 · 404.html<br/>Không tìm thấy"]
+  ERROR403["VS-13 · pages/403.html?need=<br/>Thiếu quyền"]
+  ERROR404["VS-14 · pages/404.html<br/>Không tìm thấy"]
 
   HOME --> COURSES
   HOME --> LAB
@@ -151,20 +151,20 @@ Chuông thông báo hiển thị trên mọi vai trò, kể cả khách; trang t
 
 | Route | Tham số | Hành vi |
 | --- | --- | --- |
-| `lesson-view.html` | `?id=1` | Nạp bài giảng theo ID; không có bài → empty state trong trang |
-| `login.html` | `?next=my-progress.html` | Quay lại đúng trang sau khi đăng nhập; chỉ nhận tên HTML an toàn |
-| `login.html` | `?as=student|teacher|admin` | Điền sẵn email demo và mật khẩu `123456` |
-| `403.html` | `?need=teacher,admin` | Hiển thị vai trò được phép |
-| `qa.html` | `#/12` | Mở chi tiết câu hỏi ID 12; không tồn tại → empty state “Không tìm thấy câu hỏi” |
-| `vector-visual.html` | `#mod-2d`, `#mod-3d` | Neo đến khu vực mô phỏng tương ứng |
-| `exam-taking.html` | Không có query bắt buộc | Chọn đề mở; nháp đang làm nằm trong `sessionStorage` |
+| `pages/lesson-view.html` | `?id=1` | Nạp bài giảng theo ID; không có bài → empty state trong trang |
+| `pages/login.html` | `?next=my-progress.html` | Quay lại đúng trang sau khi đăng nhập; chỉ nhận tên HTML an toàn |
+| `pages/login.html` | `?as=student|teacher|admin` | Điền sẵn email demo và mật khẩu `123456` |
+| `pages/403.html` | `?need=teacher,admin` | Hiển thị vai trò được phép |
+| `pages/qa.html` | `#/12` | Mở chi tiết câu hỏi ID 12; không tồn tại → empty state “Không tìm thấy câu hỏi” |
+| `pages/vector-visual.html` | `#mod-2d`, `#mod-3d` | Neo đến khu vực mô phỏng tương ứng |
+| `pages/exam-taking.html` | Không có query bắt buộc | Chọn đề mở; nháp đang làm nằm trong `sessionStorage` |
 
 ## 5. Quy tắc chuyển hướng và phân quyền
 
 1. Trang có `data-auth` kiểm tra phiên khi `DOMContentLoaded`.
-2. Chưa đăng nhập → `login.html?next=<trang hiện tại>`.
-3. Đăng nhập nhưng sai vai trò → `403.html?need=<vai trò hợp lệ>`.
-4. `profile.html`, `settings.html`, `notifications.html` không dùng redirect cứng; hiển thị **empty state “Cần đăng nhập”** kèm CTA.
+2. Chưa đăng nhập → `pages/login.html?next=<trang hiện tại>`.
+3. Đăng nhập nhưng sai vai trò → `pages/403.html?need=<vai trò hợp lệ>`.
+4. `pages/profile.html`, `pages/settings.html`, `pages/notifications.html` không dùng redirect cứng; hiển thị **empty state “Cần đăng nhập”** kèm CTA.
 5. Thao tác ghi trên trang công khai kiểm tra quyền tại thời điểm bấm nút, ví dụ nộp bài, hỏi đáp, hoàn thành bài giảng.
 6. URL `next` được kiểm tra allowlist để không mở đường dẫn ngoài site.
 
