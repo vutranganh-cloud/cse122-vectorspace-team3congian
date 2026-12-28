@@ -126,7 +126,7 @@ Ngoài ra, giảng viên cần một công cụ để soạn nội dung, giao b�
 
 | Dữ liệu | `localStorage`, `sessionStorage` | Dữ liệu mock và phiên làm bài |
 
-| Mô phỏng 3D | WebGL tự viết | Có fallback Canvas 2D |
+| Mô phỏng 3D | Canvas 2D tự viết, phép chiếu phối cảnh | Tương tác xoay và zoom |
 
 | Mô phỏng 2D | Canvas API | Tương tác vector và phép biến đổi |
 
@@ -215,7 +215,7 @@ Ngoài ra, giảng viên cần một công cụ để soạn nội dung, giao b�
 
 | Dữ liệu chỉ lưu trên trình duyệt | Mất dữ liệu khi xoá cache hoặc đổi máy | Có xuất/nhập JSON và hướng dẫn sao lưu |
 
-| WebGL không khả dụng | Không hiển thị mô phỏng 3D | Có fallback Canvas 2D và thông báo rõ ràng |
+| Canvas 2D không khả dụng | Không hiển thị mô phỏng | Hiển thị thông báo rõ ràng |
 
 | Nội dung dài làm vỡ bố cục | Tràn chữ hoặc bảng | Dùng min-width, wrap, scroll container và kiểm thử nội dung dài |
 

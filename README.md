@@ -53,9 +53,10 @@ vectorspace/
 │   ├── data.js            # dữ liệu mock (VS_SEED)
 │   ├── api.js             # VS.store / session / trạng thái
 │   ├── main.js            # header, nav, guard, tiện ích UI
-│   ├── matrix.js          # Fraction + Gauss/det/nghịch đảo từng bước
-│   ├── gl3d.js            # engine 3D WebGL thu nhỏ (không thư viện)
-│   └── sim2d.js           # mô phỏng 2D trên canvas
+│   └── modules/
+│       ├── matrix.js      # Fraction + Gauss/det/nghịch đảo từng bước
+│       ├── gl3d.js        # mô phỏng 3D chiếu trên Canvas 2D
+│       └── sim2d.js       # mô phỏng 2D trên canvas
 ├── assets/
 │   ├── data/db.json       # bản xuất dữ liệu seed (tham khảo)
 │   ├── brand/*.svg        # logo và 5 nhân vật SVG
@@ -78,7 +79,7 @@ vectorspace/
 - Không framework, không bundler; các trang dùng `<script>` cổ điển nên chạy được cả qua `file://`.
 - Header/footer dựng bằng JS (`VS.ui.renderChrome`), phân quyền qua `data-auth` trên `<body>`.
 - Dữ liệu lưu ở `localStorage` (`vs_db_v1`, `vs_session_v1`, cài đặt, flashcards, bản nháp…). Phiên làm bài lưu ở `sessionStorage`.
-- Engine 3D tự viết trên WebGL; có fallback canvas 2D khi thiếu WebGL.
+- Mô phỏng 3D tự viết bằng phép chiếu trên Canvas 2D; mô phỏng 2D cũng dùng Canvas API.
 - Các trang ứng dụng nằm trong `pages/`; CSS responsive dùng chung được tách tại `css/responsive.css`.
 - Mở `index.html` ở thư mục gốc để tự chuyển đến ứng dụng trong `pages/`.
 - Layout chính dùng CSS grid 12 cột thật (`--grid-columns: 12`), gutter 18px, max-width 1180px; các split 6/6, 8/4, 9/3, 3/9 đều nằm trên lưới này.

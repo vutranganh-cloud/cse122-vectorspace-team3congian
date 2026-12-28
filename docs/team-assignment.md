@@ -22,7 +22,7 @@
 | Nhóm trưởng / điều phối | `Vũ Trang Anh (SV1)` | Chốt phạm vi, chia việc, theo dõi tiến độ, tổng hợp tài liệu và kiểm tra bản bàn giao cuối |
 | Thiết kế UI/UX & Responsive | `Vũ Trang Anh (SV1)` | Design system, màu sắc, nhân vật, layout 12 cột, responsive, dark mode và tài liệu Figma/Canvas |
 | Frontend lõi & Tích hợp | `Dương Thị Thảo (SV3)` | Header/footer (`main.js`), routing, session, phân quyền (`data-auth`, 403/404), xác thực và thông báo |
-| Dữ liệu & Công cụ học tập | `Vũ Ngọc Chinh (SV2)` | Mock API (`js/data.js`, `js/api.js`), thuật toán `js/matrix.js`, sao lưu JSON, review PR; phối hợp `Vũ Trang Anh` mảng Lab 2D/3D |
+| Dữ liệu & Công cụ học tập | `Vũ Ngọc Chinh (SV2)` | Mock API (`js/data.js`, `js/api.js`), thuật toán `js/modules/matrix.js`, sao lưu JSON, review PR; phối hợp `Vũ Trang Anh` mảng Lab 2D/3D |
 | Chức năng theo vai trò | `Vũ Trang Anh` · `Vũ Ngọc Chinh` · `Dương Thị Thảo` | **SV1 (Vũ Trang Anh):** Khách & Sinh viên · **SV2 (Vũ Ngọc Chinh):** Giảng viên · **SV3 (Dương Thị Thảo):** Quản trị viên |
 | Kiểm thử / phát hành | `Dương Thị Thảo (SV3)` | Kiểm tra nhất quán toàn dự án, chức năng, quyền, responsive, accessibility, tài liệu và đóng gói bàn giao |
 
@@ -77,8 +77,8 @@
 | Header/footer | `Dương Thị Thảo (SV3)` | Nav theo vai trò, mobile menu, chuông, tài khoản |
 | Session và phân quyền | `Dương Thị Thảo (SV3)` | `data-auth`, `next`, 403, kiểm tra lúc ghi dữ liệu |
 | Dữ liệu mẫu & Mock API | `Vũ Ngọc Chinh (SV2)` | Collection (`js/data.js`, `js/api.js`), ID liên kết, reset, backup |
-| Mô phỏng 2D/3D | `Vũ Trang Anh (SV1)` · `Vũ Ngọc Chinh (SV2)` | Canvas/WebGL (`gl3d.js`, `sim2d.js`), fallback, preset, tương tác |
-| Máy tính ma trận | `Vũ Ngọc Chinh (SV2)` · `Vũ Trang Anh (SV1)` | Thuật toán Fraction, Gauss, hạng, det, inverse, solve (`matrix.js`) & UI `VS-05` |
+| Mô phỏng 2D/3D | `Vũ Trang Anh (SV1)` · `Vũ Ngọc Chinh (SV2)` | Canvas 2D (`js/modules/gl3d.js`, `js/modules/sim2d.js`), preset, tương tác |
+| Máy tính ma trận | `Vũ Ngọc Chinh (SV2)` · `Vũ Trang Anh (SV1)` | Thuật toán Fraction, Gauss, hạng, det, inverse, solve (`js/modules/matrix.js`) & UI `VS-05` |
 | Trạng thái giao diện | `Dương Thị Thảo (SV3)` · `Cả nhóm` | Loading, empty, error, disabled, success, pending |
 | Accessibility | `Dương Thị Thảo (SV3)` | Focus, label, aria, keyboard, reduced motion |
 | Tài liệu thiết kế | `Vũ Trang Anh (SV1)` | Sitemap, flow, screen list, wireframe, CSV, Canvas |

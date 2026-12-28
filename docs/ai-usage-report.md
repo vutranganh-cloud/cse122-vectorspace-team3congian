@@ -17,8 +17,8 @@ Không sử dụng AI để tạo hình ảnh, video hay nội dung quảng cáo
 | Khung giao diện, design system (`css/style.css`) | Cao | AI sinh mã CSS/HTML ban đầu theo mô tả. Nhóm chỉnh màu, khoảng cách, breakpoint |
 | Dữ liệu mock (`js/data.js`) | Cao | AI soạn người dùng, khóa học, bài giảng, câu hỏi. Nhóm kiểm tra nội dung toán và trạng thái |
 | API localStorage (`js/api.js`) | Cao | AI viết CRUD/phiên đăng nhập. Nhóm quyết định khóa lưu trữ và luồng phân quyền |
-| Engine ma trận từng bước (`js/matrix.js`) | Trung bình | AI đề xuất thuật toán Gauss/det/nghịch đảo. Nhóm đối chiếu kết quả với tính tay |
-| Engine 3D/2D (`js/gl3d.js`, `js/sim2d.js`) | Trung bình | AI viết vòng lặp render và phép chiếu. Nhóm chỉnh góc nhìn, preset mô phỏng, hiệu năng |
+| Engine ma trận từng bước (`js/modules/matrix.js`) | Trung bình | AI đề xuất thuật toán Gauss/det/nghịch đảo. Nhóm đối chiếu kết quả với tính tay |
+| Engine 3D/2D (`js/modules/gl3d.js`, `js/modules/sim2d.js`) | Trung bình | AI viết vòng lặp render và phép chiếu. Nhóm chỉnh góc nhìn, preset mô phỏng, hiệu năng |
 | Trang nghiệp vụ | Cao | AI sinh phần lớn mã theo đặc tả từng màn hình. Nhóm rà soát luồng và sửa lỗi biên |
 | Câu hỏi tự luận, đáp án mẫu | Trung bình | AI gợi ý đề và lời giải. Nhóm kiểm tra lại từng bước giải và chỉnh số liệu |
 | Kiểm thử | Trung bình | AI viết kịch bản kiểm thử tự động. Nhóm xác nhận hành vi đúng nghiệp vụ |
