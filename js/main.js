@@ -208,9 +208,22 @@ window.addEventListener("pageshow", function (event) {
     if (f) f.innerHTML = footerHTML();
     const nav = $("#nav"), toggle = $("#navToggle");
     if (toggle && nav) {
+      const setNavOpen = (open) => {
+        nav.classList.toggle("open", open);
+        toggle.setAttribute("aria-expanded", open ? "true" : "false");
+        toggle.setAttribute("aria-label", open ? "Đóng menu" : "Mở menu");
+      };
       toggle.addEventListener("click", () => {
-        nav.classList.toggle("open");
-        toggle.setAttribute("aria-expanded", nav.classList.contains("open") ? "true" : "false");
+        setNavOpen(!nav.classList.contains("open"));
+      });
+      nav.addEventListener("click", (event) => {
+        if (event.target.closest("a") && window.matchMedia("(max-width: 1220px)").matches) setNavOpen(false);
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && nav.classList.contains("open")) {
+          setNavOpen(false);
+          toggle.focus();
+        }
       });
     }
     $$(".menu > button, .user-chip").forEach((btn) => {
@@ -220,7 +233,9 @@ window.addEventListener("pageshow", function (event) {
         m.classList.toggle("open");
       });
     });
-    document.addEventListener("click", () => $$(".menu.open").forEach((m) => m.classList.remove("open")));
+    document.addEventListener("click", (event) => {
+      $$(".menu.open").forEach((m) => { if (!m.contains(event.target)) m.classList.remove("open"); });
+    });
     const themeBtn = $("#themeBtn");
     if (themeBtn) themeBtn.addEventListener("click", VS.ui.toggleTheme);
     $$("[data-action='logout']").forEach((b) => b.addEventListener("click", () => {
@@ -236,7 +251,7 @@ window.addEventListener("pageshow", function (event) {
     const s = VS.session.get();
     if (!need.length) return s;
     if (!s) {
-      location.replace("login.html?next=" + encodeURIComponent(VS.page()));
+      location.replace("login.html?next=" + encodeURIComponent(VS.page() + location.search + location.hash));
       return null;
     }
     if (!need.includes(s.role)) {

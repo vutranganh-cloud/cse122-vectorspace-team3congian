@@ -32,24 +32,24 @@
         <form id="regForm" novalidate>
           <div class="field" id="fName">
             <label for="name">Họ và tên</label>
-            <input type="text" id="name" placeholder="Ví dụ: Nguyễn Văn A" autocomplete="name">
-            <span class="err">Vui lòng nhập họ tên (ít nhất 2 ký tự).</span>
+            <input type="text" id="name" placeholder="Ví dụ: Nguyễn Văn A" autocomplete="name" aria-describedby="nameError">
+            <span class="err" id="nameError">Vui lòng nhập họ tên (ít nhất 2 ký tự).</span>
           </div>
           <div class="field" id="fEmail">
             <label for="email">Email</label>
-            <input type="email" id="email" placeholder="email@sinhvien.edu.vn" autocomplete="email">
-            <span class="err">Email không hợp lệ hoặc đã được sử dụng.</span>
+            <input type="email" id="email" placeholder="email@sinhvien.edu.vn" autocomplete="email" aria-describedby="regEmailError">
+            <span class="err" id="regEmailError">Email không hợp lệ hoặc đã được sử dụng.</span>
           </div>
           <div class="field-row">
             <div class="field" id="fPass">
               <label for="password">Mật khẩu</label>
-              <input type="password" id="password" placeholder="Tối thiểu 6 ký tự" autocomplete="new-password">
-              <span class="err">Mật khẩu phải có ít nhất 6 ký tự.</span>
+              <input type="password" id="password" placeholder="Tối thiểu 6 ký tự" autocomplete="new-password" aria-describedby="regPasswordError">
+              <span class="err" id="regPasswordError">Mật khẩu phải có ít nhất 6 ký tự.</span>
             </div>
             <div class="field" id="fPass2">
               <label for="password2">Nhập lại mật khẩu</label>
-              <input type="password" id="password2" placeholder="Nhập lại mật khẩu" autocomplete="new-password">
-              <span class="err">Mật khẩu nhập lại không khớp.</span>
+              <input type="password" id="password2" placeholder="Nhập lại mật khẩu" autocomplete="new-password" aria-describedby="regPassword2Error">
+              <span class="err" id="regPassword2Error">Mật khẩu nhập lại không khớp.</span>
             </div>
           </div>
           <div class="field">
@@ -61,8 +61,8 @@
             <span class="hint">Vai trò giảng viên cần quản trị viên xác minh trước khi kích hoạt.</span>
           </div>
           <div class="field" id="fTerms">
-            <label class="check"><input type="checkbox" id="terms"> Tôi đồng ý với điều khoản sử dụng và chính sách dữ liệu của VectorSpace.</label>
-            <span class="err">Bạn cần đồng ý điều khoản để tiếp tục.</span>
+            <label class="check"><input type="checkbox" id="terms" aria-describedby="termsError"> Tôi đồng ý với điều khoản sử dụng và chính sách dữ liệu của VectorSpace.</label>
+            <span class="err" id="termsError">Bạn cần đồng ý điều khoản để tiếp tục.</span>
           </div>
           <button class="btn btn-primary btn-block" type="submit" id="btnReg">Đăng ký</button>
         </form>
@@ -81,7 +81,11 @@
   <script>
     (function () {
       const $ = VS.$;
-      const show = (id, on) => $(id).classList.toggle("invalid", on);
+      const show = (id, on) => {
+        $(id).classList.toggle("invalid", on);
+        const control = $("input, select, textarea", $(id));
+        if (control) control.setAttribute("aria-invalid", String(on));
+      };
       $("#regForm").addEventListener("submit", async (e) => {
         e.preventDefault();
         const name = $("#name").value.trim();
@@ -93,7 +97,11 @@
         const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && !db.users.some(u => u.email.toLowerCase() === email);
         const okName = name.length >= 2, okPass = pass.length >= 6, okPass2 = pass === pass2, okTerms = $("#terms").checked;
         show("#fName", !okName); show("#fEmail", !emailOk); show("#fPass", !okPass); show("#fPass2", !okPass2); show("#fTerms", !okTerms);
-        if (!(okName && emailOk && okPass && okPass2 && okTerms)) return;
+        if (!(okName && emailOk && okPass && okPass2 && okTerms)) {
+          const firstInvalid = ["#fName", "#fEmail", "#fPass", "#fPass2", "#fTerms"].map((id) => $(id)).find((field) => field.classList.contains("invalid"));
+          if (firstInvalid) $("input, select, textarea", firstInvalid).focus();
+          return;
+        }
         const btn = $("#btnReg");
         btn.disabled = true; btn.textContent = "Đang tạo tài khoản…";
         await VS.sleep(600);
