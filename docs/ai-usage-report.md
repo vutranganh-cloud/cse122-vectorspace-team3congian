@@ -10,6 +10,8 @@ Tài liệu công bố minh bạch việc sử dụng công cụ AI trong quá t
 
 Không sử dụng AI để tạo hình ảnh, video hay nội dung quảng cáo bên ngoài. Toàn bộ icon, mascot và nhân vật Shin–Kazama–Nene–Bo–Bút Chì là SVG nội tuyến do mã sinh ra; chuyển động được điều khiển bằng CSS và JavaScript canvas.
 
+Chức năng góp ý bài tự luận trong VS-07 hiện là **bản mô phỏng cục bộ**: so khớp từ khóa với gợi ý của câu hỏi, không gọi mô hình AI bên ngoài và không chấm điểm chính thức.
+
 2. Phạm vi AI hỗ trợ
 
 | Hạng mục | Mức hỗ trợ | Mô tả |

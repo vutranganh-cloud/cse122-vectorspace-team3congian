@@ -25,7 +25,7 @@ Bảng trạng thái dùng các ký hiệu: **L** đang tải, **E** rỗng, **E
 | VS-04 | Bài giảng | `pages/lesson-view.html?id=` | C; ghi tiến độ cần SV | Mục tiêu, nội dung HTML, mô phỏng nhúng, bài trước/sau, đánh dấu hoàn thành | Article, simulation, progress CTA; E bài không tồn tại; ERR bài bị lỗi |
 | VS-05 | Máy tính ma trận | `pages/matrix-practice.html` | C | Nhập phân số, Gauss từng bước, hạng, det, nghịch đảo, giải hệ Ax = b | Matrix input, operation tabs, step timeline; ERR từng ô; L khi tính; D thao tác không hợp lệ |
 | VS-06 | Làm đề kiểm tra | `pages/exam-taking.html` | C; lưu kết quả cần SV | Giới thiệu, đồng hồ, câu hỏi, bảng trả lời, nộp, huỷ, khôi phục nháp, kết quả | Intro, timer, question card, palette, result; L/P/ERR/D/OK/X |
-| VS-07 | Tự luận luyện câu khó | `pages/essay-practice.html` | C; nộp cần SV | 8 câu tự luận, 3 mức độ, nháp, gợi ý, đáp án mẫu, nộp bài | Filter, prompt, editor, solution; L/P/ERR/D |
+| VS-07 | Tự luận luyện câu khó | `pages/essay-practice.html` | C; nộp cần SV | 8 câu tự luận, 3 mức độ, nháp, gợi ý, góp ý AI mô phỏng, đáp án mẫu, nộp bài | Filter, prompt, editor, AI input/validation/processing/result/decision/save, solution; L/P/ERR/D |
 | VS-08 | Flashcards | `pages/flashcards.html` | C | 14 thẻ, lật thẻ, đánh dấu nhớ/ôn, lọc chủ đề, phím Space | Flashcard, filter, progress; E bộ lọc rỗng |
 | VS-26 | Tháp giải đố | `pages/puzzle-tower.html` | C | Giải đố toán theo tầng, mở khóa và theo dõi tiến độ | Puzzle board, hint, progress; E khi chưa mở tầng |
 | VS-09 | Hỏi đáp | `pages/qa.html`, `pages/qa.html#/id` | C; hỏi/trả lời cần login | Danh sách, tìm kiếm, tag, chi tiết, vote, trả lời, chọn đáp án hay nhất | Q&A item, answer, composer; E chưa có câu hỏi; ERR bài bị xoá |

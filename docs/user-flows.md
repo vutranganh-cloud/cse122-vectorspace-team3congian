@@ -247,6 +247,17 @@ flowchart LR
 - Điểm tự chấm chỉ là gợi ý; `score` chính thức vẫn `null` cho đến khi GV chấm.
 - Bấm “Làm lại” cần xác nhận và xoá nháp.
 
+### Góp ý AI mô phỏng trong VS-07
+
+1. **Input:** SV nhập bài làm và bấm “Nhận góp ý”.
+2. **Validation:** yêu cầu câu hỏi hợp lệ, bài làm tối thiểu 40 và tối đa 5.000 ký tự.
+3. **Processing:** hiện trạng thái đang phân tích; nút bị khoá trong thời gian xử lý.
+4. **Result / Explanation:** hiển thị ý được nhận diện, ý cần kiểm tra và gợi ý bước tiếp theo. Bản hiện tại chỉ so khớp từ khóa với gợi ý câu hỏi; UI nói rõ đây là mô phỏng, không phải AI hiểu ngữ nghĩa.
+5. **Accept / Edit / Reject:** SV có thể chấp nhận góp ý, tự chỉnh sửa nháp hoặc từ chối. Khi bài làm đổi, kết quả cũ được đánh dấu không còn khớp.
+6. **Save:** nội dung góp ý và lựa chọn được lưu riêng theo người dùng/câu hỏi trong `localStorage`; không thay đổi bài nộp hoặc điểm chính thức.
+
+Chức năng này không gửi dữ liệu ra dịch vụ ngoài. Muốn dùng mô hình AI thật cần API backend an toàn; không đặt API key trong JavaScript trình duyệt.
+
 ## 10. Luồng flashcards
 
 **Mã:** UF-09 · **Vai trò:** C; lưu trạng thái SV · **Màn hình:** VS-08.

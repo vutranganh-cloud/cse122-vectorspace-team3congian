@@ -22,7 +22,7 @@ Một số tài khoản mẫu khác để thử trạng thái: `thu@vs.edu.vn` (
 - **Lab 3D** (`pages/vector-visual.html`): mô phỏng ma trận 3×3, vector, hệ tọa độ, định thức — kéo xoay, cuộn zoom, preset biến đổi, đọc `det`.
 - **Máy tính ma trận từng bước**: nhập phân số, Gauss, hạng, định thức, nghịch đảo, giải hệ — có kiểm tra từng ô nhập.
 - **Luyện thi**: đề trắc nghiệm + tự luận có đồng hồ, bảng câu hỏi, đánh dấu xem lại, tự chấm trắc nghiệm, huỷ bài (lưu trạng thái *Đã huỷ*).
-- **Tự luận câu khó**: lưu nháp, nộp bài chờ giảng viên chấm, tự chấm sơ bộ.
+- **Tự luận câu khó**: lưu nháp, nộp bài chờ giảng viên chấm, tự chấm sơ bộ và nhận góp ý mô phỏng theo từ khóa (không phải AI thật, không quyết định điểm chính thức).
 - **Flashcards**, **Hỏi đáp** (vote, trả lời, chọn câu trả lời hay nhất), **Tiến độ** (KPI, biểu đồ điểm, lịch sử nộp).
 
 **Giảng viên**
