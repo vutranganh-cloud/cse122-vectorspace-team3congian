@@ -20,7 +20,7 @@ Bảng trạng thái dùng các ký hiệu: **L** đang tải, **E** rỗng, **E
 | ID | Màn hình | File | Quyền | Nội dung chính | Component / trạng thái bắt buộc |
 | --- | --- | --- | --- | --- | --- |
 | VS-01 | Trang chủ | `pages/index.html` | C | Hero + lab 3D thu nhỏ, số liệu, 5 nhân vật, 3 cách học, ứng dụng, khóa nổi bật, Q&A, tài khoản demo | Hero canvas, crew card, course card, Q&A preview; E nếu danh sách trống; ERR toàn cục |
-| VS-02 | Khóa học | `pages/courses.html` | C | Tìm kiếm, lọc trạng thái, thẻ khóa, chương và bài giảng, tiến độ | Search, filter, card, accordion; E không có kết quả |
+| VS-02 | Khóa học | `pages/courses.html` | C; yêu cầu ghi danh cần SV hoạt động | Tìm kiếm, lọc trạng thái, thẻ khóa, chương và bài giảng, gửi yêu cầu ghi danh, xem trạng thái duyệt | Search, filter, card, accordion, enrollment status; E không có kết quả; P/OK/R |
 | VS-03 | Phòng lab 3D | `pages/vector-visual.html` | C | 2 không gian: vector/biến đổi 2×2 và thí nghiệm 3×3; xoay, zoom, preset, diện tích/thể tích | Canvas, toolbar, parameter panel, formula; L nạp engine; ERR dữ liệu không hợp lệ |
 | VS-04 | Bài giảng | `pages/lesson-view.html?id=` | C; ghi tiến độ cần SV | Mục tiêu, nội dung HTML, mô phỏng nhúng, bài trước/sau, đánh dấu hoàn thành | Article, simulation, progress CTA; E bài không tồn tại; ERR bài bị lỗi |
 | VS-05 | Máy tính ma trận | `pages/matrix-practice.html` | C | Nhập phân số, Gauss từng bước, hạng, det, nghịch đảo, giải hệ Ax = b | Matrix input, operation tabs, step timeline; ERR từng ô; L khi tính; D thao tác không hợp lệ |
@@ -29,9 +29,9 @@ Bảng trạng thái dùng các ký hiệu: **L** đang tải, **E** rỗng, **E
 | VS-08 | Flashcards | `pages/flashcards.html` | C | 14 thẻ, lật thẻ, đánh dấu nhớ/ôn, lọc chủ đề, phím Space | Flashcard, filter, progress; E bộ lọc rỗng |
 | VS-26 | Tháp giải đố | `pages/puzzle-tower.html` | C | Giải đố toán theo tầng, mở khóa và theo dõi tiến độ | Puzzle board, hint, progress; E khi chưa mở tầng |
 | VS-09 | Hỏi đáp | `pages/qa.html`, `pages/qa.html#/id` | C; hỏi/trả lời cần login | Danh sách, tìm kiếm, tag, chi tiết, vote, trả lời, chọn đáp án hay nhất | Q&A item, answer, composer; E chưa có câu hỏi; ERR bài bị xoá |
-| VS-10 | Đăng nhập | `pages/login.html?next=&as=` | C | Email/mật khẩu, ghi nhớ, quên mật khẩu, tài khoản demo, chuyển hướng theo vai trò | Auth split, field, demo account; L nút; ERR sai khoá/chờ duyệt/bị từ chối |
-| VS-11 | Đăng ký | `pages/register.html` | C | Tạo tài khoản SV/GV, kiểm tra trùng, đồng ý điều khoản, chờ duyệt | Auth split, field row, select, checkbox; L/P/ERR/OK |
-| VS-12 | Quên mật khẩu | `pages/forgot-password.html` | C | Nhập email, gửi liên kết giả lập, xác nhận | Auth split, field, success state; L/ERR/OK |
+| VS-10 | Đăng nhập | `pages/login.html?next=&as=` | C | Email/mật khẩu, ghi nhớ, Supabase Auth khi cấu hình, tài khoản demo cục bộ, chuyển hướng theo vai trò | Auth split, field, demo account/local-vs-shared mode; L nút; ERR sai khoá/chờ duyệt/bị từ chối |
+| VS-11 | Đăng ký | `pages/register.html` | C | Đăng ký sinh viên trên backend dùng chung hoặc tạo SV/GV chờ duyệt trong chế độ demo | Auth split, field row, role, checkbox; L/P/ERR/OK |
+| VS-12 | Quên mật khẩu | `pages/forgot-password.html` | C | Gửi email khôi phục thật và đổi mật khẩu khi cấu hình Supabase; mô phỏng khi chạy local | Auth split, recovery form, reset form, success state; L/ERR/OK |
 | VS-13 | 403 — thiếu quyền | `pages/403.html?need=` | ALL | Thông báo vai trò cần thiết, về trang chủ, đổi tài khoản | Error page, mascot, notice; R |
 | VS-14 | 404 — không tìm thấy | `pages/404.html` | ALL | Thông báo đường dẫn không tồn tại, CTA khóa học/hỏi đáp | Error page, mascot, formula; ERR |
 
@@ -48,7 +48,7 @@ Bảng trạng thái dùng các ký hiệu: **L** đang tải, **E** rỗng, **E
 | VS-16 | Soạn bài giảng | `pages/lesson-editor.html` | GV | CRUD bài giảng, chương, nháp/xuất bản, mô phỏng, xem trước | Split editor, form, preview, dialog; L/E/ERR/D/OK/P |
 | VS-17 | Bài tập & ngân hàng đề | `pages/assignment-manager.html` | GV | CRUD bài tập/đề, trạng thái mở/đóng, câu hỏi MCQ/tự luận | Tabs, form, question editor, list; L/E/ERR/D/OK |
 | VS-18 | Chấm bài & phản hồi | `pages/grading.html` | GV | Hàng chờ, tìm kiếm/lọc, điểm gợi ý, nhận xét, mở lại, bài huỷ | Filter, table, detail panel, score input; L/E/ERR/D/OK/P/X |
-| VS-19 | Thống kê lớp học | `pages/class-stats.html` | GV | KPI lớp, phổ điểm, điểm trung bình theo bài, tiến độ sinh viên, câu hỏi khó nhất | KPI, chart, table; L/E/ERR |
+| VS-19 | Thống kê lớp học | `pages/class-stats.html` | GV | Duyệt/từ chối yêu cầu ghi danh trong lớp phụ trách, KPI lớp, phổ điểm, điểm trung bình theo bài, tiến độ sinh viên, câu hỏi khó nhất | Bộ lọc lớp/trạng thái, bảng yêu cầu, nút duyệt/từ chối, KPI, chart; L/E/ERR |
 
 ## 5. Nhóm Quản trị viên
 

@@ -198,9 +198,17 @@ window.addEventListener("error", function (e) {
     const themeBtn = $("#themeBtn");
     if (themeBtn) themeBtn.addEventListener("click", VS.ui.toggleTheme);
     $$("[data-action='logout']").forEach((b) => b.addEventListener("click", () => {
-      VS.session.clear();
-      VS.toast("Đã đăng xuất khỏi VectorSpace.");
-      setTimeout(() => (location.href = "index.html"), 500);
+      const signOut = VS.sharedAuth && VS.sharedAuth.isConfigured()
+        ? VS.sharedAuth.signOut()
+        : Promise.resolve(VS.session.clear());
+      signOut.then(() => {
+        VS.toast("Đã đăng xuất khỏi VectorSpace.");
+        setTimeout(() => (location.href = "index.html"), 500);
+      }).catch((error) => {
+        VS.session.clear();
+        VS.toast("Đã đăng xuất trên thiết bị này nhưng backend chưa xác nhận thu hồi phiên: " + error.message, "err");
+        setTimeout(() => (location.href = "index.html"), 900);
+      });
     }));
   };
 

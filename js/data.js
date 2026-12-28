@@ -281,6 +281,8 @@ giữ nguyên các vector dọc đường y = -x. Đây là “phép kéo giãn 
     { id: 8, studentId: 2, kind: "exam", refId: 1, title: "Kiểm tra giữa kỳ — Đại số tuyến tính", score: 5.25, maxScore: 6, status: "graded", submittedAt: "2026-11-18", feedback: "Trắc nghiệm 5.25/6 — xem lại câu hạng ma trận.", essayText: "Câu 14 em tính 2u−v=(0,4,−5).", answers: { 1: 0, 2: 1, 3: 1, 4: 0, 6: 3, 7: 0, 10: 2, 12: 2 } }
   ],
 
+  enrollments: [],
+
   qa: [
     {
       id: 1, authorId: 2, title: "Vì sao det(AB) = det(A)·det(B)?", tags: ["Định thức", "Ma trận"], votes: 12, resolved: false, createdAt: "2026-11-14",

@@ -5,6 +5,8 @@ Hệ thống hỗ trợ giảng dạy và học tập môn **Đại số tuyến
 
 Không cần cài đặt hay build. Dữ liệu mẫu được nạp tự động từ `js/data.js` vào key `vs_db_v1` ở lần mở đầu tiên. Vào **Cài đặt → Sao lưu & phục hồi** để xuất/nhập tệp JSON; dùng **Quản trị → Dashboard → Đặt lại dữ liệu** để khôi phục trạng thái ban đầu.
 
+Mặc định đây là bản demo dùng `localStorage`, dữ liệu không tự chia sẻ giữa thiết bị. Có thể cấu hình Supabase Auth + PostgreSQL để chia sẻ tài khoản và luồng ghi danh; xem hướng dẫn [`docs/shared-backend.md`](docs/shared-backend.md). Các nội dung học tập khác vẫn là dữ liệu demo cục bộ.
+
 ## Tài khoản demo
 
 | Vai trò | Email | Mật khẩu | Ghi chú |
@@ -14,6 +16,8 @@ Không cần cài đặt hay build. Dữ liệu mẫu được nạp tự độn
 | Quản trị viên | `admin@vs.edu.vn` | `123456` | Toàn quyền, dashboard hệ thống |
 
 Một số tài khoản mẫu khác để thử trạng thái: `thu@vs.edu.vn` (chờ duyệt), `bao@vs.edu.vn` (bị khoá), `ngan@vs.edu.vn` (sinh viên). Trang đăng ký tạo tài khoản ở trạng thái **Chờ duyệt** để minh hoạ luồng duyệt của admin.
+
+Các tài khoản này chỉ có sẵn trong chế độ demo cục bộ. Khi bật Supabase, hãy tạo tài khoản Auth tương ứng trong project; cấp quyền giảng viên/quản trị và gán lớp theo [hướng dẫn backend dùng chung](docs/shared-backend.md).
 
 ## Tính năng chính
 
@@ -29,7 +33,7 @@ Một số tài khoản mẫu khác để thử trạng thái: `thu@vs.edu.vn` (
 - Soạn bài giảng (nháp/xuất bản, gắn mô phỏng 2D/3D).
 - Quản lý bài tập & đề kiểm tra (mở/đóng, soạn câu hỏi trắc nghiệm/tự luận, validate).
 - Chấm bài: hàng chờ, lọc theo loại/trạng thái, gợi ý điểm tự động, lưu nhận xét, chuyển về chờ chấm.
-- Thống kê lớp: KPI, phân bố điểm, bảng theo sinh viên.
+- Thống kê lớp: KPI, phân bố điểm, bảng theo sinh viên; duyệt/từ chối yêu cầu ghi danh vào lớp phụ trách.
 
 **Quản trị viên**
 - Duyệt/từ chối tài khoản, khoá/mở khoá, tạo và xoá người dùng (chặn tự xoá).
@@ -52,8 +56,11 @@ vectorspace/
 ├── js/
 │   ├── data.js            # dữ liệu mock (VS_SEED)
 │   ├── api.js             # VS.store / session / trạng thái
+│   ├── shared-config.js   # URL + public anon key của Supabase (tuỳ chọn)
 │   ├── main.js            # header, nav, guard, tiện ích UI
 │   └── modules/
+│       ├── shared-auth.js # Supabase Auth + REST/RPC client
+│       ├── enrollments.js # Yêu cầu ghi danh cục bộ hoặc dùng chung
 │       ├── matrix.js      # Fraction + Gauss/det/nghịch đảo từng bước
 │       ├── gl3d.js        # mô phỏng 3D chiếu trên Canvas 2D
 │       └── sim2d.js       # mô phỏng 2D trên canvas
@@ -61,6 +68,7 @@ vectorspace/
 │   ├── data/db.json       # bản xuất dữ liệu seed (tham khảo)
 │   ├── brand/*.svg        # logo và 5 nhân vật SVG
 │   └── mockups/           # desktop, mobile, dark và state board
+├── supabase/migrations/   # Schema, RLS và RPC cho ghi danh dùng chung
 ├── design-handoff.html    # cổng xem gói bàn giao thiết kế
 └── docs/
     ├── sitemap.md         # sơ đồ trang và phân quyền
@@ -78,7 +86,7 @@ vectorspace/
 
 - Không framework, không bundler; các trang dùng `<script>` cổ điển nên chạy được cả qua `file://`.
 - Header/footer dựng bằng JS (`VS.ui.renderChrome`), phân quyền qua `data-auth` trên `<body>`.
-- Dữ liệu lưu ở `localStorage` (`vs_db_v1`, `vs_session_v1`, cài đặt, flashcards, bản nháp…). Phiên làm bài lưu ở `sessionStorage`.
+- Dữ liệu demo lưu ở `localStorage` (`vs_db_v1`, `vs_session_v1`, cài đặt, flashcards, bản nháp…). Khi cấu hình Supabase, đăng nhập và yêu cầu ghi danh dùng backend PostgreSQL; không lưu `service_role` key trong frontend. Hướng dẫn cấu hình: [`docs/shared-backend.md`](docs/shared-backend.md).
 - Mô phỏng 3D tự viết bằng phép chiếu trên Canvas 2D; mô phỏng 2D cũng dùng Canvas API.
 - Các trang ứng dụng nằm trong `pages/`; CSS responsive dùng chung được tách tại `css/responsive.css`.
 - Mở `index.html` ở thư mục gốc để tự chuyển đến ứng dụng trong `pages/`.

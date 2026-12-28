@@ -376,7 +376,7 @@ flowchart TD
   L --> M[VS-10 Đăng nhập lại]
 ```
 
-Sao lưu gồm 12 collection: `users`, `courses`, `chapters`, `lessons`, `assignments`, `exams`, `questions`, `submissions`, `qa`, `notifications`, `flashcards`, `activity`. Không gồm phiên đăng nhập, theme, nháp chưa nộp và thiết lập giao diện.
+Sao lưu gồm 13 collection: `users`, `courses`, `chapters`, `lessons`, `assignments`, `exams`, `questions`, `submissions`, `enrollments`, `qa`, `notifications`, `flashcards`, `activity`. Bản sao lưu cũ chưa có `enrollments` được nhập với danh sách ghi danh rỗng. Không gồm phiên đăng nhập, theme, nháp chưa nộp và thiết lập giao diện.
 
 ## 15. Luồng lỗi và phân quyền
 
@@ -391,4 +391,24 @@ Sao lưu gồm 12 collection: `users`, `courses`, `chapters`, `lessons`, `assign
 | ID Q&A không tồn tại | Empty state VS-09 | Về danh sách |
 | Lỗi JavaScript toàn cục | `data-js-error` trên `<html>` | Dùng thông báo lỗi thay vì trang trắng |
 | Lỗi localStorage/quota | Thông báo lỗi tại thao tác | Không ghi một phần dữ liệu |
+
+## 16. Luồng yêu cầu và duyệt ghi danh
+
+**Vai trò:** SV → GV · **Màn hình:** VS-02 → VS-19.
+
+```mermaid
+flowchart TD
+  A[SV hoạt động chọn lớp đang mở] --> B[Gửi yêu cầu ghi danh]
+  B --> C{Yêu cầu đã tồn tại?}
+  C -->|Đang chờ/đã duyệt| D[Không tạo bản ghi trùng]
+  C -->|Chưa có hoặc bị từ chối| E[Lưu trạng thái pending]
+  E --> F[GV mở VS-19]
+  F --> G{Lớp do GV phụ trách?}
+  G -->|Không| H[Chặn thao tác]
+  G -->|Có| I[Duyệt hoặc từ chối]
+  I --> J[ Lưu người duyệt, thời gian và lý do nếu từ chối ]
+  J --> K[SV thấy trạng thái trong VS-02]
+```
+
+Yêu cầu ghi danh được lưu riêng với trạng thái tài khoản. Chỉ tài khoản sinh viên đang hoạt động được gửi yêu cầu; chỉ giảng viên phụ trách khóa học hoặc quản trị viên được xử lý. Duyệt sẽ tăng sĩ số khóa học một lần; yêu cầu bị từ chối có thể được gửi lại.
 

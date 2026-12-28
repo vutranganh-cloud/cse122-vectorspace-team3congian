@@ -26,7 +26,7 @@
       <div class="card card-pad" id="regCard">
         <div class="center mb-24">
           <h1 class="vs-inline-81351bd1ac">Tạo tài khoản</h1>
-          <p class="muted small">Tài khoản mới sẽ ở trạng thái <b>chờ duyệt</b> cho đến khi quản trị viên phê duyệt.</p>
+          <p class="muted small" id="regIntro">Tài khoản mới sẽ ở trạng thái <b>chờ duyệt</b> cho đến khi quản trị viên phê duyệt.</p>
         </div>
         <div class="notice danger mb-16" id="regErr" hidden></div>
         <form id="regForm" novalidate>
@@ -75,6 +75,8 @@
   <div id="footer-root"></div>
   <script src="../js/data.js"></script>
   <script src="../js/api.js"></script>
+  <script src="../js/shared-config.js"></script>
+  <script src="../js/modules/shared-auth.js"></script>
   <script src="../js/main.js?v=20261126-4"></script>
   <script src="../js/mascots.js"></script>
   <script src="../js/banner.js"></script>
@@ -82,35 +84,61 @@
     (function () {
       const $ = VS.$;
       const show = (id, on) => $(id).classList.toggle("invalid", on);
+      const sharedMode = VS.sharedAuth.isConfigured();
+      if (sharedMode) {
+        $("#regIntro").textContent = "Tài khoản được tạo với vai trò sinh viên trên backend dùng chung. Tài khoản giảng viên cần được quản trị viên cấp quyền riêng.";
+        $("#role").value = "student";
+        $("#role").disabled = true;
+        $("#role").nextElementSibling.textContent = "Tài khoản dùng chung đăng ký ở vai trò sinh viên; quản trị viên Supabase cấp quyền giảng viên.";
+      }
       $("#regForm").addEventListener("submit", async (e) => {
         e.preventDefault();
         const name = $("#name").value.trim();
         const email = $("#email").value.trim().toLowerCase();
         const pass = $("#password").value;
         const pass2 = $("#password2").value;
-        const role = $("#role").value;
+        const role = sharedMode ? "student" : $("#role").value;
         const db = VS.db();
-        const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && !db.users.some(u => u.email.toLowerCase() === email);
+        const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && (sharedMode || !db.users.some(u => u.email.toLowerCase() === email));
         const okName = name.length >= 2, okPass = pass.length >= 6, okPass2 = pass === pass2, okTerms = $("#terms").checked;
         show("#fName", !okName); show("#fEmail", !emailOk); show("#fPass", !okPass); show("#fPass2", !okPass2); show("#fTerms", !okTerms);
         if (!(okName && emailOk && okPass && okPass2 && okTerms)) return;
         const btn = $("#btnReg");
         btn.disabled = true; btn.textContent = "Đang tạo tài khoản…";
-        await VS.sleep(600);
-        db.users.push({ id: VS.uid("users"), name, email, password: pass, role, status: "pending", joinedAt: VS.today(), bio: "", completedLessons: [] });
-        VS.save();
+        let sharedSignup = null;
+        try {
+          if (sharedMode) {
+            sharedSignup = await VS.sharedAuth.signUp(name, email, pass, role);
+          } else {
+            await VS.sleep(600);
+            db.users.push({ id: VS.uid("users"), name, email, password: pass, role, status: "pending", joinedAt: VS.today(), bio: "", completedLessons: [] });
+            VS.save();
+          }
+        } catch (error) {
+          VS.toast(error.message, "err");
+          btn.disabled = false; btn.textContent = "Đăng ký";
+          return;
+        }
+        const statusMessage = sharedMode
+          ? sharedSignup.confirmationRequired
+            ? "Tài khoản đã được tạo trên backend dùng chung. Hãy xác nhận email rồi đăng nhập."
+            : "Tài khoản sinh viên dùng chung đã được tạo. Bạn có thể đăng nhập."
+          : `Tài khoản <b>${VS.esc(email)}</b> đang ở trạng thái <span class="badge badge-warn">Chờ duyệt</span>.<br>Quản trị viên sẽ phê duyệt trong thời gian sớm nhất.`;
+        const footerMessage = sharedMode
+          ? "Mật khẩu được Supabase quản lý; VectorSpace không lưu mật khẩu đăng ký trong dữ liệu trình duyệt."
+          : "Mẹo demo: đăng nhập admin@vs.edu.vn → Người dùng để duyệt tài khoản này ngay.";
         $("#regCard").innerHTML = `<div class="center sec-sm">
           <div class="success-mascot" data-mascot="nene" data-size="112" data-mood="happy"></div>
           <h2>Đăng ký thành công!</h2>
-          <p class="muted mt-8">Tài khoản <b>${VS.esc(email)}</b> đang ở trạng thái <span class="badge badge-warn">Chờ duyệt</span>.<br>Quản trị viên sẽ phê duyệt trong thời gian sớm nhất.</p>
+          <p class="muted mt-8">${statusMessage}</p>
           <div class="flex center mt-24 vs-inline-d2cb19f987">
             <a class="btn btn-primary" href="login.html">Về trang đăng nhập</a>
             <a class="btn btn-ghost" href="index.html">Trang chủ</a>
           </div>
-          <p class="xs muted mt-16">Mẹo demo: đăng nhập admin@vs.edu.vn → Người dùng để duyệt tài khoản này ngay.</p>
+          <p class="xs muted mt-16">${footerMessage}</p>
         </div>`;
         VS.mascot.mountSlots($("#regCard"));
-        VS.toast("Đã tạo tài khoản — chờ quản trị viên duyệt.");
+        VS.toast(sharedMode ? "Đã tạo tài khoản dùng chung." : "Đã tạo tài khoản — chờ quản trị viên duyệt.");
       });
     })();
   </script>

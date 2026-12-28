@@ -1,0 +1,72 @@
+# Bật dữ liệu ghi danh dùng chung
+
+VectorSpace vẫn chạy được ở chế độ demo không cần backend. Ở chế độ đó, dữ liệu ghi danh chỉ nằm trong `localStorage` của trình duyệt. Để sinh viên và giảng viên khác thiết bị cùng thấy một yêu cầu, hãy cấu hình Supabase theo các bước dưới đây.
+
+## 1. Tạo cơ sở dữ liệu Supabase
+
+1. Tạo một project trên Supabase.
+2. Trong **SQL Editor**, chạy toàn bộ migration [`supabase/migrations/20261228224500_shared_enrollments.sql`](../supabase/migrations/20261228224500_shared_enrollments.sql).
+3. Migration tạo profile, lớp dùng chung, phân công giảng viên, yêu cầu ghi danh, RLS và các RPC có kiểm tra quyền phía database.
+
+## 2. Cấp tài khoản giảng viên/quản trị
+
+Đăng ký sinh viên từ VectorSpace hoặc tạo tài khoản trong **Authentication → Users**. Tài khoản mới mặc định là sinh viên đang hoạt động. Chỉ quản trị viên Supabase mới được nâng vai trò và phân công giảng viên; người dùng không thể tự cấp quyền từ trình duyệt.
+
+Sau khi tạo tài khoản, chạy các lệnh sau trong **SQL Editor**, thay email bằng tài khoản giảng viên của bạn:
+
+```sql
+update public.profiles
+set role = 'teacher'
+where email = 'teacher@vs.edu.vn';
+
+insert into public.course_instructors (course_id, user_id)
+select 1, id
+from public.profiles
+where email = 'teacher@vs.edu.vn'
+on conflict do nothing;
+```
+
+Để cấp quyền quản trị, chạy lệnh riêng bằng tài khoản Supabase đáng tin cậy:
+
+```sql
+update public.profiles
+set role = 'admin'
+where email = 'admin@vs.edu.vn';
+```
+
+Khóa `1` là CSE122 trong dữ liệu mẫu. Khóa 2 và 3 đang đóng ghi danh; trạng thái mở được quản lý trong `public.shared_courses`.
+
+Để mở một khóa học dùng chung, quản trị viên có thể chạy ví dụ:
+
+```sql
+update public.shared_courses
+set is_open = true
+where course_id = 2;
+```
+
+Sau đó thêm phân công giảng viên cho khóa đó bằng cách dùng `course_id = 2` trong câu lệnh `insert` ở trên.
+
+## 3. Cấu hình frontend
+
+Mở [`js/shared-config.js`](../js/shared-config.js), điền **Project URL** và **anon/public key** trong **Project Settings → API**:
+
+```js
+window.VS_SHARED_CONFIG = {
+  supabaseUrl: "https://<project-ref>.supabase.co",
+  supabaseAnonKey: "<publishable-or-anon-key>"
+};
+```
+
+Chỉ dùng khóa public/anon trong frontend. **Không bao giờ** điền `service_role` hoặc secret key vào file JavaScript, GitHub Pages hay tin nhắn. RLS và RPC trong migration là lớp kiểm tra quyền; không bỏ chúng để “sửa” lỗi kết nối.
+
+Sau khi commit và deploy GitHub Pages, mọi người mở cùng địa chỉ trang web, đăng nhập/đăng ký bằng tài khoản Supabase và dùng chung yêu cầu ghi danh. Supabase Auth xác thực tài khoản; PostgreSQL lưu yêu cầu, quyết định, lý do từ chối và sĩ số lớp.
+
+Trong **Authentication → URL Configuration**, thêm địa chỉ trang `pages/forgot-password.html` của GitHub Pages vào danh sách redirect được phép để email khôi phục mật khẩu quay về đúng website.
+
+## Phạm vi và giới hạn
+
+- Dữ liệu **tài khoản đăng nhập và ghi danh** được chia sẻ qua Supabase.
+- Bài học, bài nộp, điểm, Q&A và các dữ liệu demo khác vẫn là dữ liệu cục bộ riêng cho đến khi được chuyển riêng sang backend.
+- Các tài khoản mẫu trong `js/data.js` không tự trở thành tài khoản Supabase. Tạo chúng trong Supabase Authentication nếu muốn dùng lại email demo; mật khẩu demo cục bộ không được gửi sang backend.
+- Đăng ký backend chỉ tạo sinh viên. Quản trị viên Supabase phải chủ động cấp vai trò giảng viên/quản trị và gán giảng viên vào lớp.
+- Nếu để trống cấu hình, app vẫn chạy ở chế độ demo cục bộ và hiển thị cảnh báo; chế độ đó không chia sẻ dữ liệu giữa trình duyệt.
