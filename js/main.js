@@ -3,6 +3,32 @@ window.addEventListener("error", function (e) {
   document.documentElement.setAttribute("data-js-error", (e.message || "unknown").slice(0, 160));
 });
 
+// Do not restore an old page snapshot when the user returns with Back/Forward.
+// The unload listener also disables BFCache in browsers that support it.
+window.addEventListener("unload", function () {});
+window.addEventListener("pagehide", function (event) {
+  if (event.persisted) {
+    try { sessionStorage.setItem("__vs_reload_on_return", "1"); } catch (_) {}
+  }
+});
+window.addEventListener("pageshow", function (event) {
+  const url = new URL(window.location.href);
+  let shouldRefresh = event.persisted;
+  try {
+    shouldRefresh = shouldRefresh || sessionStorage.getItem("__vs_reload_on_return") === "1";
+    sessionStorage.removeItem("__vs_reload_on_return");
+  } catch (_) {}
+  if (shouldRefresh) {
+    url.searchParams.set("__vs_refresh", String(Date.now()));
+    window.location.replace(url.href);
+    return;
+  }
+  if (url.searchParams.has("__vs_refresh")) {
+    url.searchParams.delete("__vs_refresh");
+    window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+  }
+});
+
 (function () {
   const VS = (window.VS = window.VS || {});
   const $ = (s, r = document) => r.querySelector(s);
