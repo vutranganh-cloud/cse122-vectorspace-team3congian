@@ -1,0 +1,14 @@
+.fl-split > :first-child { grid-column: span 9; }
+    .fl-split > :last-child { grid-column: span 3; }
+    @media (max-width: 900px) { .fl-split > :nth-child(n) { grid-column: 1 / -1; } .fl-side { position: static !important; } }
+    .fl-side { position: sticky; top: 84px; }
+    .deck:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; border-radius: var(--radius); }
+    .face .topic-tag { position: absolute; top: 14px; left: 16px; }
+    .fl-nav { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
+    .fl-mark { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 10px; }
+    .topic-btn { display: flex; justify-content: space-between; width: 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); cursor: pointer; font-size: 13.5px; color: var(--ink); }
+    .topic-btn:hover { border-color: var(--brand); }
+    .topic-btn.active { border-color: var(--brand); background: var(--brand-soft); }
+    .topic-btn .n { color: var(--muted); font-size: 12px; }
+    .face .def { line-height: 1.65; }
+    @media (max-width: 620px) { .deck { height: 330px; } .face .term { font-size: 21px; } }

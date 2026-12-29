@@ -1,0 +1,13 @@
+.gr-split > :first-child, .gr-split > :last-child { grid-column: span 6; }
+    @media (max-width: 960px) { .gr-split > :nth-child(n) { grid-column: 1 / -1; } .gr-side { position: static !important; } }
+    .gr-side { position: sticky; top: 84px; }
+    .tbl tr.sel { background: var(--brand-soft); }
+    .tbl tbody tr[data-pick] { cursor: pointer; }
+    .tbl tbody tr[data-pick]:hover { background: var(--surface-2); }
+    .ans-line { display: flex; gap: 8px; padding: 6px 0; border-bottom: 1px dashed var(--line); font-size: 13px; align-items: flex-start; }
+    .ans-line:last-child { border-bottom: 0; }
+    .ans-line .mark { flex: 0 0 auto; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 700; }
+    .ans-line .mark.ok { background: var(--ok-soft); color: var(--ok); }
+    .ans-line .mark.no { background: var(--danger-soft); color: var(--danger); }
+    .ans-line .mark.unanswered { background: var(--surface-2); color: var(--muted); }
+    .quick-scores { display: flex; gap: 6px; flex-wrap: wrap; }

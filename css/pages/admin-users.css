@@ -1,0 +1,6 @@
+.au-toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+    .au-toolbar .search { flex: 1; min-width: 190px; }
+    .au-toolbar select { width: auto; }
+    .tbl td.actions { text-align: right; }
+    .table-actions { display: flex; gap: 4px; justify-content: flex-end; flex-wrap: wrap; }
+    .role-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }

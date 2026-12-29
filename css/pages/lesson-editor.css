@@ -1,0 +1,14 @@
+.le-split > :first-child { grid-column: span 4; }
+    .le-split > :last-child { grid-column: span 8; }
+    .le-left { position: sticky; top: 84px; }
+    @media (max-width: 900px) { .le-split > :nth-child(n) { grid-column: 1 / -1; } .le-left { position: static; } }
+    .lesson-item { display: block; width: 100%; text-align: left; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); cursor: pointer; margin-bottom: 6px; }
+    .lesson-item:hover { border-color: var(--brand); }
+    .lesson-item.active { border-color: var(--brand); background: var(--brand-soft); }
+    .lesson-item b { display: block; font-size: 13.5px; margin-bottom: 3px; }
+    .lesson-item .meta { font-size: 11.5px; color: var(--muted); display: flex; gap: 6px; flex-wrap: wrap; }
+    .chapter-label { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 12px 0 6px; }
+    .lesson-body h3 { margin: 18px 0 8px; font-size: 17px; }
+    .lesson-body p { margin: 8px 0; color: var(--muted); line-height: 1.75; }
+    .lesson-body ul, .lesson-body ol { padding-left: 20px; color: var(--muted); line-height: 1.8; margin: 8px 0; }
+    .lesson-body .formula { font-family: var(--mono); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 10px 0; white-space: pre-wrap; }
