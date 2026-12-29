@@ -97,14 +97,16 @@ flowchart LR
   B -->|Lỗi| C[ERR từng trường]
   C --> A
   B -->|Hợp lệ| D[P: Đang tạo tài khoản]
-  D --> E[OK: Tạo user status=pending]
-  E --> F[VS-11 Success + Nene]
-  F --> G[VS-10 Đăng nhập]
-  G -->|pending| H[R: Chờ duyệt]
-  I[AD mở VS-20] --> J{Tìm user pending}
-  J -->|Duyệt| K[OK: active]
-  J -->|Từ chối| L[R: rejected]
-  K --> G
+  D --> E{Giảng viên hoặc bật duyệt thủ công?}
+  E -->|Có| F[OK: Tạo user status=pending]
+  E -->|Không, sinh viên| G[OK: Tạo user status=active]
+  F --> H[VS-11 Success + Nene: chờ duyệt]
+  G --> I[VS-11 Success: có thể đăng nhập]
+  H --> J[VS-10: đăng nhập bị báo chờ duyệt]
+  I[AD mở VS-20] --> M{Tìm user pending}
+  M -->|Duyệt| N[OK: active]
+  M -->|Từ chối| O[R: rejected]
+  N --> P[VS-10: đăng nhập thành công]
 ```
 
 Chi tiết:
@@ -113,7 +115,7 @@ Chi tiết:
 - Mật khẩu tối thiểu 6 ký tự; hai lần nhập phải khớp.
 - Bắt buộc đồng ý điều khoản.
 - Vai trò đăng ký: sinh viên hoặc giảng viên.
-- Tài khoản mới luôn `pending`; giảng viên cần quản trị viên xác minh.
+- Khi bật duyệt thủ công, tài khoản mới ở trạng thái `pending`. Khi tắt, sinh viên được kích hoạt tự động; giảng viên luôn cần quản trị viên xác minh.
 - Quản trị viên duyệt/từ chối trong VS-20; người dùng không thể tự kích hoạt.
 
 ## 5. Luồng quên mật khẩu
@@ -381,3 +383,20 @@ Sao lưu gồm 12 collection: `users`, `courses`, `chapters`, `lessons`, `assign
 | Lỗi JavaScript toàn cục | `data-js-error` trên `<html>` | Dùng thông báo lỗi thay vì trang trắng |
 | Lỗi localStorage/quota | Thông báo lỗi tại thao tác | Không ghi một phần dữ liệu |
 
+## Đối chiếu M0
+
+Các luồng đích dưới đây bổ sung cho hành vi cũ. Mã phụ thuộc và người phụ trách xem CSV.
+
+**F01 Guest → đăng ký → admin duyệt → đăng nhập → ghi danh:** Khách xem syllabus và lab mẫu → register tạo `user.pending` → admin thấy pending, approve/reject kèm lý do → user có notification/trạng thái thật → active login → chọn khóa và enroll, hiển thị banner/hồ sơ/lesson đúng. Khóa đóng/lưu trữ không nhận đăng ký mới; không thêm trùng. Nút đăng nhập demo có nhãn minh bạch, không bypass permission guard.
+
+**F02 Học và tiến độ:** SV mở khóa, lộ trình/diagnostic → chọn L02 → dự đoán, drag lab, kiểm câu hỏi, đánh dấu đã học (khác với mastered) → ghi `progress`, `attempt`, `review`, `xpEvent` → my-progress và flashcards cập nhật ngay và sau reload. Link bổ trợ đúng prerequisite, có quyền xem trước; resume không mất step.
+
+**F03 Quản lý nội dung:** GV tạo bài nháp gắn chương, thêm content blocks, formula, lab preset, câu hỏi và prerequisite → preview → validate → publish → sinh viên thuộc khóa thấy bài → đóng bài/ngưng publish và giữ lịch sử đã học; chỉnh sửa có version/snapshot hợp lý, không làm thay đổi lịch sử đã nộp. Admin quản lý khóa/chương/giảng viên; GV chỉ thao tác khóa được giao.
+
+**F04 Bài tập tự luyện & giao bài:** GV tạo question (MCQ, numeric/matrix, thao tác hoặc tự luận), assignment, rubric, gán lớp, publish → SV nhận thông báo, xem deadline, practice, lưu nháp, nộp → tự chấm phần khách quan; tự luận/giải thích chờ GV → GV review và nhập rubric/feedback → publish grades → SV xem điểm, lời giải/phản hồi tùy policy → class stats tính lại. Một bài có deadline, trạng thái late hoặc đóng; nếu cho nộp muộn phải khai báo, không mất bài cũ. Dữ liệu thống nhất xuyên vai trò.
+
+**F05 Thi:** GV tạo ngân hàng, đề có duration/start/end/maxAttempts/visibility; start attempt tạo startedAt/deadlineAt và snapshot đề; đếm thời gian theo mốc tuyệt đối, auto-save, reload không reset timer; auto-submit khi hết giờ (kiểm khi page được mở lại) và nút nộp có confirm, idempotent; chấm khách quan, tự luận pending, giáo viên publish; chỉ xem kết quả theo policy. Mô phỏng không phải hệ chống gian lận thật.
+
+**F06 Admin vận hành:** admin tạo khóa/học kỳ, chương/reorder, gán GV, duyệt tài khoản, filter, disable/archive với confirm; thay đổi trạng thái phản ánh navigation/courses/report. Bảo toàn khóa đã có submissions, không cho archive mất data, không để admin cuối cùng tự vô hiệu hóa. Dashboard có empty/loading/error và dữ liệu tính thật.
+
+**F07 Ôn tập & khắc phục:** SV chọn sai khái niệm basis → feedback chỉ ra misconception, prerequisite suggestion L23/L24, tạo lịch ôn và thẻ due → tự ôn lại và thử câu mới → cập nhật mastery/tiến độ; GV thấy tổng hợp số lỗi đúng phạm vi (không suy ra chẩn đoán tâm lý).

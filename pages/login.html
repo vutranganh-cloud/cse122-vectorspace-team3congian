@@ -33,21 +33,22 @@
         <form id="loginForm" novalidate>
           <div class="field" id="fEmail">
             <label for="email">Email</label>
-            <input type="email" id="email" placeholder="student@vs.edu.vn" autocomplete="username">
-            <span class="err">Email không hợp lệ.</span>
+            <input type="email" id="email" placeholder="student@vs.edu.vn" autocomplete="username" aria-describedby="emailError">
+            <span class="err" id="emailError">Email không hợp lệ.</span>
           </div>
           <div class="field" id="fPass">
             <label for="password">Mật khẩu</label>
             <div class="pw-wrap">
-              <input type="password" id="password" placeholder="••••••" autocomplete="current-password">
+              <input type="password" id="password" placeholder="••••••" autocomplete="current-password" aria-describedby="passwordError">
               <button type="button" class="pw-toggle" id="pwToggle" aria-label="Hiện/ẩn mật khẩu">👁</button>
             </div>
-            <span class="err">Vui lòng nhập mật khẩu.</span>
+            <span class="err" id="passwordError">Vui lòng nhập mật khẩu.</span>
           </div>
           <div class="flex between mb-16">
-            <label class="check"><input type="checkbox" id="remember" checked> Ghi nhớ đăng nhập</label>
+            <label class="check"><input type="checkbox" id="remember" checked aria-describedby="rememberHint"> Ghi nhớ đăng nhập</label>
             <a class="small" href="forgot-password.html">Quên mật khẩu?</a>
           </div>
+          <p class="xs muted mb-16" id="rememberHint">Bỏ chọn để đăng xuất khi đóng thẻ trình duyệt.</p>
           <button class="btn btn-primary btn-block" type="submit" id="btnLogin">Đăng nhập</button>
         </form>
         <div class="auth-foot">Chưa có tài khoản? <a href="register.html">Đăng ký ngay</a></div>
@@ -66,7 +67,7 @@
   <div id="footer-root"></div>
   <script src="../js/data.js"></script>
   <script src="../js/api.js"></script>
-  <script src="../js/main.js?v=20261126-4"></script>
+  <script src="../js/main.js?v=20261228-6"></script>
   <script src="../js/mascots.js"></script>
   <script src="../js/banner.js"></script>
   <script>
@@ -76,7 +77,16 @@
       const setErr = (msg) => { errBox.textContent = msg; errBox.hidden = false; };
       const clearErr = () => { errBox.hidden = true; fEmail.classList.remove("invalid"); fPass.classList.remove("invalid"); };
 
-      const next = VS.param("next");
+      const nextParam = VS.param("next");
+      const safeNext = (() => {
+        if (!nextParam) return "";
+        try {
+          const target = new URL(nextParam, location.href);
+          if (target.origin !== location.origin || !/^[a-z0-9-]+\.html$/i.test(target.pathname.split("/").pop())) return "";
+          return target.pathname.split("/").pop() + target.search + target.hash;
+        } catch (_) { return ""; }
+      })();
+      const next = safeNext;
       if (next) $("#ctxNote").hidden = false, $("#ctxNote").innerHTML = "Bạn cần đăng nhập để tiếp tục. Sau khi đăng nhập, hệ thống sẽ đưa bạn trở lại trang trước.";
 
       const session = VS.session.get();
@@ -108,17 +118,19 @@
         const email = $("#email").value.trim();
         const pass = $("#password").value;
         let ok = true;
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { fEmail.classList.add("invalid"); ok = false; }
-        if (!pass) { fPass.classList.add("invalid"); ok = false; }
-        if (!ok) return;
+        const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        const passOk = !!pass;
+        fEmail.classList.toggle("invalid", !emailOk); $("#email").setAttribute("aria-invalid", String(!emailOk));
+        fPass.classList.toggle("invalid", !passOk); $("#password").setAttribute("aria-invalid", String(!passOk));
+        ok = emailOk && passOk;
+        if (!ok) { (emailOk ? $("#password") : $("#email")).focus(); return; }
         btn.disabled = true; btn.textContent = "Đang kiểm tra…";
         try {
-          const s = await VS.session.login(email, pass);
+          const s = await VS.session.login(email, pass, $("#remember").checked);
           VS.toast("Đăng nhập thành công. Chào " + s.name + "!");
-          const target = next && /^[a-z0-9\-]+\.html$/.test(next) ? next
-            : s.role === "admin" ? "admin-dashboard.html"
+          const target = next || (s.role === "admin" ? "admin-dashboard.html"
             : s.role === "teacher" ? "lesson-editor.html"
-            : "my-progress.html";
+            : "my-progress.html");
           setTimeout(() => (location.href = target), 500);
         } catch (err) {
           setErr(err.message);

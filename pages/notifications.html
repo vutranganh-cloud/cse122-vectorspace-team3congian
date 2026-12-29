@@ -22,7 +22,7 @@
   <div id="footer-root"></div>
   <script src="../js/data.js"></script>
   <script src="../js/api.js"></script>
-  <script src="../js/main.js?v=20261126-4"></script>
+  <script src="../js/main.js?v=20261228-6"></script>
   <script src="../js/mascots.js"></script>
   <script src="../js/banner.js"></script>
   <script>
@@ -67,14 +67,14 @@
                 <div class="notif-body">
                   <div class="flex between vs-inline-4725bb7117">
                     <div class="vs-inline-3922d32600">
-                      ${n.href ? `<a class="t" href="${n.href}" data-nav="${n.id}">${VS.esc(n.title)}</a>` : `<b>${VS.esc(n.title)}</b>`}
+                      ${n.href ? `<a class="t" href="${VS.esc(n.href)}" data-nav="${n.id}">${VS.esc(n.title)}</a>` : `<b>${VS.esc(n.title)}</b>`}
                       <span class="badge vs-inline-391ef1246f">${TYPE_LABEL[n.type] || "Khác"}</span>
                     </div>
                     <span class="xs muted vs-inline-86abdab991">${VS.fmtDate(n.time)}</span>
                   </div>
                   <div class="small muted vs-inline-96ad6099e2">${VS.esc(n.body)}</div>
                   <div class="flex mt-8 vs-inline-c58a824630">
-                    ${n.href ? `<a class="xs strong vs-inline-f6664ffb76" href="${n.href}" data-nav="${n.id}">Xem chi tiết →</a>` : ""}
+                    ${n.href ? `<a class="xs strong vs-inline-f6664ffb76" href="${VS.esc(n.href)}" data-nav="${n.id}">Xem chi tiết →</a>` : ""}
                     ${n.read ? `<span class="xs muted">Đã đọc</span>` : `<button class="btn btn-ghost btn-xs" data-read="${n.id}">Đánh dấu đã đọc</button>`}
                   </div>
                 </div>

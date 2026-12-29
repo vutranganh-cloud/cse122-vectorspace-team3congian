@@ -164,3 +164,13 @@ Mỗi thành viên tự hoàn thành ít nhất 1 luồng end-to-end (**Figma/Ca
 - [Sơ đồ trang](sitemap.md)
 - [Luồng người dùng](user-flows.md)
 - [Hướng dẫn Figma/Canvas](figma-canvas-guide.md)
+
+## Đối chiếu M0
+
+Phân công dự kiến theo V3 §11.1. Trong CSV owner chịu trách nhiệm thực hiện (R), reviewer tư vấn và kiểm chéo (C), thành viên còn lại nhận thông báo (I), giảng viên duyệt học thuật và chủ dự án duyệt chuyển mức (A theo phạm vi). Chưa có chữ ký.
+
+- **SV1:** Khách + Sinh viên: G01–G03; S01–S05; C01–C03; chia sẻ responsive và gallery/layout. Lát cắt minh chứng đề xuất L02: mockup→HTML→CSS→JS kéo vector→mock data→progress→mobile→Git/PR→OBS; hoặc F02 hoàn chỉnh. Phải tự giải thích mathematical coordinate transformation.
+- **SV2:** Giảng viên, T01–T04, C06; chéo review PR, JS/mock/data engine. Lát cắt F04: tạo/giao bài, chấm, phản hồi, thống kê; có HTML/CSS/JS và data scope. Phải giải thích rule kiểm phép hàng/chấm/rubric.
+- **SV3:** Admin A01–A03, C04/C05/C07/C08; chéo design system/navigation/integration/release. Lát cắt F06: CRUD khóa/tài khoản, role guard, archive, dashboard update; có HTML/CSS/JS và data. Phải giải thích trạng thái và guard plus responsive.
+
+Cả 3 cùng chịu trách nhiệm về design/điều hướng/accessibility, JS/data/interaction, responsive/integration/release/QA; bảng owner có ít nhất một reviewer khác owner. Mỗi người phải tự làm và hiểu HTML + CSS + JS + dữ liệu + Git + OBS; agent không được giả là SV1/SV2/SV3 hay ký review thay.

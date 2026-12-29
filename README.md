@@ -13,7 +13,7 @@ Không cần cài đặt hay build. Dữ liệu mẫu được nạp tự độn
 | Giảng viên | `teacher@vs.edu.vn` | `123456` | Quản lý bài giảng, bài tập, chấm bài |
 | Quản trị viên | `admin@vs.edu.vn` | `123456` | Toàn quyền, dashboard hệ thống |
 
-Một số tài khoản mẫu khác để thử trạng thái: `thu@vs.edu.vn` (chờ duyệt), `bao@vs.edu.vn` (bị khoá), `ngan@vs.edu.vn` (sinh viên). Trang đăng ký tạo tài khoản ở trạng thái **Chờ duyệt** để minh hoạ luồng duyệt của admin.
+Một số tài khoản mẫu khác để thử trạng thái: `thu@vs.edu.vn` (chờ duyệt), `bao@vs.edu.vn` (bị khoá), `ngan@vs.edu.vn` (sinh viên). Khi bật **Duyệt thủ công**, tài khoản mới chờ admin duyệt; khi tắt, sinh viên được kích hoạt tự động nhưng giảng viên vẫn cần xác minh.
 
 ## Tính năng chính
 

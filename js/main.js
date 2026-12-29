@@ -3,6 +3,44 @@ window.addEventListener("error", function (e) {
   document.documentElement.setAttribute("data-js-error", (e.message || "unknown").slice(0, 160));
 });
 
+// Do not restore an old page snapshot when the user returns with Back/Forward.
+// The unload listener also disables BFCache in browsers that support it.
+window.addEventListener("unload", function () {});
+window.addEventListener("pagehide", function (event) {
+  if (event.persisted) {
+    try { sessionStorage.setItem("__vs_reload_on_return", "1"); } catch (_) {}
+  }
+});
+window.addEventListener("pageshow", function (event) {
+  const url = new URL(window.location.href);
+  let shouldRefresh = event.persisted;
+  try {
+    shouldRefresh = shouldRefresh || sessionStorage.getItem("__vs_reload_on_return") === "1";
+    sessionStorage.removeItem("__vs_reload_on_return");
+  } catch (_) {}
+  if (shouldRefresh) {
+    url.searchParams.set("__vs_refresh", String(Date.now()));
+    window.location.replace(url.href);
+    return;
+  }
+  if (url.searchParams.has("__vs_refresh")) {
+    url.searchParams.delete("__vs_refresh");
+    window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+  }
+});
+
+// Revoke an open session when another tab changes or removes its account.
+window.addEventListener("storage", function (event) {
+  if (event.key !== "vs_db_v1" || !window.VS) return;
+  const hadSession = !!(localStorage.getItem("vs_session_v1") || sessionStorage.getItem("vs_session_tab_v1"));
+  if (!hadSession) return;
+  if (!VS.session.get() || !VS.user()) {
+    VS.session.clear();
+    const page = location.pathname.split("/").pop() || "index.html";
+    location.replace("login.html?next=" + encodeURIComponent(page + location.search + location.hash));
+  }
+});
+
 (function () {
   const VS = (window.VS = window.VS || {});
   const $ = (s, r = document) => r.querySelector(s);
@@ -180,11 +218,39 @@ window.addEventListener("error", function (e) {
     const h = $("#header-root"), f = $("#footer-root");
     if (h) h.innerHTML = headerHTML();
     if (f) f.innerHTML = footerHTML();
+    const currentUser = VS.session.get();
+    const maintenance = !!(VS.db().settings && VS.db().settings.maintenance);
+    let maintenanceBanner = $("#vsMaintenanceBanner");
+    if (maintenance && currentUser && ["student", "teacher"].includes(currentUser.role) && h) {
+      if (!maintenanceBanner) {
+        maintenanceBanner = document.createElement("div");
+        maintenanceBanner.id = "vsMaintenanceBanner";
+        maintenanceBanner.className = "maintenance-banner-shell";
+        maintenanceBanner.setAttribute("role", "status");
+        maintenanceBanner.innerHTML = '<div class="container"><div class="notice warn">Hệ thống đang trong chế độ bảo trì. Một số chức năng có thể tạm thời bị hạn chế.</div></div>';
+        h.insertAdjacentElement("afterend", maintenanceBanner);
+      }
+    } else if (maintenanceBanner) {
+      maintenanceBanner.remove();
+    }
     const nav = $("#nav"), toggle = $("#navToggle");
     if (toggle && nav) {
+      const setNavOpen = (open) => {
+        nav.classList.toggle("open", open);
+        toggle.setAttribute("aria-expanded", open ? "true" : "false");
+        toggle.setAttribute("aria-label", open ? "Đóng menu" : "Mở menu");
+      };
       toggle.addEventListener("click", () => {
-        nav.classList.toggle("open");
-        toggle.setAttribute("aria-expanded", nav.classList.contains("open") ? "true" : "false");
+        setNavOpen(!nav.classList.contains("open"));
+      });
+      nav.addEventListener("click", (event) => {
+        if (event.target.closest("a") && window.matchMedia("(max-width: 1220px)").matches) setNavOpen(false);
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && nav.classList.contains("open")) {
+          setNavOpen(false);
+          toggle.focus();
+        }
       });
     }
     $$(".menu > button, .user-chip").forEach((btn) => {
@@ -194,7 +260,9 @@ window.addEventListener("error", function (e) {
         m.classList.toggle("open");
       });
     });
-    document.addEventListener("click", () => $$(".menu.open").forEach((m) => m.classList.remove("open")));
+    document.addEventListener("click", (event) => {
+      $$(".menu.open").forEach((m) => { if (!m.contains(event.target)) m.classList.remove("open"); });
+    });
     const themeBtn = $("#themeBtn");
     if (themeBtn) themeBtn.addEventListener("click", VS.ui.toggleTheme);
     $$("[data-action='logout']").forEach((b) => b.addEventListener("click", () => {
@@ -210,7 +278,7 @@ window.addEventListener("error", function (e) {
     const s = VS.session.get();
     if (!need.length) return s;
     if (!s) {
-      location.replace("login.html?next=" + encodeURIComponent(VS.page()));
+      location.replace("login.html?next=" + encodeURIComponent(VS.page() + location.search + location.hash));
       return null;
     }
     if (!need.includes(s.role)) {
