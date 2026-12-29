@@ -40,6 +40,7 @@
         </select>
         <span class="small muted" id="count"></span>
       </div>
+      <p class="small muted" id="sharedEnrollmentNote" role="status" aria-live="polite"></p>
 
       <div class="grid auto-2" id="courseGrid">
         <div class="card card-pad"><div class="skeleton h-40"></div><div class="skeleton h-14"></div><div class="skeleton h-14 vs-inline-50379a0182"></div></div>
@@ -51,7 +52,14 @@
   <div id="footer-root"></div>
   <script src="../js/data.js"></script>
   <script src="../js/api.js"></script>
+ feat/vu-ngoc-chinh
+  <script src="../js/shared-config.js"></script>
+  <script src="../js/modules/shared-auth.js"></script>
+  <script src="../js/modules/enrollments.js"></script>
+  <script src="../js/main.js?v=20261126-4"></script>
+
   <script src="../js/main.js?v=20261228-6"></script>
+ dev
   <script src="../js/mascots.js"></script>
   <script src="../js/banner.js"></script>
   <script>
@@ -61,6 +69,7 @@
       const session = VS.session.get();
 
       function render() {
+        const sharedMode = VS.enrollments.isSharedMode();
         const db = VS.db();
         const q = $("#q").value.trim().toLowerCase();
         const sem = $("#semester").value;
@@ -84,6 +93,17 @@
           const lessons = db.lessons.filter(l => l.courseId === c.id);
           const published = lessons.filter(l => l.status === "published");
           const lecturer = db.users.find(u => u.id === c.lecturerId);
+          const currentUser = VS.user();
+          const enrollment = session && session.role === "student" ? VS.enrollments.getForStudent(c.id, session.authId || session.id) : null;
+          const enrollLabel = !session ? "Đăng nhập để ghi danh"
+            : sharedMode && !session.authId ? "Đăng nhập lại để ghi danh"
+            : session.role !== "student" ? "Dành cho sinh viên"
+              : !currentUser || currentUser.status !== "active" ? "Tài khoản chưa hoạt động"
+                : enrollment && enrollment.status === "pending" ? "Đang chờ duyệt"
+                  : enrollment && enrollment.status === "approved" ? "Đã được duyệt"
+                    : enrollment && enrollment.status === "rejected" ? "Gửi lại yêu cầu"
+                      : !VS.enrollments.isCourseOpen(c) ? "Chưa mở ghi danh"
+                        : "Gửi yêu cầu ghi danh";
           const syllabus = chapters.map(ch => {
             const ls = lessons.filter(l => l.chapterId === ch.id).sort((a, b) => a.order - b.order);
             return `<div class="vs-inline-da12f2858b">
@@ -103,14 +123,15 @@
             <p class="muted small mt-8">${c.summary}</p>
             <div class="flex flex-wrap xs muted mt-16 vs-inline-34d1e8e86f">
               <span>📚 ${lessons.length} bài giảng (${published.length} xuất bản)</span>
-              <span>🎓 ${c.students} sinh viên</span>
+              <span>🎓 ${VS.enrollments.studentCount(c)} sinh viên</span>
               <span>👨‍🏫 ${lecturer ? lecturer.name : "—"}</span>
               <span>🗓 ${c.semester} · ${c.credits} TC</span>
             </div>
             <div class="flex mt-16 vs-inline-4725bb7117">
               <a class="btn btn-primary btn-sm" href="lesson-view.html?id=${(published[0] || lessons[0] || {}).id || 1}">Vào học</a>
-              <button class="btn btn-ghost btn-sm" data-enroll="${c.id}">Ghi danh</button>
+              <button class="btn btn-ghost btn-sm" data-enroll="${c.id}" ${!VS.enrollments.isCourseOpen(c) || (session && (session.role !== "student" || !currentUser || currentUser.status !== "active" || (enrollment && enrollment.status !== "rejected"))) ? "disabled" : ""}>${enrollLabel}</button>
             </div>
+            ${enrollment ? `<p class="small mt-8 ${enrollment.status === "rejected" ? "tone-danger" : "muted"}">${enrollment.status === "pending" ? "Yêu cầu đang chờ giảng viên duyệt." : enrollment.status === "approved" ? "Bạn đã được ghi danh vào lớp." : `Yêu cầu bị từ chối${enrollment.rejectionReason ? `: ${VS.esc(enrollment.rejectionReason)}` : "."}`}</p>` : ""}
             <details class="vs-inline-d6f2af6e0a">
               <summary class="small strong vs-inline-2779e6a4c1">Xem syllabus (${chapters.length} chương)</summary>
               <div class="mt-16">${syllabus || '<span class="muted small">Chưa có chương.</span>'}</div>
@@ -120,18 +141,33 @@
       }
 
       window.__renderCourses = render;
+      const sharedNote = $("#sharedEnrollmentNote");
+      if (VS.sharedAuth.isConfigured()) {
+        sharedNote.textContent = "Yêu cầu ghi danh đang kết nối với backend dùng chung.";
+        VS.enrollments.refreshCourseData().then(render).catch(error => {
+          sharedNote.textContent = "Không tải được dữ liệu ghi danh dùng chung.";
+          VS.toast(error.message, "err");
+        });
+      } else {
+        sharedNote.textContent = "Chế độ demo: yêu cầu ghi danh chỉ được lưu trên trình duyệt này.";
+      }
       ["input", "change"].forEach(ev => {
         $("#q").addEventListener(ev, render);
         $("#semester").addEventListener(ev, render);
         $("#status").addEventListener(ev, render);
       });
-      grid.addEventListener("click", (e) => {
+      grid.addEventListener("click", async (e) => {
         const b = e.target.closest("[data-enroll]");
         if (!b) return;
         if (!session) { location.href = "login.html?next=courses.html"; return; }
-        if (session.role === "teacher" || session.role === "admin") { VS.toast("Vai trò của bạn không cần ghi danh khóa học.", "err"); return; }
-        b.textContent = "Đã ghi danh ✓"; b.disabled = true;
-        VS.toast("Ghi danh thành công (mô phỏng) — xem tiến độ tại mục Tiến độ.");
+        if (VS.enrollments.isSharedMode() && !session.authId) { location.href = "login.html?next=courses.html"; return; }
+        try {
+          await VS.enrollments.request(Number(b.dataset.enroll));
+          VS.toast("Đã gửi yêu cầu ghi danh dùng chung. Hãy chờ giảng viên duyệt.");
+          render();
+        } catch (error) {
+          VS.toast(error.message, "err");
+        }
       });
 
       setTimeout(render, 450);

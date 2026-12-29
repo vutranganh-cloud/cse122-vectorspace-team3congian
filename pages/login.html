@@ -53,8 +53,8 @@
         </form>
         <div class="auth-foot">Chưa có tài khoản? <a href="register.html">Đăng ký ngay</a></div>
         <hr class="hr">
-        <p class="xs muted center mb-8">Tài khoản demo — mật khẩu chung <span class="mono">123456</span></p>
-        <div class="demo-accounts">
+        <p class="xs muted center mb-8" id="demoInfo">Tài khoản demo — mật khẩu chung <span class="mono">123456</span></p>
+        <div class="demo-accounts" id="demoAccounts">
           <button class="demo-btn" type="button" data-demo="student@vs.edu.vn"><span>👩‍🎓 Sinh viên (Vũ Ngọc Chinh)</span><span>student@vs.edu.vn</span></button>
           <button class="demo-btn" type="button" data-demo="teacher@vs.edu.vn"><span>👨‍🏫 Giảng viên (TS. Lê Minh Anh)</span><span>teacher@vs.edu.vn</span></button>
           <button class="demo-btn" type="button" data-demo="admin@vs.edu.vn"><span>🛠️ Quản trị viên</span><span>admin@vs.edu.vn</span></button>
@@ -67,7 +67,13 @@
   <div id="footer-root"></div>
   <script src="../js/data.js"></script>
   <script src="../js/api.js"></script>
+ feat/vu-ngoc-chinh
+  <script src="../js/shared-config.js"></script>
+  <script src="../js/modules/shared-auth.js"></script>
+  <script src="../js/main.js?v=20261126-4"></script>
+
   <script src="../js/main.js?v=20261228-6"></script>
+ dev
   <script src="../js/mascots.js"></script>
   <script src="../js/banner.js"></script>
   <script>
@@ -88,6 +94,11 @@
       })();
       const next = safeNext;
       if (next) $("#ctxNote").hidden = false, $("#ctxNote").innerHTML = "Bạn cần đăng nhập để tiếp tục. Sau khi đăng nhập, hệ thống sẽ đưa bạn trở lại trang trước.";
+
+      if (VS.sharedAuth.isConfigured()) {
+        $("#demoInfo").textContent = "Đăng nhập bằng tài khoản đã đăng ký trên backend dùng chung.";
+        $("#demoAccounts").hidden = true;
+      }
 
       const session = VS.session.get();
       if (session) {

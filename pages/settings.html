@@ -22,7 +22,13 @@
   <div id="footer-root"></div>
   <script src="../js/data.js"></script>
   <script src="../js/api.js"></script>
+ feat/vu-ngoc-chinh
+  <script src="../js/shared-config.js"></script>
+  <script src="../js/modules/shared-auth.js"></script>
+  <script src="../js/main.js?v=20261126-4"></script>
+
   <script src="../js/main.js?v=20261228-6"></script>
+ dev
   <script src="../js/mascots.js"></script>
   <script src="../js/banner.js"></script>
   <script>
@@ -216,9 +222,15 @@
         setTimeout(() => location.reload(), 700);
       });
       $("#logoutBtn").addEventListener("click", () => {
-        VS.session.clear();
-        VS.toast("Đã đăng xuất.");
-        setTimeout(() => (location.href = "index.html"), 450);
+        const signOut = VS.sharedAuth.isConfigured() ? VS.sharedAuth.signOut() : Promise.resolve(VS.session.clear());
+        signOut.then(() => {
+          VS.toast("Đã đăng xuất.");
+          setTimeout(() => (location.href = "index.html"), 450);
+        }).catch((error) => {
+          VS.session.clear();
+          VS.toast("Đã đăng xuất trên thiết bị này nhưng backend chưa xác nhận thu hồi phiên: " + error.message, "err");
+          setTimeout(() => (location.href = "index.html"), 900);
+        });
       });
 
       applyMotion();
