@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thống kê lớp học · VectorSpace</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230e9f8a'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../css/style.css?v=20261126-5">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <link rel="stylesheet" href="../css/pages/class-stats.css">
+</head>
+<body data-auth="teacher,admin">
+  <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
+  <div id="header-root"></div>
+
+  <main id="main">
+    <section class="container vs-inline-9eab2eb99e">
+      <div class="sec-head">
+        <div>
+          <span class="eyebrow">Giảng viên</span>
+          <h1 class="vs-inline-c0dddbcf7f">Thống kê lớp học</h1>
+          <p class="muted">Phổ điểm, tiến độ từng sinh viên và những câu hỏi sinh viên làm sai nhiều nhất.</p>
+        </div>
+        <div class="flex vs-inline-4725bb7117">
+          <a class="btn btn-ghost btn-sm" href="grading.html">Đi chấm bài</a>
+          <button class="btn btn-primary btn-sm" id="exportCsv">Xuất CSV</button>
+        </div>
+      </div>
+
+      <section class="card card-pad cs-enrollment mb-16" aria-labelledby="enrollmentTitle">
+        <div class="flex between cs-enrollment-head">
+          <div>
+            <h2 id="enrollmentTitle">Yêu cầu ghi danh</h2>
+            <p class="small muted">Duyệt hoặc từ chối yêu cầu của sinh viên. Giảng viên chỉ thấy lớp mình phụ trách.</p>
+            <p class="xs muted" id="sharedEnrollmentManagerNote" role="status" aria-live="polite"></p>
+          </div>
+          <span class="badge badge-warn" id="enrollmentPendingCount" aria-live="polite">0 đang chờ</span>
+        </div>
+        <div class="toolbar cs-enrollment-filters">
+          <select id="enrollmentCourse" aria-label="Lọc yêu cầu theo lớp">
+            <option value="">Tất cả lớp phụ trách</option>
+          </select>
+          <select id="enrollmentStatus" aria-label="Lọc yêu cầu theo trạng thái">
+            <option value="pending">Đang chờ duyệt</option>
+            <option value="approved">Đã duyệt</option>
+            <option value="rejected">Đã từ chối</option>
+            <option value="all">Mọi trạng thái</option>
+          </select>
+          <input type="search" id="enrollmentSearch" placeholder="Tìm sinh viên…" aria-label="Tìm sinh viên trong yêu cầu ghi danh">
+        </div>
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead><tr><th>Sinh viên</th><th>Lớp</th><th>Ngày gửi</th><th>Trạng thái</th><th>Lý do từ chối</th><th>Thao tác</th></tr></thead>
+            <tbody id="enrollmentRows"></tbody>
+          </table>
+        </div>
+        <div id="enrollmentEmpty" class="empty" hidden><p class="small muted">Chưa có yêu cầu phù hợp.</p></div>
+      </section>
+
+      <section class="card card-pad mb-16" aria-labelledby="mockStatsTitle">
+        <div class="flex between mb-8">
+          <div>
+            <h2 id="mockStatsTitle">Dữ liệu thống kê minh hoạ · MockAPI</h2>
+            <p class="xs muted">Nguồn API ngoài dùng cho bản demo SV2; không phải điểm chính thức của lớp.</p>
+          </div>
+          <div class="flex">
+            <span class="badge" id="mockApiCount">Đang tải…</span>
+            <button class="btn btn-ghost btn-sm" type="button" id="refreshMockStats">Tải lại</button>
+          </div>
+        </div>
+        <p class="small muted" id="mockApiStatus" role="status" aria-live="polite">Đang tải dữ liệu từ MockAPI…</p>
+        <div class="table-wrap mt-8">
+          <table class="tbl">
+            <thead><tr><th>Sinh viên mẫu</th><th>Tổng bài nộp</th><th>Đã chấm</th><th>Điểm TB</th><th>Chờ chấm</th><th>Gợi ý</th></tr></thead>
+            <tbody id="mockStatsRows"></tbody>
+          </table>
+        </div>
+        <div id="mockStatsEmpty" class="empty" hidden><p class="small muted">Resource MockAPI chưa có bản ghi.</p></div>
+      </section>
+
+      <div class="grid cols-4 mb-16" id="csKpis"></div>
+
+      <div class="cs-charts mb-16">
+        <div class="card card-pad">
+          <div class="flex between mb-8"><h3>Phổ điểm (%)</h3><span class="xs muted" id="distNote"></span></div>
+          <div class="canvas-box cs-chart-box" id="distBox"><canvas id="distChart" role="img" aria-label="Biểu đồ phổ điểm"></canvas></div>
+          <div id="distEmpty" class="empty vs-inline-8e11ed66d1" hidden><p class="small muted">Chưa có bài nào được chấm.</p></div>
+        </div>
+        <div class="card card-pad">
+          <div class="flex between mb-8"><h3>Điểm trung bình theo bài</h3><span class="xs muted" id="byNote"></span></div>
+          <div class="canvas-box cs-chart-box" id="byBox"><canvas id="byChart" role="img" aria-label="Biểu đồ điểm trung bình theo bài tập"></canvas></div>
+          <div id="byEmpty" class="empty vs-inline-8e11ed66d1" hidden><p class="small muted">Chưa đủ dữ liệu điểm theo bài.</p></div>
+        </div>
+      </div>
+
+      <div class="split cs-split">
+        <div class="card card-pad">
+          <div class="flex between mb-16 vs-inline-e4a4232f5d">
+            <h3>Tiến độ sinh viên</h3>
+            <div class="flex vs-inline-0a7fa216c3">
+              <input type="search" id="csSearch" placeholder="Tìm tên…" class="vs-inline-d52ddd0894" aria-label="Tìm sinh viên">
+              <button class="chip" id="weakToggle">Chỉ SV cần hỗ trợ</button>
+            </div>
+          </div>
+          <div class="table-wrap vs-inline-1e3de42949">
+            <table class="tbl">
+              <thead><tr><th>Sinh viên</th><th>Nộp</th><th>Đã chấm</th><th>Điểm TB</th><th>Chờ chấm</th><th>Đánh giá</th></tr></thead>
+              <tbody id="csRows"></tbody>
+            </table>
+          </div>
+          <div id="csEmpty" class="empty vs-inline-f28118d160" hidden><p class="small muted">Không có sinh viên phù hợp.</p></div>
+        </div>
+
+        <div class="card card-pad">
+          <div class="flex between mb-8"><h3>Câu hỏi khó nhất</h3><span class="badge badge-danger" id="hardBadge">—</span></div>
+          <p class="xs muted">Tỉ lệ trả lời đúng tính trên các bài đã chấm có dữ liệu trắc nghiệm.</p>
+          <div id="hardList" class="mt-8"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="footer-root"></div>
+  <script src="../js/data.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/shared-config.js"></script>
+  <script src="../js/modules/shared-auth.js"></script>
+  <script src="../js/modules/enrollments.js"></script>
+
+  <script src="../js/main.js?v=20261228-6"></script>
+  <script src="../js/mascots.js"></script>
+  <script src="../js/banner.js"></script>
+  <script>
+    (function () {
+      const $ = VS.$;
+      const refreshButton = $("#refreshMockStats");
+      const rows = $("#mockStatsRows");
+      const status = $("#mockApiStatus");
+      const count = $("#mockApiCount");
+
+      function validateRecords(records) {
+        return records.map((record, index) => {
+          const label = `Bản ghi MockAPI ${index + 1}`;
+          if (!record || typeof record !== "object" || Array.isArray(record)) {
+            throw new Error(`${label} không phải object.`);
+          }
+          if (typeof record.studentName !== "string" || !record.studentName.trim() ||
+            typeof record.email !== "string" || !record.email.trim()) {
+            throw new Error(`${label} thiếu studentName hoặc email.`);
+          }
+          const numericFields = ["submitted", "graded", "average", "pending"];
+          numericFields.forEach(field => {
+            if (typeof record[field] !== "number" || !Number.isFinite(record[field])) {
+              throw new Error(`${label} có trường ${field} không phải số hợp lệ.`);
+            }
+          });
+          if (record.submitted < 0 || record.graded < 0 || record.pending < 0 ||
+            record.average < 0 || record.average > 100) {
+            throw new Error(`${label} có số liệu ngoài phạm vi cho phép.`);
+          }
+          return record;
+        });
+      }
+
+      async function loadMockStats() {
+        refreshButton.disabled = true;
+        rows.innerHTML = "";
+        $("#mockStatsEmpty").hidden = true;
+        count.textContent = "Đang tải…";
+        status.className = "small muted";
+        status.textContent = "Đang tải dữ liệu từ MockAPI…";
+        try {
+          const records = validateRecords(await VS.mockApi.list("classStats"));
+          count.textContent = `${records.length} bản ghi`;
+          status.textContent = `Đã tải ${records.length} bản ghi từ MockAPI. Đây là dữ liệu giả lập để minh hoạ tích hợp API.`;
+          $("#mockStatsEmpty").hidden = records.length > 0;
+          rows.innerHTML = records.map(record => {
+            const needsSupport = record.average < 60;
+            return `<tr>
+              <td><b class="small">${VS.esc(record.studentName)}</b><div class="xs muted">${VS.esc(record.email)}</div></td>
+              <td>${record.submitted}</td>
+              <td>${record.graded}</td>
+              <td><b class="small ${needsSupport ? "tone-danger" : "tone-ok"}">${record.average}%</b></td>
+              <td>${record.pending}</td>
+              <td>${needsSupport ? '<span class="badge badge-danger">Cần hỗ trợ</span>' : '<span class="badge badge-ok">Ổn định</span>'}</td>
+            </tr>`;
+          }).join("");
+        } catch (error) {
+          count.textContent = "Lỗi tải";
+          status.className = "small tone-danger";
+          status.textContent = "Không tải được dữ liệu MockAPI: " + error.message;
+          VS.toast(error.message, "err");
+        } finally {
+          refreshButton.disabled = false;
+        }
+      }
+
+      refreshButton.addEventListener("click", loadMockStats);
+      loadMockStats();
+    })();
+  </script>
+  <script>
+    (function () {
+      const $ = VS.$;
+      const db = VS.db();
+      const graded = () => db.submissions.filter(s => s.status === "graded" && s.score != null && s.maxScore);
+      const pctOf = (s) => (s.score / s.maxScore) * 100;
+      const state = { q: "", weak: false };
+      const students = db.users.filter(u => u.role === "student");
+
+      function studentStats(u) {
+        const subs = db.submissions.filter(s => s.studentId === u.id);
+        const g = subs.filter(s => s.status === "graded" && s.score != null && s.maxScore);
+        const avg = g.length ? Math.round(g.reduce((t, s) => t + pctOf(s), 0) / g.length) : null;
+        const pending = subs.filter(s => s.status !== "graded").length;
+        return { u, subs, graded: g, avg, pending };
+      }
+
+      function renderKPIs() {
+        const g = graded();
+        const avg = g.length ? Math.round(g.reduce((t, s) => t + pctOf(s), 0) / g.length) : null;
+        const rows = students.map(studentStats);
+        const weak = rows.filter(r => r.avg != null && r.avg < 60).length;
+        const pending = db.submissions.filter(s => s.status !== "graded" && s.status !== "cancelled").length;
+        $("#csKpis").innerHTML = `
+          <div class="card card-pad"><div class="tile-ic info mb-8">${VS.icon("users", 16)}</div><div class="kpi-val vs-inline-88d5bec2a1">${students.length}</div><div class="xs muted">Sinh viên</div></div>
+          <div class="card card-pad"><div class="tile-ic acc mb-8">${VS.icon("chart", 16)}</div><div class="kpi-val vs-inline-88d5bec2a1">${avg == null ? "—" : avg + "%"}</div><div class="xs muted">Điểm trung bình lớp</div></div>
+          <div class="card card-pad"><div class="tile-ic warn mb-8">${VS.icon("clock", 16)}</div><div class="kpi-val vs-inline-88d5bec2a1">${pending}</div><div class="xs muted">Bài chờ chấm</div></div>
+          <div class="card card-pad"><div class="tile-ic mb-8">${VS.icon("alert", 16)}</div><div class="kpi-val vs-inline-102e8e790b">${weak}</div><div class="xs muted">SV cần hỗ trợ (&lt;60%)</div></div>`;
+        return { g, avg, rows, weak };
+      }
+
+      function drawCharts() {
+        const g = graded();
+        const buckets = [0, 0, 0, 0];
+        g.forEach(s => {
+          const p = pctOf(s);
+          if (p < 50) buckets[0]++;
+          else if (p < 65) buckets[1]++;
+          else if (p < 80) buckets[2]++;
+          else buckets[3]++;
+        });
+        if (g.length) {
+          $("#distEmpty").hidden = true; $("#distBox").style.display = "";
+          $("#distNote").textContent = g.length + " bài đã chấm";
+          VS.chart.bar($("#distChart"), [
+            { label: "0–50", value: buckets[0] },
+            { label: "50–65", value: buckets[1] },
+            { label: "65–80", value: buckets[2] },
+            { label: "80–100", value: buckets[3] }
+          ], { max: Math.max(...buckets, 2), values: true });
+        } else {
+          $("#distEmpty").hidden = false; $("#distBox").style.display = "none";
+        }
+
+        const byAssignment = [];
+        db.assignments.forEach((a, i) => {
+          const subs = g.filter(s => s.kind === "assignment" && s.refId === a.id);
+          if (!subs.length) return;
+          byAssignment.push({ label: "BT" + (i + 1), value: Math.round(subs.reduce((t, s) => t + pctOf(s), 0) / subs.length) });
+        });
+        const exams = [];
+        db.exams.forEach((e, i) => {
+          const subs = g.filter(s => s.kind === "exam" && s.refId === e.id);
+          if (!subs.length) return;
+          exams.push({ label: "Đề" + (i + 1), value: Math.round(subs.reduce((t, s) => t + pctOf(s), 0) / subs.length) });
+        });
+        const data = byAssignment.concat(exams);
+        if (data.length) {
+          $("#byEmpty").hidden = true; $("#byBox").style.display = "";
+          $("#byNote").textContent = data.length + " đầu điểm";
+          data.forEach(d => (d.display = d.value + "%"));
+          VS.chart.bar($("#byChart"), data, { max: 100 });
+        } else {
+          $("#byEmpty").hidden = false; $("#byBox").style.display = "none";
+        }
+      }
+
+      function renderTable(weakCount) {
+        const needle = state.q.toLowerCase().trim();
+        let rows = students.map(studentStats);
+        if (needle) rows = rows.filter(r => r.u.name.toLowerCase().includes(needle));
+        if (state.weak) rows = rows.filter(r => r.avg != null && r.avg < 60);
+        rows.sort((a, b) => (a.avg == null ? 999 : a.avg) - (b.avg == null ? 999 : b.avg));
+        $("#csEmpty").hidden = rows.length > 0;
+        $("#csRows").innerHTML = rows.map(r => {
+          const level = r.avg == null ? '<span class="badge">Chưa có điểm</span>' : r.avg >= 75 ? '<span class="badge badge-ok">Tốt</span>' : r.avg >= 60 ? '<span class="badge badge-warn">Trung bình</span>' : '<span class="badge badge-danger">Cần hỗ trợ</span>';
+          const tone = r.avg == null ? "" : r.avg >= 75 ? "tone-ok" : r.avg >= 60 ? "tone-warn" : "tone-danger";
+          return `<tr>
+            <td><div class="flex vs-inline-c58a824630"><span class="avatar" aria-hidden="true">${VS.initials(r.u.name)}</span><div><b class="small">${VS.esc(r.u.name)}</b><div class="xs muted">${r.u.id === 1 ? "demo" : ""}</div></div></div></td>
+            <td>${r.subs.length}</td>
+            <td>${r.graded.length}</td>
+            <td>${r.avg == null ? '<span class="muted">—</span>' : `<b class="small ${tone}">${r.avg}%</b>`}</td>
+            <td>${r.pending}</td>
+            <td>${level}</td>
+          </tr>`;
+        }).join("");
+        $("#weakToggle").classList.toggle("active", state.weak);
+        void weakCount;
+      }
+
+      function renderHard() {
+        const stats = {};
+        graded().forEach(s => {
+          Object.entries(s.answers || {}).forEach(([qid, chosen]) => {
+            const q = db.questions.find(x => x.id === Number(qid));
+            if (!q || q.type !== "mcq") return;
+            stats[q.id] = stats[q.id] || { total: 0, correct: 0 };
+            stats[q.id].total++;
+            if (Number(chosen) === q.answer) stats[q.id].correct++;
+          });
+        });
+        const arr = Object.entries(stats).map(([id, v]) => ({ q: db.questions.find(x => x.id === Number(id)), rate: Math.round((v.correct / v.total) * 100), total: v.total }))
+          .filter(x => x.q && x.total >= 2)
+          .sort((a, b) => a.rate - b.rate).slice(0, 5);
+        $("#hardBadge").textContent = arr.length ? "sai nhiều nhất" : "chưa đủ dữ liệu";
+        $("#hardList").innerHTML = arr.length ? arr.map(x => {
+          const tone = x.rate < 50 ? "tone-danger" : x.rate < 75 ? "tone-warn" : "tone-ok";
+          return `
+          <div class="diff-row">
+            <div class="flex between vs-inline-33fcd4c359"><div class="q">${VS.esc(x.q.content)}</div><span class="rate-pill ${tone}">${x.rate}%</span></div>
+            <div class="progress prog-xs mt-8"><div class="progress-fill percent-${x.rate} fill-${tone}"></div></div>
+            <div class="xs muted mt-8">${x.total} lượt trả lời · ${VS.esc(x.q.topic)}</div>
+          </div>`;
+        }).join("")
+          : `<p class="small muted">Cần ít nhất 2 lượt trả lời mỗi câu để phân tích độ khó.</p>`;
+      }
+
+      function exportCSV() {
+        const rows = students.map(studentStats).sort((a, b) => (a.avg == null ? 999 : a.avg) - (b.avg == null ? 999 : b.avg));
+        const lines = [["Sinh viên", "Email", "Tổng bài nộp", "Đã chấm", "Điểm trung bình (%)", "Chờ chấm"]];
+        rows.forEach(r => lines.push([r.u.name, r.u.email, r.subs.length, r.graded.length, r.avg == null ? "" : r.avg, r.pending]));
+        const csv = "\uFEFF" + lines.map(l => l.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\r\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "vectorspace-diem-lop.csv";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+        VS.toast("Đã xuất CSV điểm lớp.");
+      }
+
+      $("#csSearch").addEventListener("input", (e) => { state.q = e.target.value; renderTable(); });
+      $("#weakToggle").onclick = () => { state.weak = !state.weak; renderTable(); };
+      $("#exportCsv").onclick = exportCSV;
+
+      const info = renderKPIs();
+      drawCharts();
+      renderTable(info.weak);
+      renderHard();
+      window.addEventListener("resize", () => drawCharts());
+    })();
+  </script>
+  <script>
+    (function () {
+      const $ = VS.$;
+      const courseFilter = $("#enrollmentCourse");
+      const statusFilter = $("#enrollmentStatus");
+      const search = $("#enrollmentSearch");
+      const rows = $("#enrollmentRows");
+      const escape = VS.esc;
+
+      async function renderEnrollments(refresh = false) {
+        if (refresh && VS.enrollments.isSharedMode()) await VS.enrollments.refreshManagerRequests();
+        const courses = VS.enrollments.managedCourses();
+        const all = VS.enrollments.listForManager();
+        const currentCourse = courseFilter.value;
+        if (!courseFilter.dataset.ready) {
+          courseFilter.innerHTML += courses.map(course => `<option value="${course.id}">${escape(course.code)} · ${escape(course.title)}</option>`).join("");
+          courseFilter.dataset.ready = "true";
+        }
+        if (currentCourse && !courses.some(course => String(course.id) === currentCourse)) courseFilter.value = "";
+
+        const pending = all.filter(item => item.status === "pending").length;
+        $("#enrollmentPendingCount").textContent = pending + " đang chờ";
+        const needle = search.value.trim().toLowerCase();
+        const selectedCourse = courseFilter.value;
+        const selectedStatus = statusFilter.value;
+        const visible = all.filter(item => {
+          const student = item.student || VS.db().users.find(user => user.id === item.studentId);
+          const course = courses.find(candidate => candidate.id === item.courseId);
+          return (!selectedCourse || String(item.courseId) === selectedCourse) &&
+            (selectedStatus === "all" || item.status === selectedStatus) &&
+            (!needle || (student && (student.name + " " + student.email).toLowerCase().includes(needle))) &&
+            course;
+        });
+        $("#enrollmentEmpty").hidden = visible.length > 0;
+        rows.innerHTML = visible.map(item => {
+          const student = item.student || VS.db().users.find(user => user.id === item.studentId);
+          const course = courses.find(candidate => candidate.id === item.courseId);
+          const status = item.status === "pending" ? '<span class="badge badge-warn">Chờ duyệt</span>'
+            : item.status === "approved" ? '<span class="badge badge-ok">Đã duyệt</span>'
+              : '<span class="badge badge-danger">Từ chối</span>';
+          const actions = item.status === "pending"
+            ? `<div class="cs-enrollment-actions"><button class="btn btn-primary btn-sm" data-enrollment-action="approve" data-enrollment-id="${item.id}">Duyệt</button><button class="btn btn-ghost btn-sm" data-enrollment-action="reject" data-enrollment-id="${item.id}">Từ chối</button></div>`
+            : "—";
+          return `<tr>
+            <td><b class="small">${escape(student ? student.name || student.full_name : "Tài khoản không tồn tại")}</b>${student ? `<div class="xs muted">${escape(student.email)}</div>` : ""}</td>
+            <td>${escape(course.code)} · ${escape(course.title)}</td>
+            <td>${escape(item.requestedAt)}</td>
+            <td>${status}</td>
+            <td>${escape(item.rejectionReason || "—")}</td>
+            <td>${actions}</td>
+          </tr>`;
+        }).join("");
+      }
+
+      const renderFiltered = () => renderEnrollments().catch(error => VS.toast(error.message, "err"));
+      if (VS.enrollments.isSharedMode()) {
+        $("#sharedEnrollmentManagerNote").textContent = "Yêu cầu và quyết định được lưu trên backend dùng chung.";
+      } else {
+        $("#sharedEnrollmentManagerNote").textContent = "Chế độ demo: dữ liệu chỉ được lưu trên trình duyệt này.";
+      }
+      [courseFilter, statusFilter].forEach(element => element.addEventListener("change", renderFiltered));
+      search.addEventListener("input", renderFiltered);
+      rows.addEventListener("click", async event => {
+        const button = event.target.closest("[data-enrollment-action]");
+        if (!button) return;
+        const decision = button.dataset.enrollmentAction;
+        let reason = "";
+        if (decision === "reject") {
+          reason = window.prompt("Lý do từ chối (không bắt buộc, tối đa 240 ký tự):", "");
+          if (reason === null) return;
+        }
+        try {
+          await VS.enrollments.review(Number(button.dataset.enrollmentId), decision, reason);
+          VS.toast(decision === "approve" ? "Đã duyệt yêu cầu ghi danh." : "Đã từ chối yêu cầu ghi danh.");
+          await renderEnrollments(VS.enrollments.isSharedMode());
+        } catch (error) {
+          VS.toast(error.message, "err");
+        }
+      });
+
+      renderEnrollments(true).catch(error => {
+        $("#sharedEnrollmentManagerNote").textContent = "Không tải được yêu cầu ghi danh dùng chung.";
+        VS.toast(error.message, "err");
+      });
+    })();
+  </script>
+</body>
+</html>
