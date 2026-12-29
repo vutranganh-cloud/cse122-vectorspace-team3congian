@@ -29,6 +29,18 @@ window.addEventListener("pageshow", function (event) {
   }
 });
 
+// Revoke an open session when another tab changes or removes its account.
+window.addEventListener("storage", function (event) {
+  if (event.key !== "vs_db_v1" || !window.VS) return;
+  const hadSession = !!(localStorage.getItem("vs_session_v1") || sessionStorage.getItem("vs_session_tab_v1"));
+  if (!hadSession) return;
+  if (!VS.session.get() || !VS.user()) {
+    VS.session.clear();
+    const page = location.pathname.split("/").pop() || "index.html";
+    location.replace("login.html?next=" + encodeURIComponent(page + location.search + location.hash));
+  }
+});
+
 (function () {
   const VS = (window.VS = window.VS || {});
   const $ = (s, r = document) => r.querySelector(s);

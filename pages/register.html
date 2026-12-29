@@ -105,7 +105,8 @@
         const btn = $("#btnReg");
         btn.disabled = true; btn.textContent = "Đang tạo tài khoản…";
         await VS.sleep(600);
-        const needsApproval = db.settings?.approve !== false;
+        // Keep teacher accounts pending even when student auto-approval is enabled.
+        const needsApproval = role === "teacher" || db.settings?.approve !== false;
         const status = needsApproval ? "pending" : "active";
         db.users.push({ id: VS.uid("users"), name, email, password: pass, role, status, joinedAt: VS.today(), bio: "", completedLessons: [] });
         VS.save();

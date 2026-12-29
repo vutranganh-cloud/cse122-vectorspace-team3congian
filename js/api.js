@@ -246,7 +246,14 @@
       try {
         const persistent = localStorage.getItem(SESS_KEY);
         const session = sessionStorage.getItem(SESSION_KEY);
-        return JSON.parse(persistent || session || "null");
+        const stored = JSON.parse(persistent || session || "null");
+        if (!stored) return null;
+        const user = VS.db().users.find((item) => item.id === stored.id);
+        if (!user || user.status !== "active" || user.role !== stored.role) {
+          this.clear();
+          return null;
+        }
+        return Object.assign({}, stored, { name: user.name, email: user.email });
       } catch (e) { return null; }
     },
     set(u, remember) {

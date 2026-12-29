@@ -97,14 +97,16 @@ flowchart LR
   B -->|Lỗi| C[ERR từng trường]
   C --> A
   B -->|Hợp lệ| D[P: Đang tạo tài khoản]
-  D --> E[OK: Tạo user status=pending]
-  E --> F[VS-11 Success + Nene]
-  F --> G[VS-10 Đăng nhập]
-  G -->|pending| H[R: Chờ duyệt]
-  I[AD mở VS-20] --> J{Tìm user pending}
-  J -->|Duyệt| K[OK: active]
-  J -->|Từ chối| L[R: rejected]
-  K --> G
+  D --> E{Giảng viên hoặc bật duyệt thủ công?}
+  E -->|Có| F[OK: Tạo user status=pending]
+  E -->|Không, sinh viên| G[OK: Tạo user status=active]
+  F --> H[VS-11 Success + Nene: chờ duyệt]
+  G --> I[VS-11 Success: có thể đăng nhập]
+  H --> J[VS-10: đăng nhập bị báo chờ duyệt]
+  I[AD mở VS-20] --> M{Tìm user pending}
+  M -->|Duyệt| N[OK: active]
+  M -->|Từ chối| O[R: rejected]
+  N --> P[VS-10: đăng nhập thành công]
 ```
 
 Chi tiết:
@@ -113,7 +115,7 @@ Chi tiết:
 - Mật khẩu tối thiểu 6 ký tự; hai lần nhập phải khớp.
 - Bắt buộc đồng ý điều khoản.
 - Vai trò đăng ký: sinh viên hoặc giảng viên.
-- Tài khoản mới luôn `pending`; giảng viên cần quản trị viên xác minh.
+- Khi bật duyệt thủ công, tài khoản mới ở trạng thái `pending`. Khi tắt, sinh viên được kích hoạt tự động; giảng viên luôn cần quản trị viên xác minh.
 - Quản trị viên duyệt/từ chối trong VS-20; người dùng không thể tự kích hoạt.
 
 ## 5. Luồng quên mật khẩu
