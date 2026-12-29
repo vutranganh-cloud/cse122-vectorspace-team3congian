@@ -206,6 +206,21 @@ window.addEventListener("pageshow", function (event) {
     const h = $("#header-root"), f = $("#footer-root");
     if (h) h.innerHTML = headerHTML();
     if (f) f.innerHTML = footerHTML();
+    const currentUser = VS.session.get();
+    const maintenance = !!(VS.db().settings && VS.db().settings.maintenance);
+    let maintenanceBanner = $("#vsMaintenanceBanner");
+    if (maintenance && currentUser && ["student", "teacher"].includes(currentUser.role) && h) {
+      if (!maintenanceBanner) {
+        maintenanceBanner = document.createElement("div");
+        maintenanceBanner.id = "vsMaintenanceBanner";
+        maintenanceBanner.className = "maintenance-banner-shell";
+        maintenanceBanner.setAttribute("role", "status");
+        maintenanceBanner.innerHTML = '<div class="container"><div class="notice warn">Hệ thống đang trong chế độ bảo trì. Một số chức năng có thể tạm thời bị hạn chế.</div></div>';
+        h.insertAdjacentElement("afterend", maintenanceBanner);
+      }
+    } else if (maintenanceBanner) {
+      maintenanceBanner.remove();
+    }
     const nav = $("#nav"), toggle = $("#navToggle");
     if (toggle && nav) {
       const setNavOpen = (open) => {

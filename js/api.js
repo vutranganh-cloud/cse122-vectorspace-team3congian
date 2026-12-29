@@ -249,10 +249,11 @@
         return JSON.parse(persistent || session || "null");
       } catch (e) { return null; }
     },
-    set(u, remember = true) {
+    set(u, remember) {
+      const persist = remember === undefined ? localStorage.getItem(SESS_KEY) !== null : !!remember;
       const s = { id: u.id, name: u.name, email: u.email, role: u.role, loginAt: new Date().toISOString() };
       this.clear();
-      (remember ? localStorage : sessionStorage).setItem(remember ? SESS_KEY : SESSION_KEY, JSON.stringify(s));
+      (persist ? localStorage : sessionStorage).setItem(persist ? SESS_KEY : SESSION_KEY, JSON.stringify(s));
       return s;
     },
     clear() { localStorage.removeItem(SESS_KEY); sessionStorage.removeItem(SESSION_KEY); },

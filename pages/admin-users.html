@@ -55,7 +55,7 @@
           <div class="field"><label for="udStatus">Trạng thái</label><select id="udStatus"><option value="active">Hoạt động</option><option value="pending">Chờ duyệt</option><option value="locked">Đã khoá</option></select></div>
         </div>
         <div class="field"><label for="udBio">Giới thiệu</label><textarea id="udBio" rows="2"></textarea></div>
-        <div class="field"><label for="udPw">Mật khẩu</label><input type="text" id="udPw" placeholder="Mặc định 123456"><div class="err"></div>
+        <div class="field"><label for="udPw">Mật khẩu</label><input type="password" id="udPw" placeholder="Mặc định 123456" autocomplete="new-password"><div class="err"></div>
           <p class="xs muted vs-inline-96ad6099e2">Khi sửa, để trống nếu không đổi mật khẩu.</p></div>
       </div>
       <div class="dlg-foot"><button type="button" class="btn btn-ghost btn-sm" id="udCancel">Huỷ</button><button type="submit" class="btn btn-primary btn-sm">Lưu</button></div>
@@ -176,8 +176,8 @@
         if (pw.value && pw.value.length < 6) { err(pw, "Mật khẩu cần ít nhất 6 ký tự."); ok = false; } else err(pw, "");
         if (!ok) return;
         const payload = { name: name.value.trim(), email: em, role: $("#udRole").value, status: $("#udStatus").value, bio: $("#udBio").value.trim() };
-        if (payload.role === "admin" && editing && editing.id === me.id && payload.status !== "active") {
-          VS.toast("Không thể tự khoá tài khoản của bạn.", "err"); return;
+        if (editing && editing.id === me.id && (payload.role !== "admin" || payload.status !== "active")) {
+          VS.toast("Không thể tự hạ quyền hoặc vô hiệu hoá tài khoản quản trị đang sử dụng.", "err"); return;
         }
         if (editing) {
           Object.assign(editing, payload);

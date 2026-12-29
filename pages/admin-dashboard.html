@@ -69,7 +69,7 @@
             </div>
             <div class="set-row">
               <div><b>Email thông báo</b><span class="d">Gửi email khi có bài tập mới và điểm.</span></div>
-              <label class="switch"><input type="checkbox" id="swEmail" aria-label="Email thông báo"><span></span></label>
+              <span class="badge badge-muted">Chưa khả dụng trong bản demo</span>
             </div>
           </div>
         </div>
@@ -99,7 +99,7 @@
     (function () {
       const $ = VS.$;
       const db = VS.db();
-      db.settings = Object.assign({ maintenance: false, approve: true, email: true }, db.settings || {});
+      db.settings = Object.assign({ maintenance: false, approve: true }, db.settings || {});
       const cfg = db.settings;
 
       const byRole = (r) => db.users.filter(u => u.role === r).length;
@@ -181,7 +181,6 @@
           : "";
         $("#swMaint").checked = !!cfg.maintenance;
         $("#swApprove").checked = !!cfg.approve;
-        $("#swEmail").checked = !!cfg.email;
       }
 
       function drawCharts() {
@@ -207,10 +206,10 @@
         setTimeout(() => location.reload(), 600);
       };
 
-      [["swMaint", "maintenance", "Chế độ bảo trì"], ["swApprove", "approve", "Duyệt thủ công"], ["swEmail", "email", "Email thông báo"]].forEach(([id, key, label]) => {
+      [["swMaint", "maintenance", "Chế độ bảo trì"], ["swApprove", "approve", "Duyệt thủ công"]].forEach(([id, key, label]) => {
         $("#" + id).onchange = (e) => {
           cfg[key] = e.target.checked;
-          VS.save(); renderBanner();
+          VS.save(); renderBanner(); VS.ui.renderChrome();
           VS.toast(`${label}: ${e.target.checked ? "bật" : "tắt"}.`);
         };
       });
