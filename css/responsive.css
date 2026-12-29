@@ -13,8 +13,10 @@
   .nav-toggle { display: inline-grid; }
   .nav { display: none; position: absolute; top: 64px; left: 0; right: 0; background: var(--surface); border-bottom: 1px solid var(--line); flex-direction: column; align-items: stretch; padding: 12px 18px; gap: 2px; box-shadow: var(--shadow); }
   .nav.open { display: flex; }
-  .nav .menu-panel { position: static; display: block; box-shadow: none; border: 0; padding: 0 0 0 14px; min-width: 0; }
-  .nav .menu > button { display: none; }
+  .nav .menu-panel { position: static; display: none; box-shadow: none; border: 0; padding: 0 0 0 14px; min-width: 0; }
+  .nav .menu.open .menu-panel { display: block; }
+  .nav .menu > button { display: inline-flex; width: 100%; justify-content: space-between; text-align: left; }
+  .nav .menu > button:focus-visible, .nav a:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
   .menu-panel a { color: var(--muted); padding: 7px 12px; }
 }
 

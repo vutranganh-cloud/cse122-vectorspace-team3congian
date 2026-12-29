@@ -3,6 +3,7 @@
   const VS = (window.VS = window.VS || {});
   const DB_KEY = "vs_db_v1";
   const SESS_KEY = "vs_session_v1";
+  const SESSION_KEY = "vs_session_tab_v1";
 
   const clone = (o) => JSON.parse(JSON.stringify(o));
   VS.sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -310,25 +311,43 @@
   /* ---------- Phiên đăng nhập ---------- */
   VS.session = {
     get() {
-      try { return JSON.parse(localStorage.getItem(SESS_KEY)); } catch (e) { return null; }
+      try {
+        const persistent = localStorage.getItem(SESS_KEY);
+        const session = sessionStorage.getItem(SESSION_KEY);
+        const stored = JSON.parse(persistent || session || "null");
+        if (!stored) return null;
+        const user = VS.db().users.find((item) => item.id === stored.id);
+        if (!user || user.status !== "active" || user.role !== stored.role) {
+          this.clear();
+          return null;
+        }
+        return Object.assign({}, stored, { name: user.name, email: user.email });
+      } catch (e) { return null; }
     },
-    set(u) {
+    set(u, remember) {
+      const persist = remember === undefined ? localStorage.getItem(SESS_KEY) !== null : !!remember;
       const s = { id: u.id, name: u.name, email: u.email, role: u.role, loginAt: new Date().toISOString() };
-      localStorage.setItem(SESS_KEY, JSON.stringify(s));
+      this.clear();
+      (persist ? localStorage : sessionStorage).setItem(persist ? SESS_KEY : SESSION_KEY, JSON.stringify(s));
       return s;
     },
+ feat/vu-ngoc-chinh
     clear() {
       localStorage.removeItem(SESS_KEY);
       localStorage.removeItem("vs_shared_auth_v1");
     },
     async login(email, password) {
+
+    clear() { localStorage.removeItem(SESS_KEY); sessionStorage.removeItem(SESSION_KEY); },
+    async login(email, password, remember = true) {
+ dev
       await VS.sleep(550);
       const u = VS.db().users.find((x) => x.email.toLowerCase() === String(email).trim().toLowerCase());
       if (!u || u.password !== password) throw new Error("Email hoặc mật khẩu không đúng.");
       if (u.status === "pending") throw new Error("Tài khoản đang chờ quản trị viên duyệt.");
       if (u.status === "rejected") throw new Error("Tài khoản đã bị từ chối. Vui lòng liên hệ quản trị viên.");
       if (u.status === "locked") throw new Error("Tài khoản đã bị khoá. Vui lòng liên hệ quản trị viên.");
-      return VS.session.set(u);
+      return VS.session.set(u, remember);
     }
   };
   VS.user = () => {

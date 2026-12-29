@@ -1,0 +1,23 @@
+# VectorSpace • quy ước M0
+
+[Mẫu responsive](mockups/index.html). Chỉ liên kết điều hướng hoạt động.
+
+
+Phong cách mặc định **phòng thí nghiệm học thuật dark blueprint** theo PDF và HTML: nền xanh đen sâu, lưới mảnh xanh cyan, panel navy hơi trong, typography sáng rõ, cyan/mint/violet/amber/coral dùng nhất quán theo đại lượng. Kế thừa tokens HTML `--bg-deep: #070c1a`, `--bg-mid: #0b132b`, `--text-main: #f1f5f9`, `--text-muted: #94a3b8`, `--cyan: #22d3ee`, `--mint: #34d399`, `--violet: #a855f7`, `--amber: #fb923c`, `--coral: #f87171`; cho phép chỉnh độ tương phản, nền đọc học thuật sáng tùy chọn. Không lạm dụng glow làm giảm độ đọc; giữ ý nghĩa chính của màu bằng legend/nét/nhãn. Không biến toàn web thành 1 ảnh blueprint; đồ thị thật và form nhập liệu phải ưu tiên khả dụng. Design tokens cho màu, spacing, typography, border, focus, shadow; kiểm contrast. Font hỗ trợ tiếng Việt (system font hoặc font local hợp lệ), >=16px nội dung đọc, công thức không vỡ bố cục, bảng/array có vùng cuộn riêng khi cần. Không dùng hình stock làm mất trọng tâm; ảnh đời sống nếu thực sự cần dùng asset có quyền/sourced rõ, ưu tiên đồ thị toán do nhóm tự vẽ. Không sao chép màu sắc, layout và text của Setosa hoặc các khóa học khác. Đặt tên VectorSpace, logo chữ/biểu tượng riêng.
+
+- Shared header: logo/brand, điều hướng có active state, role/account menu; guest CTA đăng nhập/đăng ký rõ, bấm khóa học/lab thật. Sinh viên: học, thực hành, kiểm tra, ôn tập, tiến độ. GV: học liệu, bài tập/đề, chấm, thống kê. Admin: overview, users, courses, reports/settings. Mobile menu accessible, focus management.
+- Student lesson: desktop sidebar course outline có tìm bài, main learning blocks, panel tiện ích bối cảnh/due review (có thể dùng 2 cột), breadcrumb, mục tiêu, tiến độ bài, navigation trước/sau. Mô phỏng hero tương tác đặt ngay gần câu hỏi mở đầu, switch Trực quan/Học thuật và bookmark “Chỗ tôi bị kẹt” theo block, code minh họa đọc được; không bắt đọc hàng trang chữ trước khi kéo vector. Trên mobile sidebar drawer, lab xếp dọc, graph và controls sát nhau, ô numeric matrix không quá nhỏ, nút dùng được bằng touch, không tràn horizontal toàn trang.
+- Gallery: danh mục chọn theo chủ đề/kích thước, featured interactive lab và deep link query `?sim=SIM16`, mỗi tile nêu mục đích có action mở, không chỉ ảnh thumbnail. Công khai preview không yêu cầu login; yêu cầu đăng nhập khi lưu cá nhân.
+- Practice: bố cục bài toán + matrix input/work area + step panel, bảng lịch sử, gợi ý và answer feedback; keyboard-friendly. Exam: đồng hồ không che nội dung, danh sách câu và trạng thái, autosave indicator, xác nhận nộp; thông báo rõ nếu sắp hết giờ, không hiện đáp án.
+- Lecturer/Admin: list/table với search/filter/sort/pagination khi cần, CTA tạo đúng quyền, drawer/modal form có label/error/focus, confirm archive, xem preview, status chips có chữ; table responsive chuyển card hoặc cuộn trong vùng có heading; dashboard chart có số liệu và table fallback. Không đặt số ảo lên chart. Khi thao tác CRUD xong, list update đúng và toast, không reload để mất filter vô lý.
+
+### 9.2. Responsive, khả năng tiếp cận và độ tin cậy
+
+Test rộng 360/390, 768, 1024, 1440 px; dùng layout grid/flex, fluid typography hợp lý, nội dung không bị cắt. Semantic header/nav/main/aside/section/footer, một H1 có ý nghĩa, labels thật liên kết field, fieldset/legend cho groups, buttons thật thay div click, `aria-live` cho feedback/toast/math result, aria-expanded cho accordion, focus visible, skip link, alt/description cho hình, chart có bảng số, canvas có mô tả/điều khiển số. Thực hiện keyboard Tab/Enter/Escape và đọc màn hình cơ bản; màu không là thông tin duy nhất; tôn trọng `prefers-reduced-motion`. Hạn chế animation DOM nặng, lazy-load 3D và ảnh/SVD, không block main thread với dữ liệu lớn. Tránh dữ liệu form biến thành HTML qua `innerHTML`; textContent hoặc sanitizer tin cậy cho rich content, validate link chỉ hợp lệ; không để user chạy code tuỳ ý.
+
+
+## Bố cục mẫu
+
+Desktop 12 cột, đồ thị 8 và bảng nhập 4, khung tối đa 1320 px. Mobile ≤760 px xếp đề → hình → tọa độ → kết luận. Khoảng cách 4/8/16/24/40 px. Segoe UI 16/24, đề mục 22, tiêu đề 27–42, nhãn 13. Nền #070c1a, panel #0b132b, viền #28365a 1px, bo 18px. Focus cam 3px, mục tiêu chạm tối thiểu 44px. Không dùng bóng cho đồ thị.
+
+Vector gốc cyan nét liền, thành phần thứ hai cam, ảnh hoặc tổng mint nét đứt hoặc nhãn riêng. Kéo → đổi tọa độ theo nghịch đảo tỉ lệ và đảo trục y → cập nhật input, hình, công thức cùng frame. Nhập số hoặc phím mũi tên đi ngược luồng này. Giữ giá trị hợp lệ cuối nếu nhập dở. Escape hủy kéo, Reset phục hồi ví dụ. Chỉ thông báo cho trình đọc khi kết thúc thao tác. Màn hình nhỏ giữ viewport, cho bảng cuộn riêng. Chờ duyệt Figma/Canva.

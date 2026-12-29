@@ -243,3 +243,13 @@ Quản trị viên có thể kiểm soát hệ thống.
 - [Component](components.md)
 - [Trạng thái](states.md)
 - [Hướng dẫn Figma/Canvas](figma-canvas-guide.md)
+
+## Đối chiếu M0
+
+CSE122 • nhóm 3 sinh viên. P0 đóng kín nghiệp vụ, P1 kiểm định hiểu sâu qua dự đoán → thao tác → giải thích → vận dụng. Đo tỷ lệ đổi từ dự đoán sai sang giải thích đúng, ghi nhớ sau 7 ngày và thời gian từ nộp đến phản hồi. Tách dữ liệu demo khi báo cáo. Xem [truy xuất](requirements-traceability.md).
+
+| Mức | Ý nghĩa | Phạm vi |
+|---|---|---|
+| P0 – Bắt buộc học phần | Không thể bỏ qua khi bàn giao | 4 vai trò, toàn bộ 15 màn hình nền tảng và màn hình dùng chung cần thiết, luồng đầu-cuối, CRUD, mock data, form/search/filter, responsive, trạng thái, 4 hình thức truyền đạt trực quan (vượt ngưỡng tối thiểu 3), hồ sơ minh chứng |
+| P1 – Bắt buộc mục tiêu giáo dục đầy đủ | Phạm vi sản phẩm đích, không đánh đồng với MVP | 8 chương/40 bài hoàn chỉnh, 24 lab hoạt động (kế thừa 4 lab HTML và mở rộng đến không gian vector), 8 dự án cuối chương, chẩn đoán, bản đồ kiến thức, đánh giá hiểu sâu, 2 chế độ/4 tầng đọc, nút Chỗ tôi bị kẹt, Tháp Giải Đố Ma Trận, flashcards và ôn tập, tiến độ/nguyên nhân sai, dashboard giảng viên |
+| P2 – Nâng cao | Chỉ làm sau khi P0/P1 ổn định | AI/LLM thật, cá nhân hóa phức tạp, PWA, theme sáng bổ sung, hiệu ứng trang trí; backend thật không thuộc BTL frontend |

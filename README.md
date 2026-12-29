@@ -15,7 +15,7 @@ Mặc định dữ liệu học tập của bản demo dùng `localStorage`, kh�
 | Giảng viên | `teacher@vs.edu.vn` | `123456` | Quản lý bài giảng, bài tập, chấm bài |
 | Quản trị viên | `admin@vs.edu.vn` | `123456` | Toàn quyền, dashboard hệ thống |
 
-Một số tài khoản mẫu khác để thử trạng thái: `thu@vs.edu.vn` (chờ duyệt), `bao@vs.edu.vn` (bị khoá), `ngan@vs.edu.vn` (sinh viên). Trang đăng ký tạo tài khoản ở trạng thái **Chờ duyệt** để minh hoạ luồng duyệt của admin.
+Một số tài khoản mẫu khác để thử trạng thái: `thu@vs.edu.vn` (chờ duyệt), `bao@vs.edu.vn` (bị khoá), `ngan@vs.edu.vn` (sinh viên). Khi bật **Duyệt thủ công**, tài khoản mới chờ admin duyệt; khi tắt, sinh viên được kích hoạt tự động nhưng giảng viên vẫn cần xác minh.
 
 Các tài khoản này chỉ có sẵn trong chế độ demo cục bộ. Khi bật Supabase, hãy tạo tài khoản Auth tương ứng trong project; cấp quyền giảng viên/quản trị và gán lớp theo [hướng dẫn backend dùng chung](docs/shared-backend.md).
 

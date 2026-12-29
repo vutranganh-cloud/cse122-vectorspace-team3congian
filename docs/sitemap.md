@@ -179,3 +179,7 @@ Footer có 4 nhóm: **Học tập**, **Công cụ**, **Tài khoản**, thương 
 - Chấm bài → Thông báo kết quả cho sinh viên.
 - Dashboard → Người dùng, Khóa học, Thống kê lớp.
 - Cài đặt → Hồ sơ, Thông báo, Sao lưu & phục hồi.
+
+## Đối chiếu M0
+
+G01 → G02 → G03 / S01 học thử → C01–03. Sinh viên từ S01 đến S02–05, tự luận, hỏi đáp và Tháp. Giảng viên từ T04 đến T01–03. Admin từ A03 đến A01–02. Thanh tài khoản C04–06. C07 từ chối quyền, C08 thiếu tài nguyên. Tên tệp và quyền theo [23 mã đích](screen-list.md).
