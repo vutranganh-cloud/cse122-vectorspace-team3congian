@@ -32,6 +32,46 @@
   VS.db = () => VS.store.init();
   VS.save = () => VS.store.save();
 
+  const mockApiBaseUrl = () => {
+    const raw = String((window.VS_SHARED_CONFIG || {}).mockApiBaseUrl || "").trim();
+    if (!raw) return "";
+    try {
+      const url = new URL(raw);
+      if (url.protocol !== "https:" || !url.hostname.endsWith(".mockapi.io") ||
+        url.pathname !== "/" || url.search || url.hash || url.username || url.password) return "";
+      return url.origin;
+    } catch (e) {
+      return "";
+    }
+  };
+  VS.mockApi = {
+    isConfigured: () => !!mockApiBaseUrl(),
+    async list(resource) {
+      const base = mockApiBaseUrl();
+      if (!base) throw new Error("Chưa cấu hình URL MockAPI hợp lệ trong js/shared-config.js.");
+      const name = String(resource || "");
+      if (!/^[a-zA-Z][a-zA-Z0-9_-]*$/.test(name)) throw new Error("Tên resource MockAPI không hợp lệ.");
+      const response = await fetch(`${base}/${encodeURIComponent(name)}`, {
+        headers: { Accept: "application/json" }
+      });
+      const text = await response.text();
+      let data = null;
+      if (text) {
+        try {
+          data = JSON.parse(text);
+        } catch (e) {
+          if (response.ok) throw new Error("MockAPI trả về JSON không hợp lệ.");
+        }
+      }
+      if (!response.ok) {
+        const detail = data && (data.message || data.error || data.msg);
+        throw new Error(detail || `MockAPI từ chối yêu cầu (${response.status}).`);
+      }
+      if (!Array.isArray(data)) throw new Error("MockAPI phải trả về một danh sách JSON.");
+      return data;
+    }
+  };
+
   const BACKUP_FORMAT = "vectorspace-backup";
   const BACKUP_VERSION = 1;
   const BACKUP_COLLECTIONS = ["users", "courses", "chapters", "lessons", "assignments", "exams", "questions", "submissions", "enrollments", "qa", "notifications", "flashcards", "activity"];

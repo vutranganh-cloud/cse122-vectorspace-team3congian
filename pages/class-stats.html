@@ -57,6 +57,27 @@
         <div id="enrollmentEmpty" class="empty" hidden><p class="small muted">Chưa có yêu cầu phù hợp.</p></div>
       </section>
 
+      <section class="card card-pad mb-16" aria-labelledby="mockStatsTitle">
+        <div class="flex between mb-8">
+          <div>
+            <h2 id="mockStatsTitle">Dữ liệu thống kê minh hoạ · MockAPI</h2>
+            <p class="xs muted">Nguồn API ngoài dùng cho bản demo SV2; không phải điểm chính thức của lớp.</p>
+          </div>
+          <div class="flex">
+            <span class="badge" id="mockApiCount">Đang tải…</span>
+            <button class="btn btn-ghost btn-sm" type="button" id="refreshMockStats">Tải lại</button>
+          </div>
+        </div>
+        <p class="small muted" id="mockApiStatus" role="status" aria-live="polite">Đang tải dữ liệu từ MockAPI…</p>
+        <div class="table-wrap mt-8">
+          <table class="tbl">
+            <thead><tr><th>Sinh viên mẫu</th><th>Tổng bài nộp</th><th>Đã chấm</th><th>Điểm TB</th><th>Chờ chấm</th><th>Gợi ý</th></tr></thead>
+            <tbody id="mockStatsRows"></tbody>
+          </table>
+        </div>
+        <div id="mockStatsEmpty" class="empty" hidden><p class="small muted">Resource MockAPI chưa có bản ghi.</p></div>
+      </section>
+
       <div class="grid cols-4 mb-16" id="csKpis"></div>
 
       <div class="cs-charts mb-16">
@@ -108,6 +129,75 @@
   <script src="../js/main.js?v=20261126-4"></script>
   <script src="../js/mascots.js"></script>
   <script src="../js/banner.js"></script>
+  <script>
+    (function () {
+      const $ = VS.$;
+      const refreshButton = $("#refreshMockStats");
+      const rows = $("#mockStatsRows");
+      const status = $("#mockApiStatus");
+      const count = $("#mockApiCount");
+
+      function validateRecords(records) {
+        return records.map((record, index) => {
+          const label = `Bản ghi MockAPI ${index + 1}`;
+          if (!record || typeof record !== "object" || Array.isArray(record)) {
+            throw new Error(`${label} không phải object.`);
+          }
+          if (typeof record.studentName !== "string" || !record.studentName.trim() ||
+            typeof record.email !== "string" || !record.email.trim()) {
+            throw new Error(`${label} thiếu studentName hoặc email.`);
+          }
+          const numericFields = ["submitted", "graded", "average", "pending"];
+          numericFields.forEach(field => {
+            if (typeof record[field] !== "number" || !Number.isFinite(record[field])) {
+              throw new Error(`${label} có trường ${field} không phải số hợp lệ.`);
+            }
+          });
+          if (record.submitted < 0 || record.graded < 0 || record.pending < 0 ||
+            record.average < 0 || record.average > 100) {
+            throw new Error(`${label} có số liệu ngoài phạm vi cho phép.`);
+          }
+          return record;
+        });
+      }
+
+      async function loadMockStats() {
+        refreshButton.disabled = true;
+        rows.innerHTML = "";
+        $("#mockStatsEmpty").hidden = true;
+        count.textContent = "Đang tải…";
+        status.className = "small muted";
+        status.textContent = "Đang tải dữ liệu từ MockAPI…";
+        try {
+          const records = validateRecords(await VS.mockApi.list("classStats"));
+          count.textContent = `${records.length} bản ghi`;
+          status.textContent = `Đã tải ${records.length} bản ghi từ MockAPI. Đây là dữ liệu giả lập để minh hoạ tích hợp API.`;
+          $("#mockStatsEmpty").hidden = records.length > 0;
+          rows.innerHTML = records.map(record => {
+            const needsSupport = record.average < 60;
+            return `<tr>
+              <td><b class="small">${VS.esc(record.studentName)}</b><div class="xs muted">${VS.esc(record.email)}</div></td>
+              <td>${record.submitted}</td>
+              <td>${record.graded}</td>
+              <td><b class="small ${needsSupport ? "tone-danger" : "tone-ok"}">${record.average}%</b></td>
+              <td>${record.pending}</td>
+              <td>${needsSupport ? '<span class="badge badge-danger">Cần hỗ trợ</span>' : '<span class="badge badge-ok">Ổn định</span>'}</td>
+            </tr>`;
+          }).join("");
+        } catch (error) {
+          count.textContent = "Lỗi tải";
+          status.className = "small tone-danger";
+          status.textContent = "Không tải được dữ liệu MockAPI: " + error.message;
+          VS.toast(error.message, "err");
+        } finally {
+          refreshButton.disabled = false;
+        }
+      }
+
+      refreshButton.addEventListener("click", loadMockStats);
+      loadMockStats();
+    })();
+  </script>
   <script>
     (function () {
       const $ = VS.$;
