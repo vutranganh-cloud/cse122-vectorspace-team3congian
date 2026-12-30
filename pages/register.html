@@ -94,10 +94,10 @@ dev
       };
 
       if (sharedMode) {
-        $("#regIntro").textContent = "T?i kho?n ???c t?o v?i vai tr? sinh vi?n tr?n backend d?ng chung. T?i kho?n gi?ng vi?n c?n ???c qu?n tr? vi?n c?p quy?n ri?ng.";
+        $("#regIntro").textContent = "Tài khoản được tạo với vai trò sinh viên trên backend dùng chung. Tài khoản giảng viên cần được quản trị viên cấp quyền riêng.";
         $("#role").value = "student";
         $("#role").disabled = true;
-        $("#role").nextElementSibling.textContent = "T?i kho?n d?ng chung ??ng k? ? vai tr? sinh vi?n; qu?n tr? vi?n Supabase c?p quy?n gi?ng vi?n.";
+        $("#role").nextElementSibling.textContent = "Tài khoản dùng chung đăng ký ở vai trò sinh viên; quản trị viên Supabase cấp quyền giảng viên.";
       }
 
       $("#regForm").addEventListener("submit", async (event) => {
@@ -127,7 +127,7 @@ dev
 
         const button = $("#btnReg");
         button.disabled = true;
-        button.textContent = "?ang t?o t?i kho?n?";
+        button.textContent = "Đang tạo tài khoản…";
         let sharedSignup = null;
         let needsApproval = false;
         try {
@@ -143,34 +143,34 @@ dev
         } catch (error) {
           VS.toast(error.message, "err");
           button.disabled = false;
-          button.textContent = "??ng k?";
+          button.textContent = "Đăng ký";
           return;
         }
 
         const statusMessage = sharedMode
           ? (sharedSignup.confirmationRequired
-            ? "T?i kho?n ?? ???c t?o tr?n backend d?ng chung. H?y x?c nh?n email r?i ??ng nh?p."
-            : "T?i kho?n sinh vi?n d?ng chung ?? ???c t?o. B?n c? th? ??ng nh?p.")
-          : `T?i kho?n <b>${VS.esc(email)}</b> ${needsApproval
-            ? '?ang ? tr?ng th?i <span class="badge badge-warn">Ch? duy?t</span>.<br>Qu?n tr? vi?n s? ph? duy?t trong th?i gian s?m nh?t.'
-            : "?? ???c k?ch ho?t v? c? th? ??ng nh?p ngay."}`;
+            ? "Tài khoản đã được tạo trên backend dùng chung. Hãy xác nhận email rồi đăng nhập."
+            : "Tài khoản sinh viên dùng chung đã được tạo. Bạn có thể đăng nhập.")
+          : `Tài khoản <b>${VS.esc(email)}</b> ${needsApproval
+            ? 'đang ở trạng thái <span class="badge badge-warn">Chờ duyệt</span>.<br>Quản trị viên sẽ phê duyệt trong thời gian sớm nhất.'
+            : "đã được kích hoạt và có thể đăng nhập ngay."}`;
         const footerMessage = sharedMode
-          ? "M?t kh?u ???c Supabase qu?n l?; VectorSpace kh?ng l?u m?t kh?u ??ng k? trong d? li?u tr?nh duy?t."
+          ? "Mật khẩu được Supabase quản lý; VectorSpace không lưu mật khẩu đăng ký trong dữ liệu trình duyệt."
           : needsApproval
-            ? "M?o demo: ??ng nh?p admin@vs.edu.vn ? Ng??i d?ng ?? duy?t t?i kho?n n?y ngay."
-            : "T?i kho?n ?? ???c k?ch ho?t v? c? th? ??ng nh?p ngay.";
+            ? "Mẹo demo: đăng nhập admin@vs.edu.vn → Người dùng để duyệt tài khoản này ngay."
+            : "Tài khoản đã được kích hoạt và có thể đăng nhập ngay.";
         $("#regCard").innerHTML = `<div class="center sec-sm">
           <div class="success-mascot" data-mascot="nene" data-size="112" data-mood="happy"></div>
-          <h2>??ng k? th?nh c?ng!</h2>
+          <h2>Đăng ký thành công!</h2>
           <p class="muted mt-8">${statusMessage}</p>
           <div class="flex center mt-24">
-            <a class="btn btn-primary" href="login.html">V? trang ??ng nh?p</a>
-            <a class="btn btn-ghost" href="index.html">Trang ch?</a>
+            <a class="btn btn-primary" href="login.html">Về trang đăng nhập</a>
+            <a class="btn btn-ghost" href="index.html">Trang chủ</a>
           </div>
           <p class="xs muted mt-16">${footerMessage}</p>
         </div>`;
         VS.mascot.mountSlots($("#regCard"));
-        VS.toast(sharedMode ? "?? t?o t?i kho?n d?ng chung." : (needsApproval ? "?? t?o t?i kho?n ? ch? qu?n tr? vi?n duy?t." : "?? t?o t?i kho?n v? k?ch ho?t."));
+        VS.toast(sharedMode ? "Đã tạo tài khoản dùng chung." : (needsApproval ? "Đã tạo tài khoản — chờ quản trị viên duyệt." : "Đã tạo tài khoản và kích hoạt."));
       });
     })();
   </script>
