@@ -94,10 +94,17 @@ dev
       };
 
       if (sharedMode) {
-        $("#regIntro").textContent = "Tài khoản được tạo với vai trò sinh viên trên backend dùng chung. Tài khoản giảng viên cần được quản trị viên cấp quyền riêng.";
-        $("#role").value = "student";
-        $("#role").disabled = true;
-        $("#role").nextElementSibling.textContent = "Tài khoản dùng chung đăng ký ở vai trò sinh viên; quản trị viên Supabase cấp quyền giảng viên.";
+        $("#regIntro").textContent = "Chọn vai trò bạn muốn đăng ký. Quyền giảng viên chỉ được kích hoạt sau khi quản trị viên duyệt.";
+        const roleSelect = $("#role");
+        const roleHint = roleSelect.nextElementSibling;
+        const updateRoleHint = () => {
+          roleHint.textContent = roleSelect.value === "teacher"
+            ? "Đây là yêu cầu cấp vai trò giảng viên; tài khoản chỉ có quyền giảng viên sau khi quản trị viên duyệt."
+            : "Tài khoản sẽ được đăng ký với vai trò sinh viên.";
+        };
+        roleSelect.disabled = false;
+        roleSelect.addEventListener("change", updateRoleHint);
+        updateRoleHint();
       }
 
       $("#regForm").addEventListener("submit", async (event) => {
@@ -106,7 +113,7 @@ dev
         const email = $("#email").value.trim().toLowerCase();
         const password = $("#password").value;
         const confirmation = $("#password2").value;
-        const role = sharedMode ? "student" : $("#role").value;
+        const role = $("#role").value;
         const db = VS.db();
         const validName = name.length >= 2;
         const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && (sharedMode || !db.users.some(user => user.email.toLowerCase() === email));
@@ -148,14 +155,20 @@ dev
         }
 
         const statusMessage = sharedMode
-          ? (sharedSignup.confirmationRequired
-            ? "Tài khoản đã được tạo trên backend dùng chung. Hãy xác nhận email rồi đăng nhập."
-            : "Tài khoản sinh viên dùng chung đã được tạo. Bạn có thể đăng nhập.")
+          ? (sharedSignup.requestedRole === "teacher"
+            ? (sharedSignup.confirmationRequired
+              ? "Đã tạo tài khoản sinh viên và gửi yêu cầu vai trò giảng viên. Hãy xác nhận email; quản trị viên sẽ duyệt quyền giảng viên."
+              : "Đã tạo tài khoản sinh viên và gửi yêu cầu vai trò giảng viên. Quản trị viên sẽ duyệt quyền giảng viên.")
+            : (sharedSignup.confirmationRequired
+              ? "Tài khoản đã được tạo. Hãy xác nhận email rồi đăng nhập."
+              : "Tài khoản sinh viên dùng chung đã được tạo. Bạn có thể đăng nhập."))
           : `Tài khoản <b>${VS.esc(email)}</b> ${needsApproval
             ? 'đang ở trạng thái <span class="badge badge-warn">Chờ duyệt</span>.<br>Quản trị viên sẽ phê duyệt trong thời gian sớm nhất.'
             : "đã được kích hoạt và có thể đăng nhập ngay."}`;
         const footerMessage = sharedMode
-          ? "Mật khẩu được Supabase quản lý; VectorSpace không lưu mật khẩu đăng ký trong dữ liệu trình duyệt."
+          ? (sharedSignup.requestedRole === "teacher"
+            ? "Yêu cầu vai trò được gửi kèm đăng ký; quyền thực tế chỉ do quản trị viên cấp."
+            : "Mật khẩu được Supabase quản lý; VectorSpace không lưu mật khẩu đăng ký trong dữ liệu trình duyệt.")
           : needsApproval
             ? "Mẹo demo: đăng nhập admin@vs.edu.vn → Người dùng để duyệt tài khoản này ngay."
             : "Tài khoản đã được kích hoạt và có thể đăng nhập ngay.";
