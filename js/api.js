@@ -331,16 +331,12 @@
       (persist ? localStorage : sessionStorage).setItem(persist ? SESS_KEY : SESSION_KEY, JSON.stringify(s));
       return s;
     },
- feat/vu-ngoc-chinh
     clear() {
       localStorage.removeItem(SESS_KEY);
+      sessionStorage.removeItem(SESSION_KEY);
       localStorage.removeItem("vs_shared_auth_v1");
     },
-    async login(email, password) {
-
-    clear() { localStorage.removeItem(SESS_KEY); sessionStorage.removeItem(SESSION_KEY); },
     async login(email, password, remember = true) {
- dev
       await VS.sleep(550);
       const u = VS.db().users.find((x) => x.email.toLowerCase() === String(email).trim().toLowerCase());
       if (!u || u.password !== password) throw new Error("Email hoặc mật khẩu không đúng.");
