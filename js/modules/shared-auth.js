@@ -133,8 +133,12 @@
       password,
       data: { full_name: String(name).trim() }
     });
-    if (!result || !result.user) throw new Error("Supabase không trả về thông tin tài khoản sau khi đăng ký.");
-    return { confirmationRequired: !result.access_token, email: result.user.email || email };
+    // GoTrue returns a User object directly when email confirmation is enabled,
+    // but nests the user in an access-token response when confirmation is off.
+    const user = result && (result.user || (result.id && result.email ? result : null));
+    if (!user) throw new Error("Supabase không trả về thông tin tài khoản sau khi đăng ký.");
+    const accessToken = result.access_token || (result.session && result.session.access_token);
+    return { confirmationRequired: !accessToken, email: user.email || email };
   };
   const sendPasswordReset = (email, redirectTo) => {
     if (!isConfigured()) throw new Error("Chưa cấu hình backend dùng chung.");
