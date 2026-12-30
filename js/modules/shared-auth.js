@@ -127,18 +127,21 @@
   };
   const signUp = async (name, email, password, role) => {
     if (!isConfigured()) throw new Error("Chưa cấu hình backend dùng chung.");
-    if (role !== "student") throw new Error("Tài khoản giảng viên cần được cấp quyền bởi quản trị viên Supabase.");
+    if (!["student", "teacher"].includes(role)) throw new Error("Vai trò đăng ký không hợp lệ.");
     const result = await authRequest("signup", {
       email: String(email).trim().toLowerCase(),
       password,
-      data: { full_name: String(name).trim() }
+      data: {
+        full_name: String(name).trim(),
+        requested_role: role
+      }
     });
     // GoTrue returns a User object directly when email confirmation is enabled,
     // but nests the user in an access-token response when confirmation is off.
     const user = result && (result.user || (result.id && result.email ? result : null));
     if (!user) throw new Error("Supabase không trả về thông tin tài khoản sau khi đăng ký.");
     const accessToken = result.access_token || (result.session && result.session.access_token);
-    return { confirmationRequired: !accessToken, email: user.email || email };
+    return { confirmationRequired: !accessToken, email: user.email || email, requestedRole: role };
   };
   const sendPasswordReset = (email, redirectTo) => {
     if (!isConfigured()) throw new Error("Chưa cấu hình backend dùng chung.");
