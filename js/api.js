@@ -263,7 +263,11 @@
       (persist ? localStorage : sessionStorage).setItem(persist ? SESS_KEY : SESSION_KEY, JSON.stringify(s));
       return s;
     },
-    clear() { localStorage.removeItem(SESS_KEY); sessionStorage.removeItem(SESSION_KEY); },
+    clear() {
+      localStorage.removeItem(SESS_KEY);
+      sessionStorage.removeItem(SESSION_KEY);
+      localStorage.removeItem("vs_shared_auth_v1");
+    },
     async login(email, password, remember = true) {
       await VS.sleep(550);
       const u = VS.db().users.find((x) => x.email.toLowerCase() === String(email).trim().toLowerCase());
@@ -277,7 +281,16 @@
   VS.user = () => {
     const s = VS.session.get();
     if (!s) return null;
-    return VS.db().users.find((x) => x.id === s.id) || null;
+    const user = VS.db().users.find((x) => x.id === s.id) || null;
+    if (!user) return s.authId ? s : null;
+    if (!s.authId) return user;
+    return Object.assign({}, user, {
+      name: s.name,
+      email: s.email,
+      role: s.role,
+      status: s.status,
+      authId: s.authId
+    });
   };
 
   /* ---------- Hằng số nhãn ---------- */
