@@ -26,6 +26,18 @@
 
       <div class="grid cols-4 mb-16" id="auKpis"></div>
 
+      <section class="card card-pad mb-16" aria-labelledby="sharedReviewTitle">
+        <div class="sec-head">
+          <div><h2 id="sharedReviewTitle">Tài khoản đăng ký cần duyệt</h2><p class="small muted">Danh sách tài khoản đăng ký trên backend dùng chung.</p></div>
+          <button class="btn btn-ghost btn-sm" id="sharedReviewRefresh" type="button">Tải lại</button>
+        </div>
+        <p id="sharedReviewMessage" class="small muted" role="status" aria-live="polite">Đang tải yêu cầu…</p>
+        <div class="table-wrap"><table class="tbl">
+          <thead><tr><th>Người dùng</th><th>Vai trò đăng ký</th><th>Ngày gửi</th><th class="actions">Thao tác</th></tr></thead>
+          <tbody id="sharedReviewRows"></tbody>
+        </table></div>
+      </section>
+
       <div class="au-toolbar">
         <input type="search" class="search" id="auSearch" placeholder="Tìm theo tên hoặc email…" aria-label="Tìm người dùng">
         <select id="auRole" aria-label="Vai trò"><option value="all">Mọi vai trò</option><option value="student">Sinh viên</option><option value="teacher">Giảng viên</option><option value="admin">Quản trị viên</option></select>
@@ -65,6 +77,8 @@
   <div id="footer-root"></div>
   <script src="../js/data.js"></script>
   <script src="../js/api.js"></script>
+  <script src="../js/shared-config.js"></script>
+  <script src="../js/modules/shared-auth.js"></script>
   <script src="../js/main.js?v=20261228-6"></script>
   <script src="../js/mascots.js"></script>
   <script src="../js/banner.js"></script>
@@ -76,6 +90,49 @@
       if (!me || me.role !== "admin") return;
       const state = { q: "", role: "all", status: "all" };
       let editing = null;
+      let sharedRequests = [];
+
+      async function loadSharedRequests() {
+        const message = $("#sharedReviewMessage");
+        message.textContent = "Đang tải yêu cầu…";
+        try {
+          if (!VS.sharedAuth || !VS.sharedAuth.isConfigured()) throw new Error("Backend dùng chung chưa được cấu hình trên trang này.");
+          sharedRequests = await VS.sharedAuth.getSignupReviewRequests();
+          if (!Array.isArray(sharedRequests)) sharedRequests = [];
+          renderSharedRequests();
+          message.textContent = sharedRequests.filter(item => item.status === "pending").length
+            ? "Các yêu cầu đang chờ xử lý được hiển thị bên dưới."
+            : "Hiện không có tài khoản backend nào đang chờ duyệt.";
+        } catch (error) {
+          sharedRequests = [];
+          renderSharedRequests();
+          message.textContent = "Không tải được hàng chờ: " + (error.message || "Lỗi kết nối backend.");
+        }
+      }
+
+      function renderSharedRequests() {
+        const list = sharedRequests.filter(item => item.status === "pending");
+        $("#sharedReviewRows").innerHTML = list.map(item => `<tr>
+          <td><b>${VS.esc(item.full_name || "Chưa có tên")}</b><div class="xs muted">${VS.esc(item.email || "")}</div></td>
+          <td><span class="badge ${item.requested_role === "teacher" ? "badge-brand" : "badge-info"}">${VS.ROLE[item.requested_role] || VS.esc(item.requested_role || "Sinh viên")}</span></td>
+          <td class="small muted">${VS.fmtDate(item.requested_at)}</td>
+          <td class="actions"><div class="table-actions"><button class="btn btn-primary btn-xs" data-shared-approve="${VS.esc(item.user_id)}">Duyệt</button><button class="btn btn-ghost btn-xs" data-shared-reject="${VS.esc(item.user_id)}">Từ chối</button></div></td>
+        </tr>`).join("");
+        VS.$$("#sharedReviewRows [data-shared-approve]").forEach(button => button.onclick = async () => {
+          button.disabled = true;
+          try { await VS.sharedAuth.approveSignupRequest(button.dataset.sharedApprove); VS.toast("Đã duyệt và kích hoạt tài khoản."); await loadSharedRequests(); }
+          catch (error) { button.disabled = false; VS.toast(error.message || "Không duyệt được tài khoản.", "err"); }
+        });
+        VS.$$("#sharedReviewRows [data-shared-reject]").forEach(button => button.onclick = async () => {
+          if (!confirm("Từ chối yêu cầu đăng ký này? Tài khoản sẽ không thể đăng nhập.")) return;
+          button.disabled = true;
+          try { await VS.sharedAuth.rejectSignupRequest(button.dataset.sharedReject); VS.toast("Đã từ chối yêu cầu đăng ký."); await loadSharedRequests(); }
+          catch (error) { button.disabled = false; VS.toast(error.message || "Không từ chối được tài khoản.", "err"); }
+        });
+      }
+
+      $("#sharedReviewRefresh").onclick = loadSharedRequests;
+      loadSharedRequests();
 
       function rows() {
         const needle = state.q.toLowerCase().trim();
