@@ -94,13 +94,13 @@ dev
       };
 
       if (sharedMode) {
-        $("#regIntro").textContent = "Chọn vai trò bạn muốn đăng ký. Quyền giảng viên chỉ được kích hoạt sau khi quản trị viên duyệt.";
+        $("#regIntro").textContent = "Tài khoản sinh viên mới cần được kích hoạt trước khi đăng nhập. Yêu cầu vai trò giảng viên cần quản trị viên duyệt.";
         const roleSelect = $("#role");
         const roleHint = roleSelect.nextElementSibling;
         const updateRoleHint = () => {
           roleHint.textContent = roleSelect.value === "teacher"
-            ? "Đây là yêu cầu cấp vai trò giảng viên; tài khoản chỉ có quyền giảng viên sau khi quản trị viên duyệt."
-            : "Tài khoản sẽ được đăng ký với vai trò sinh viên.";
+            ? "Tài khoản chờ duyệt; yêu cầu cấp vai trò giảng viên cần quản trị viên xử lý."
+            : "Tài khoản sinh viên sẽ chờ giảng viên hoặc quản trị viên kích hoạt.";
         };
         roleSelect.disabled = false;
         roleSelect.addEventListener("change", updateRoleHint);
@@ -157,11 +157,11 @@ dev
         const statusMessage = sharedMode
           ? (sharedSignup.requestedRole === "teacher"
             ? (sharedSignup.confirmationRequired
-              ? "Đã tạo tài khoản sinh viên và gửi yêu cầu vai trò giảng viên. Hãy xác nhận email; quản trị viên sẽ duyệt quyền giảng viên."
-              : "Đã tạo tài khoản sinh viên và gửi yêu cầu vai trò giảng viên. Quản trị viên sẽ duyệt quyền giảng viên.")
+              ? "Đã tạo tài khoản ở trạng thái chờ duyệt và ghi nhận yêu cầu vai trò giảng viên. Hãy xác nhận email; quản trị viên sẽ xét duyệt."
+              : "Đã tạo tài khoản ở trạng thái chờ duyệt và ghi nhận yêu cầu vai trò giảng viên. Quản trị viên sẽ xét duyệt.")
             : (sharedSignup.confirmationRequired
-              ? "Tài khoản đã được tạo. Hãy xác nhận email rồi đăng nhập."
-              : "Tài khoản sinh viên dùng chung đã được tạo. Bạn có thể đăng nhập."))
+              ? "Tài khoản đã được tạo ở trạng thái chờ duyệt. Hãy xác nhận email; giảng viên hoặc quản trị viên sẽ kích hoạt trước khi đăng nhập."
+              : "Tài khoản sinh viên dùng chung đã được tạo ở trạng thái chờ duyệt."))
           : `Tài khoản <b>${VS.esc(email)}</b> ${needsApproval
             ? 'đang ở trạng thái <span class="badge badge-warn">Chờ duyệt</span>.<br>Quản trị viên sẽ phê duyệt trong thời gian sớm nhất.'
             : "đã được kích hoạt và có thể đăng nhập ngay."}`;

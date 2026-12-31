@@ -7,10 +7,14 @@ VectorSpace vẫn chạy được ở chế độ demo không cần backend. Ở
 1. Tạo một project trên Supabase.
 2. Trong **SQL Editor**, chạy toàn bộ migration [`supabase/migrations/20261228224500_shared_enrollments.sql`](../supabase/migrations/20261228224500_shared_enrollments.sql).
 3. Migration tạo profile, lớp dùng chung, phân công giảng viên, yêu cầu ghi danh, RLS và các RPC có kiểm tra quyền phía database.
+4. Để tạo cấu trúc backend cho nội dung giảng dạy và bài nộp/chấm điểm, chạy tiếp migration [`supabase/migrations/20261229160000_shared_teaching_data.sql`](../supabase/migrations/20261229160000_shared_teaching_data.sql). Migration này thêm bảng JSONB có RLS cho nội dung theo lớp và bảng bài nộp riêng; RPC chỉ trả phần nội dung đã xuất bản, không trả `private_data` hoặc đáp án/lời giải câu hỏi. Migration chỉ tạo schema và RPC, **không tự chuyển dữ liệu trong `localStorage` và cũng chưa khiến các trang frontend tự đồng bộ**. Cần cập nhật ứng dụng để gọi các API này trước khi dùng làm dữ liệu chung.
+5. Chạy migration [`supabase/migrations/20261230080000_pending_student_accounts.sql`](../supabase/migrations/20261230080000_pending_student_accounts.sql) để bật trạng thái `pending` cho tài khoản sinh viên mới và các RPC duyệt/từ chối tài khoản.
 
 ## 2. Cấp tài khoản giảng viên/quản trị
 
-Đăng ký sinh viên từ VectorSpace hoặc tạo tài khoản trong **Authentication → Users**. Tài khoản mới mặc định là sinh viên đang hoạt động. Chỉ quản trị viên Supabase mới được nâng vai trò và phân công giảng viên; người dùng không thể tự cấp quyền từ trình duyệt.
+Đăng ký sinh viên từ VectorSpace hoặc tạo tài khoản trong **Authentication → Users**. Tài khoản đăng ký mới phải được duyệt trước khi đăng nhập. Chỉ quản trị viên Supabase mới được nâng vai trò và phân công giảng viên; người dùng không thể tự cấp quyền từ trình duyệt.
+
+Sau migration `20261230080000_pending_student_accounts.sql`, tài khoản sinh viên đăng ký qua VectorSpace ở trạng thái `pending`. Giảng viên phụ trách hoặc quản trị viên có thể duyệt/từ chối tài khoản tại mục **Tài khoản sinh viên chờ duyệt** trên trang Thống kê lớp. Tài khoản mới chỉ đăng nhập sau khi được duyệt.
 
 Sau khi tạo tài khoản, chạy các lệnh sau trong **SQL Editor**, thay email bằng tài khoản giảng viên của bạn:
 

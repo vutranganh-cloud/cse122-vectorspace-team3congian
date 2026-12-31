@@ -86,10 +86,53 @@ test("shared enrollment mutations use authenticated Supabase RPC endpoints", asy
   assert.ok(stored.has("vs_shared_auth_v1"));
 });
 
-test("shared mode does not allow self-registration as an instructor", async () => {
-  const { VS, calls } = createSharedAuth({ fetchRoute: async () => ({ body: {} }) });
-  await assert.rejects(() => VS.sharedAuth.signUp("Teacher", "teacher@example.edu", "password", "teacher"), /cấp quyền bởi quản trị viên/);
-  assert.equal(calls.length, 0);
+test("shared enrollment and account reviews use their RPC endpoints", async () => {
+  const { VS, stored, calls } = createSharedAuth({
+    fetchRoute: async url => {
+      if (url.includes("/auth/v1/token?grant_type=password")) {
+        return { body: { access_token: "remote-token", refresh_token: "remote-refresh", expires_in: 3600, user: { id: "teacher-uuid" } } };
+      }
+      if (url.includes("/rest/v1/profiles")) {
+        return { body: [{ id: "teacher-uuid", email: "teacher@example.edu", full_name: "Teacher Example", role: "teacher", status: "active" }] };
+      }
+      return { body: { id: "9007199254740993", status: "approved" } };
+    }
+  });
+  await VS.session.login("teacher@example.edu", "correct-password");
+
+  await VS.sharedAuth.reviewEnrollment("9007199254740993", "approve", "");
+  const enrollmentCall = calls[calls.length - 1];
+  assert.equal(enrollmentCall.url, "https://project.supabase.co/rest/v1/rpc/review_course_enrollment");
+  assert.deepEqual(JSON.parse(enrollmentCall.options.body), {
+    p_enrollment_id: "9007199254740993",
+    p_decision: "approve",
+    p_reason: ""
+  });
+
+  await VS.sharedAuth.reviewStudentAccount("student-uuid", "approve");
+  const accountCall = calls[calls.length - 1];
+  assert.equal(accountCall.url, "https://project.supabase.co/rest/v1/rpc/review_shared_student_account");
+  assert.deepEqual(JSON.parse(accountCall.options.body), {
+    p_profile_id: "student-uuid",
+    p_decision: "approve"
+  });
+  assert.ok(stored.has("vs_shared_auth_v1"));
+});
+
+test("shared signup records a requested instructor role without granting it", async () => {
+  const { VS, calls } = createSharedAuth({
+    fetchRoute: async () => ({ body: { id: "teacher-auth-id", email: "teacher@example.edu" } })
+  });
+
+  const result = await VS.sharedAuth.signUp("Teacher", "teacher@example.edu", "password", "teacher");
+
+  assert.equal(result.confirmationRequired, true);
+  assert.equal(result.requestedRole, "teacher");
+  assert.deepEqual(JSON.parse(calls[0].options.body), {
+    email: "teacher@example.edu",
+    password: "password",
+    data: { full_name: "Teacher", requested_role: "teacher" }
+  });
 });
 
 test("unconfigured mode keeps the existing local demo login", async () => {

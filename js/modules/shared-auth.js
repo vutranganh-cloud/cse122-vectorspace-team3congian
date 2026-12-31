@@ -143,6 +143,14 @@
     const accessToken = result.access_token || (result.session && result.session.access_token);
     return { confirmationRequired: !accessToken, email: user.email || email, requestedRole: role };
   };
+  const getPendingStudentAccounts = () => apiRequest("rpc/get_pending_student_accounts", {
+    method: "POST",
+    body: {}
+  });
+  const reviewStudentAccount = (profileId, decision) => apiRequest("rpc/review_shared_student_account", {
+    method: "POST",
+    body: { p_profile_id: profileId, p_decision: decision }
+  });
   const sendPasswordReset = (email, redirectTo) => {
     if (!isConfigured()) throw new Error("Chưa cấu hình backend dùng chung.");
     return authRequest("recover?redirect_to=" + encodeURIComponent(redirectTo), {
@@ -189,10 +197,14 @@
     method: "POST",
     body: { p_course_id: Number(courseId) }
   });
-  const reviewEnrollment = (id, decision, reason) => apiRequest("rpc/review_course_enrollment", {
-    method: "POST",
-    body: { p_enrollment_id: Number(id), p_decision: decision, p_reason: reason || "" }
-  });
+  const reviewEnrollment = (id, decision, reason) => {
+    const rawId = String(id ?? "").trim();
+    if (!/^\d+$/.test(rawId)) throw new Error("Mã yêu cầu ghi danh không hợp lệ.");
+    return apiRequest("rpc/review_course_enrollment", {
+      method: "POST",
+      body: { p_enrollment_id: rawId, p_decision: decision, p_reason: reason || "" }
+    });
+  };
 
   VS.sharedAuth = {
     isConfigured,
@@ -212,7 +224,9 @@
     getManagerRequests,
     getProfiles,
     requestEnrollment,
-    reviewEnrollment
+    reviewEnrollment,
+    getPendingStudentAccounts,
+    reviewStudentAccount
   };
 
   const localLogin = VS.session.login.bind(VS.session);
