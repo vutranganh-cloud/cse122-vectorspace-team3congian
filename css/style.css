@@ -430,7 +430,12 @@ body.dark .tile-ic { color: var(--brand); }
 .m { font-family: Georgia, 'Times New Roman', serif; font-style: italic; }
 .mono { font-family: var(--mono); font-size: 13px; }
 .mat-wrap { display: inline-flex; align-items: center; gap: 8px; vertical-align: middle; font-family: var(--mono); font-size: 13.5px; }
-.mat { display: inline-grid; grid-auto-flow: row; border-left: 2px solid var(--ink); border-right: 2px solid var(--ink); padding: 3px 9px; gap: 3px 14px; border-radius: 3px; }
+.mat { position: relative; display: inline-grid; grid-auto-flow: row; padding: 5px 15px; gap: 4px 20px; border: 0; border-radius: 0; font-family: Georgia, 'Times New Roman', serif; font-size: 16px; line-height: 1.25; }
+.mat::before, .mat::after { content: ""; position: absolute; inset: 0; width: 8px; pointer-events: none; }
+.mat::before { left: 0; border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); border-left: 2px solid var(--ink); }
+.mat::after { right: 0; left: auto; border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); border-right: 2px solid var(--ink); }
+.mat > span { min-width: 1.15em; text-align: center; }
+.mat > .mat-divider { min-width: 0; width: 1px; padding: 0; align-self: stretch; justify-self: center; background: var(--ink); }
 .mat .row { display: contents; }
 .mat.inline { font-size: 12.5px; }
 .hl-cell { background: var(--warn-soft); border-radius: 5px; }
