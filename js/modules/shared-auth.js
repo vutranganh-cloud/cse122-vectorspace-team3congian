@@ -230,6 +230,29 @@
     method: "POST",
     body: { p_user_id: userId, p_note: String(note || "").trim() }
   });
+  const getPendingStudentAccounts = () => apiRequest("rpc/get_pending_student_accounts", {
+    method: "POST",
+    body: {}
+  });
+  const reviewStudentAccount = (profileId, decision) => apiRequest("rpc/review_shared_student_account", {
+    method: "POST",
+    body: { p_profile_id: profileId, p_decision: decision }
+  });
+  const setSharedAccountStatus = (userId, status) => {
+    if (!["active", "locked"].includes(status)) throw new Error("Trạng thái tài khoản không hợp lệ.");
+    return apiRequest("rpc/admin_set_shared_account_status", {
+      method: "POST",
+      body: { p_user_id: userId, p_status: status }
+    });
+  };
+  const updateSharedAccount = (userId, fullName, role) => apiRequest("rpc/admin_update_shared_account", {
+    method: "POST",
+    body: { p_user_id: userId, p_full_name: String(fullName || "").trim(), p_role: role }
+  });
+  const deleteSharedAccount = (userId) => apiRequest("rpc/admin_delete_shared_account", {
+    method: "POST",
+    body: { p_user_id: userId }
+  });
 
   VS.sharedAuth = {
     isConfigured,
@@ -254,7 +277,12 @@
     getSignupReviewRequests,
     getAdminProfiles,
     approveSignupRequest,
-    rejectSignupRequest
+    rejectSignupRequest,
+    getPendingStudentAccounts,
+    reviewStudentAccount,
+    setSharedAccountStatus,
+    updateSharedAccount,
+    deleteSharedAccount
   };
 
   const localLogin = VS.session.login.bind(VS.session);
