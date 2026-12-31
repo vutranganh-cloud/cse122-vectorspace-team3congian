@@ -57,6 +57,26 @@
         <div id="enrollmentEmpty" class="empty" hidden><p class="small muted">Chưa có yêu cầu phù hợp.</p></div>
       </section>
 
+      <section class="card card-pad cs-account-requests mb-16" aria-labelledby="accountRequestTitle">
+        <div class="flex between cs-enrollment-head">
+          <div>
+            <h2 id="accountRequestTitle">Tài khoản sinh viên chờ duyệt</h2>
+            <p class="small muted">Duyệt hoặc từ chối tài khoản sinh viên vừa đăng ký.</p>
+            <p class="xs muted" id="sharedAccountManagerNote" role="status" aria-live="polite"></p>
+          </div>
+          <span class="badge badge-warn" id="accountPendingCount" aria-live="polite">0 đang chờ</span>
+        </div>
+        <div class="toolbar cs-enrollment-filters">
+          <input type="search" id="accountSearch" placeholder="Tìm tên hoặc email…" aria-label="Tìm tài khoản sinh viên chờ duyệt">
+        </div>
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead><tr><th>Sinh viên</th><th>Vai trò</th><th>Ngày tham gia</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+            <tbody id="accountRows"></tbody>
+          </table>
+        </div>
+        <div id="accountEmpty" class="empty" hidden><p class="small muted">Không có tài khoản sinh viên đang chờ duyệt.</p></div>
+      </section>
       <section class="card card-pad mb-16" aria-labelledby="mockStatsTitle">
         <div class="flex between mb-8">
           <div>
@@ -126,8 +146,6 @@
   <script src="../js/shared-config.js"></script>
   <script src="../js/modules/shared-auth.js"></script>
   <script src="../js/modules/enrollments.js"></script>
-  <script src="../js/main.js?v=20261126-4"></script>
-
   <script src="../js/main.js?v=20261228-6"></script>
   <script src="../js/mascots.js"></script>
   <script src="../js/banner.js"></script>
@@ -198,6 +216,87 @@
 
       refreshButton.addEventListener("click", loadMockStats);
       loadMockStats();
+    })();
+  </script>
+  <script>
+    (function () {
+      const $ = VS.$;
+      const search = $("#accountSearch");
+      const rows = $("#accountRows");
+      let sharedPending = [];
+
+      async function renderPendingAccounts(refresh = false) {
+        let pending = [];
+        if (VS.sharedAuth && VS.sharedAuth.isConfigured()) {
+          if (refresh) {
+            sharedPending = await VS.sharedAuth.getPendingStudentAccounts();
+          }
+          pending = sharedPending.map(account => ({
+            id: account.id,
+            name: account.full_name,
+            email: account.email,
+            role: account.role,
+            status: account.status,
+            joinedAt: ""
+          }));
+          $("#sharedAccountManagerNote").textContent = "Tài khoản và quyết định được lưu trên backend dùng chung.";
+        } else {
+          pending = VS.db().users.filter(user => user.role === "student" && ["pending", "rejected"].includes(user.status));
+          $("#sharedAccountManagerNote").textContent = "Chế độ demo: dữ liệu chỉ được lưu trên trình duyệt này.";
+        }
+
+        const needle = search.value.trim().toLowerCase();
+        const visible = pending.filter(account =>
+          !needle || (account.name + " " + account.email).toLowerCase().includes(needle)
+        );
+        const pendingCount = pending.filter(account => account.status === "pending").length;
+        const rejectedCount = pending.filter(account => account.status === "rejected").length;
+        $("#accountPendingCount").textContent = `${pendingCount} đang chờ${rejectedCount ? ` · ${rejectedCount} bị từ chối` : ""}`;
+        $("#accountEmpty").hidden = visible.length > 0;
+        rows.innerHTML = visible.map(account => `<tr>
+          <td><b class="small">${VS.esc(account.name)}</b><div class="xs muted">${VS.esc(account.email)}</div></td>
+          <td><span class="badge badge-info">Sinh viên</span></td>
+          <td class="small muted">${account.joinedAt ? VS.fmtDate(account.joinedAt) : "Mới đăng ký"}</td>
+          <td><span class="badge ${account.status === "rejected" ? "badge-danger" : "badge-warn"}">${account.status === "rejected" ? "Đã từ chối" : "Chờ duyệt"}</span></td>
+          <td><div class="cs-enrollment-actions">
+            ${account.status === "rejected"
+              ? `<button class="btn btn-primary btn-sm" data-account-action="reapprove" data-account-id="${VS.esc(account.id)}">Duyệt lại</button>`
+              : `<button class="btn btn-primary btn-sm" data-account-action="approve" data-account-id="${VS.esc(account.id)}">Duyệt</button><button class="btn btn-ghost btn-sm" data-account-action="reject" data-account-id="${VS.esc(account.id)}">Từ chối</button>`}
+          </div></td>
+        </tr>`).join("");
+      }
+
+      search.addEventListener("input", () => renderPendingAccounts().catch(error => VS.toast(error.message, "err")));
+      rows.addEventListener("click", async event => {
+        const button = event.target.closest("[data-account-action]");
+        if (!button) return;
+        const decision = button.dataset.accountAction;
+        const actionGroup = button.parentElement;
+        if (decision === "reapprove" && !confirm("Duyệt lại tài khoản này và kích hoạt đăng nhập?")) return;
+        actionGroup.querySelectorAll("button").forEach(candidate => candidate.disabled = true);
+        try {
+          if (VS.sharedAuth && VS.sharedAuth.isConfigured()) {
+            if (decision === "reapprove") await VS.sharedAuth.reapproveSignupRequest(button.dataset.accountId);
+            else await VS.sharedAuth.reviewStudentAccount(button.dataset.accountId, decision);
+          } else {
+            const db = VS.db();
+            const account = db.users.find(user => String(user.id) === button.dataset.accountId);
+            if (!account) throw new Error("Không tìm thấy tài khoản sinh viên.");
+            account.status = decision === "reject" ? "rejected" : "active";
+            VS.save();
+          }
+          VS.toast(decision === "reject" ? "Đã từ chối tài khoản sinh viên." : decision === "reapprove" ? "Đã duyệt lại tài khoản sinh viên." : "Đã duyệt tài khoản sinh viên.");
+          await renderPendingAccounts(VS.sharedAuth && VS.sharedAuth.isConfigured());
+        } catch (error) {
+          actionGroup.querySelectorAll("button").forEach(candidate => candidate.disabled = false);
+          VS.toast(error.message, "err");
+        }
+      });
+
+      renderPendingAccounts(true).catch(error => {
+        $("#sharedAccountManagerNote").textContent = "Không tải được tài khoản chờ duyệt.";
+        VS.toast(error.message, "err");
+      });
     })();
   </script>
   <script>
@@ -424,7 +523,10 @@
           if (reason === null) return;
         }
         try {
-          await VS.enrollments.review(Number(button.dataset.enrollmentId), decision, reason);
+          const enrollmentId = VS.enrollments.isSharedMode()
+            ? button.dataset.enrollmentId
+            : Number(button.dataset.enrollmentId);
+          await VS.enrollments.review(enrollmentId, decision, reason);
           VS.toast(decision === "approve" ? "Đã duyệt yêu cầu ghi danh." : "Đã từ chối yêu cầu ghi danh.");
           await renderEnrollments(VS.enrollments.isSharedMode());
         } catch (error) {
