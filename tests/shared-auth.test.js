@@ -6,10 +6,10 @@ const vm = require("node:vm");
 
 const source = fs.readFileSync(path.join(__dirname, "..", "js", "modules", "shared-auth.js"), "utf8");
 
-function createSharedAuth({ configured = true, fetchRoute } = {}) {
+function createSharedAuth({ configured = true, fetchRoute, users = [] } = {}) {
   const stored = new Map();
   const calls = [];
-  const db = { users: [] };
+  const db = { users: users.map(user => ({ ...user })) };
   let localLoginCalled = false;
   const window = {
     VS_SHARED_CONFIG: configured ? { supabaseUrl: "https://project.supabase.co", supabaseAnonKey: "public-anon-key" } : {},
@@ -180,6 +180,49 @@ test("shared signup records a requested instructor role without granting it", as
     password: "password",
     data: { full_name: "Teacher", requested_role: "teacher" }
   });
+});
+
+test("admin directory loads all shared profiles from the backend", async () => {
+  const { VS, calls } = createSharedAuth({
+    fetchRoute: async url => {
+      if (url.includes("/auth/v1/token?grant_type=password")) {
+        return { body: { access_token: "admin-token", refresh_token: "admin-refresh", expires_in: 3600, user: { id: "admin-uuid" } } };
+      }
+      if (url.includes("/rest/v1/profiles?select=id,email,full_name,role,status&id=eq.admin-uuid")) {
+        return { body: [{ id: "admin-uuid", email: "admin@example.edu", full_name: "Admin Example", role: "admin", status: "active" }] };
+      }
+      return { body: [{ id: "student-uuid", email: "student@example.edu", full_name: "Student Example", role: "student", status: "active" }] };
+    }
+  });
+  await VS.session.login("admin@example.edu", "correct-password");
+
+  const profiles = await VS.sharedAuth.getAdminProfiles();
+  const listCall = calls[calls.length - 1];
+
+  assert.equal(profiles.length, 1);
+  assert.equal(profiles[0].id, "student-uuid");
+  assert.equal(listCall.url, "https://project.supabase.co/rest/v1/profiles?select=id,email,full_name,role,status&order=full_name.asc");
+  assert.equal(listCall.options.headers.Authorization, "Bearer admin-token");
+});
+
+test("shared login refreshes a matching local user from the backend profile", async () => {
+  const { VS, db } = createSharedAuth({
+    users: [{ id: 7, name: "Old Student", email: "same@example.edu", password: "local-secret", role: "student", status: "pending" }],
+    fetchRoute: async url => {
+      if (url.includes("/auth/v1/token?grant_type=password")) {
+        return { body: { access_token: "teacher-token", refresh_token: "teacher-refresh", expires_in: 3600, user: { id: "same-auth-id" } } };
+      }
+      return { body: [{ id: "same-auth-id", email: "same@example.edu", full_name: "Updated Teacher", role: "teacher", status: "active" }] };
+    }
+  });
+
+  const session = await VS.session.login("same@example.edu", "backend-secret");
+
+  assert.equal(session.role, "teacher");
+  assert.equal(db.users[0].name, "Updated Teacher");
+  assert.equal(db.users[0].role, "teacher");
+  assert.equal(db.users[0].status, "active");
+  assert.equal(db.users[0].password, "");
 });
 
 test("unconfigured mode keeps the existing local demo login", async () => {
