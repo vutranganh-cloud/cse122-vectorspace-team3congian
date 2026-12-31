@@ -89,6 +89,7 @@
       if (!me || me.role !== "admin") return;
       const state = { q: "", role: "all", status: "all" };
       let editing = null;
+      let sharedEditing = null;
       let sharedRequests = [];
       let sharedProfiles = [];
 
@@ -164,7 +165,8 @@
           role: profile.role || "student",
           status: profile.status || "pending",
           joinedAt: requestsById.get(profile.id)?.requested_at || "",
-          source: "shared"
+          source: "shared",
+          hasProfile: true
         }));
         const profilesById = new Set(sharedProfiles.map(profile => profile.id));
         const requestsWithoutProfile = sharedRequests
@@ -177,7 +179,8 @@
             role: item.requested_role || "student",
             status: item.status === "approved" ? "active" : item.status === "rejected" ? "rejected" : "pending",
             joinedAt: item.requested_at || "",
-            source: "shared"
+            source: "shared",
+            hasProfile: false
           }));
         return localUsers.concat(backendUsers, requestsWithoutProfile);
       }
@@ -208,10 +211,22 @@
         const list = rows();
         $("#auEmpty").hidden = list.length > 0;
         $("#auRows").innerHTML = list.map(u => {
-          const self = u.source !== "shared" && u.id === me.id;
+          const self = u.source === "shared" ? u.authId === me.authId : u.id === me.id;
           const actions = [];
           if (u.source === "shared") {
-            actions.push('<span class="small muted">Backend dùng chung</span>');
+            if (u.hasProfile && u.status === "active" && !self) {
+              actions.push(`<button class="btn btn-ghost btn-xs" data-shared-lock="${VS.esc(u.authId)}">Khoá</button>`);
+            } else if (u.hasProfile && u.status === "locked" && !self) {
+              actions.push(`<button class="btn btn-soft btn-xs" data-shared-unlock="${VS.esc(u.authId)}">Mở khoá</button>`);
+            } else if (u.status === "pending") {
+              actions.push('<span class="small muted">Chờ duyệt ở danh sách phía trên</span>');
+            }
+            if (u.hasProfile && !self) {
+              actions.push(`<button class="btn btn-ghost btn-xs" data-shared-edit="${VS.esc(u.authId)}">Sửa</button>`);
+              actions.push(`<button class="btn btn-ghost btn-xs vs-inline-497726e8c9" data-shared-delete="${VS.esc(u.authId)}">Xoá</button>`);
+            } else if (!actions.length) {
+              actions.push('<span class="small muted">Backend dùng chung</span>');
+            }
           } else if (u.status === "pending") {
             actions.push(`<button class="btn btn-primary btn-xs" data-approve="${u.id}">Duyệt</button>`);
             actions.push(`<button class="btn btn-ghost btn-xs" data-reject="${u.id}">Từ chối</button>`);
@@ -220,8 +235,10 @@
           } else if (!self) {
             actions.push(`<button class="btn btn-ghost btn-xs" data-lock="${u.id}">Khoá</button>`);
           }
-          actions.push(`<button class="btn btn-ghost btn-xs" data-edit="${u.id}">Sửa</button>`);
-          if (!self) actions.push(`<button class="btn btn-ghost btn-xs vs-inline-497726e8c9" data-del="${u.id}">Xoá</button>`);
+          if (u.source !== "shared") {
+            actions.push(`<button class="btn btn-ghost btn-xs" data-edit="${u.id}">Sửa</button>`);
+            if (!self) actions.push(`<button class="btn btn-ghost btn-xs vs-inline-497726e8c9" data-del="${u.id}">Xoá</button>`);
+          }
           return `<tr>
             <td><div class="flex vs-inline-9ae6ff4f6a"><span class="avatar" aria-hidden="true">${VS.initials(u.name)}</span>
               <div><b class="small">${VS.esc(u.name)}${self ? ' <span class="badge badge-brand">bạn</span>' : ""}</b><div class="xs muted">${VS.esc(u.email)}</div></div></div></td>
@@ -239,6 +256,10 @@
         });
         VS.$$("#auRows [data-lock]").forEach(b => b.onclick = () => setStatus(Number(b.dataset.lock), "locked", "Đã khoá tài khoản."));
         VS.$$("#auRows [data-unlock]").forEach(b => b.onclick = () => setStatus(Number(b.dataset.unlock), "active", "Đã mở lại tài khoản."));
+        VS.$$("#auRows [data-shared-lock]").forEach(b => b.onclick = () => setSharedAccountStatus(b, "locked"));
+        VS.$$("#auRows [data-shared-unlock]").forEach(b => b.onclick = () => setSharedAccountStatus(b, "active"));
+        VS.$$("#auRows [data-shared-edit]").forEach(b => b.onclick = () => openSharedUser(b.dataset.sharedEdit));
+        VS.$$("#auRows [data-shared-delete]").forEach(b => b.onclick = () => deleteSharedUser(b));
         VS.$$("#auRows [data-edit]").forEach(b => b.onclick = () => openUser(Number(b.dataset.edit)));
         VS.$$("#auRows [data-del]").forEach(b => b.onclick = () => {
           const u = db.users.find(x => x.id === Number(b.dataset.del));
@@ -255,9 +276,43 @@
         VS.save(); renderKPIs(); renderTable(); VS.toast(msg);
       }
 
+      async function setSharedAccountStatus(button, status) {
+        const userId = button.dataset.sharedLock || button.dataset.sharedUnlock;
+        const locking = status === "locked";
+        const message = locking ? "Khoá tài khoản dùng chung này? Người dùng sẽ không thể đăng nhập cho đến khi được mở khoá." : "Mở khoá tài khoản dùng chung này?";
+        if (!confirm(message)) return;
+        button.disabled = true;
+        try {
+          await VS.sharedAuth.setSharedAccountStatus(userId, status);
+          VS.toast(locking ? "Đã khoá tài khoản." : "Đã mở khoá tài khoản.");
+          await loadSharedRequests();
+        } catch (error) {
+          button.disabled = false;
+          VS.toast(error.message || "Không cập nhật được trạng thái tài khoản.", "err");
+        }
+      }
+
+      async function deleteSharedUser(button) {
+        const profileId = button.dataset.sharedDelete;
+        const profile = sharedProfiles.find(item => item.id === profileId);
+        if (!profile) return;
+        if (!confirm(`Xoá vĩnh viễn tài khoản ${profile.email || profile.full_name || "này"} khỏi Supabase? Dữ liệu gắn với tài khoản có thể bị xoá và thao tác không thể hoàn tác.`)) return;
+        button.disabled = true;
+        try {
+          await VS.sharedAuth.deleteSharedAccount(profileId);
+          VS.toast("Đã xoá tài khoản dùng chung.");
+          await loadSharedRequests();
+        } catch (error) {
+          button.disabled = false;
+          VS.toast(error.message || "Không xoá được tài khoản dùng chung.", "err");
+        }
+      }
+
       function openUser(id) {
         const u = id ? db.users.find(x => x.id === id) : null;
         editing = u;
+        sharedEditing = null;
+        setSharedFieldsMode(false);
         $("#udTitle").textContent = u ? "Sửa người dùng" : "Thêm người dùng";
         $("#udName").value = u ? u.name : "";
         $("#udEmail").value = u ? u.email : "";
@@ -271,14 +326,57 @@
         setTimeout(() => $("#udName").focus(), 50);
       }
 
+      function openSharedUser(profileId) {
+        const profile = sharedProfiles.find(item => item.id === profileId);
+        if (!profile || profileId === me.authId) return;
+        editing = null;
+        sharedEditing = profile;
+        setSharedFieldsMode(true);
+        $("#udTitle").textContent = "Sửa tài khoản dùng chung";
+        $("#udName").value = profile.full_name || "";
+        $("#udEmail").value = profile.email || "";
+        $("#udRole").value = ["student", "teacher", "admin"].includes(profile.role) ? profile.role : "student";
+        $("#udStatus").value = profile.status === "locked" ? "locked" : "active";
+        $("#udBio").value = "";
+        $("#udPw").value = "";
+        $("#udForm").querySelectorAll(".field").forEach(f => f.classList.remove("invalid"));
+        $("#userDlg").showModal();
+        setTimeout(() => $("#udName").focus(), 50);
+      }
+
+      function setSharedFieldsMode(isShared) {
+        $("#udEmail").readOnly = isShared;
+        $("#udRole").disabled = isShared && sharedEditing && sharedEditing.role === "admin";
+        $("#udRole").closest(".field-row").style.gridTemplateColumns = isShared ? "1fr" : "";
+        $("#udStatus").closest(".field").hidden = isShared;
+        $("#udBio").closest(".field").hidden = isShared;
+        $("#udPw").closest(".field").hidden = isShared;
+      }
+
       $("#udX").onclick = $("#udCancel").onclick = () => $("#userDlg").close();
       $("#addUser").onclick = () => openUser(null);
-      $("#udForm").addEventListener("submit", (e) => {
+      $("#udForm").addEventListener("submit", async (e) => {
         e.preventDefault();
         const name = $("#udName"), email = $("#udEmail"), pw = $("#udPw");
         let ok = true;
         const err = (el, msg) => { const f = el.closest(".field"); f.classList.toggle("invalid", !!msg); f.querySelector(".err").textContent = msg || ""; };
         err(name, name.value.trim().length < 2 ? "Họ tên cần ít nhất 2 ký tự." : ""); if (name.value.trim().length < 2) ok = false;
+        if (sharedEditing) {
+          if (!ok) return;
+          const submit = $("#udForm").querySelector("[type='submit']");
+          submit.disabled = true;
+          try {
+            await VS.sharedAuth.updateSharedAccount(sharedEditing.id, name.value.trim(), $("#udRole").value);
+            $("#userDlg").close();
+            VS.toast("Đã cập nhật tài khoản dùng chung.");
+            await loadSharedRequests();
+          } catch (error) {
+            VS.toast(error.message || "Không cập nhật được tài khoản dùng chung.", "err");
+          } finally {
+            submit.disabled = false;
+          }
+          return;
+        }
         const em = email.value.trim();
         err(email, !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em) ? "Email không hợp lệ." : allUsers().some(x => x.email.toLowerCase() === em.toLowerCase() && (!editing || x.id !== editing.id)) ? "Email đã tồn tại." : ""); if (email.closest(".field").classList.contains("invalid")) ok = false;
         if (pw.value && pw.value.length < 6) { err(pw, "Mật khẩu cần ít nhất 6 ký tự."); ok = false; } else err(pw, "");

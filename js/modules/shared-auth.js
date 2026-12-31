@@ -280,6 +280,21 @@
     method: "POST",
     body: { p_user_id: userId, p_note: String(note || "").trim() }
   });
+  const setSharedAccountStatus = (userId, status) => {
+    if (!["active", "locked"].includes(status)) throw new Error("Trạng thái tài khoản không hợp lệ.");
+    return apiRequest("rpc/admin_set_shared_account_status", {
+      method: "POST",
+      body: { p_user_id: userId, p_status: status }
+    });
+  };
+  const updateSharedAccount = (userId, fullName, role) => apiRequest("rpc/admin_update_shared_account", {
+    method: "POST",
+    body: { p_user_id: userId, p_full_name: String(fullName || "").trim(), p_role: role }
+  });
+  const deleteSharedAccount = (userId) => apiRequest("rpc/admin_delete_shared_account", {
+    method: "POST",
+    body: { p_user_id: userId }
+  });
   const reviewEnrollment = (id, decision, reason) => {
     const rawId = String(id ?? "").trim();
     if (!/^\d+$/.test(rawId)) throw new Error("Mã yêu cầu ghi danh không hợp lệ.");
@@ -313,6 +328,9 @@
     getAdminProfiles,
     approveSignupRequest,
     rejectSignupRequest,
+    setSharedAccountStatus,
+    updateSharedAccount,
+    deleteSharedAccount,
     getPendingStudentAccounts,
     reviewStudentAccount,
     getLessonReadProgress,
