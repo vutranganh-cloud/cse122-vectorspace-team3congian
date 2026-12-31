@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Bài giảng · VectorSpace</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230e9f8a'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="../css/style.css?v=20261126-5">
+  <link rel="stylesheet" href="../css/style.css?v=20261231-1">
   <link rel="stylesheet" href="../css/responsive.css">
   <link rel="stylesheet" href="../css/pages/lesson-view.css">
 </head>
@@ -60,6 +60,17 @@
         const done = u ? (u.completedLessons || []).filter(lid => courseLessons.some(l => l.id === lid)).length : 0;
         const coursePct = published.length ? Math.round((done / published.length) * 100) : 0;
         const related = db.assignments.filter(a => a.lessonId === lesson.id);
+        const formatMatrices = (content) => content.replace(/\[\[(?:[^\[\]]|\]\s*,\s*\[)+\]\]/g, (notation) => {
+          const rows = notation.slice(2, -2).split(/\]\s*,\s*\[/).map(row => row.split(/\s*,\s*/));
+          const columns = rows[0].length;
+          if (!columns || rows.some(row => row.length !== columns)) return notation;
+          const cells = rows.flatMap(row => row.map(value => `<span>${VS.esc(value)}</span>`)).join("");
+          return `<span class="lesson-matrix" role="img" aria-label="Ma trận ${rows.length} hàng, ${columns} cột">
+            <span class="lesson-matrix-bracket is-left" aria-hidden="true"></span>
+            <span class="lesson-matrix-grid" style="--matrix-columns:${columns}">${cells}</span>
+            <span class="lesson-matrix-bracket is-right" aria-hidden="true"></span>
+          </span>`;
+        });
         const lessonIcon = (item) => (u && (u.completedLessons || []).includes(item.id))
           ? VS.icon("check", 12)
           : item.status === "published" ? VS.icon("play", 11) : VS.icon("lock", 12);
@@ -119,7 +130,7 @@
           ${lesson.status === "draft" ? '<div class="notice warn mt-16 small">Bài giảng đang ở trạng thái <b>nháp</b> — có thể còn thay đổi. Chỉ sinh viên ghi danh mới thấy khi xuất bản.</div>' : ""}
           <div class="card card-pad mt-24 lesson-body vs-inline-aebf48eb8e">
             <p class="muted vs-inline-905d8b3da3">${lesson.summary}</p>
-            ${lesson.content}
+            ${formatMatrices(lesson.content)}
             ${lesson.objectives ? `<hr class="hr"><b>Mục tiêu bài học</b><ul class="mt-8 vs-inline-662e3d569f">${lesson.objectives.map(o => `<li>${o}</li>`).join("")}</ul>` : ""}
           </div>
           ${simBlock}
