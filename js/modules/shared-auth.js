@@ -238,6 +238,10 @@
     method: "POST",
     body: { p_profile_id: profileId, p_decision: decision }
   });
+  const reapproveSignupRequest = (userId) => apiRequest("rpc/admin_reapprove_signup", {
+    method: "POST",
+    body: { p_user_id: userId }
+  });
   const setSharedAccountStatus = (userId, status) => {
     if (!["active", "locked"].includes(status)) throw new Error("Trạng thái tài khoản không hợp lệ.");
     return apiRequest("rpc/admin_set_shared_account_status", {
@@ -278,6 +282,7 @@
     getAdminProfiles,
     approveSignupRequest,
     rejectSignupRequest,
+    reapproveSignupRequest,
     getPendingStudentAccounts,
     reviewStudentAccount,
     setSharedAccountStatus,

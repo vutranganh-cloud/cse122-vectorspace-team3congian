@@ -221,6 +221,8 @@
               actions.push(`<button class="btn btn-soft btn-xs" data-shared-unlock="${VS.esc(u.authId)}">Mở khoá</button>`);
             } else if (u.status === "pending") {
               actions.push('<span class="small muted">Chờ duyệt ở danh sách phía trên</span>');
+            } else if (u.hasProfile && u.status === "rejected" && !self) {
+              actions.push(`<button class="btn btn-primary btn-xs" data-shared-reapprove="${VS.esc(u.authId)}">Duyệt lại</button>`);
             }
             if (u.hasProfile && !self) {
               actions.push(`<button class="btn btn-ghost btn-xs" data-shared-edit="${VS.esc(u.authId)}">Sửa</button>`);
@@ -232,7 +234,7 @@
             actions.push(`<button class="btn btn-primary btn-xs" data-approve="${u.id}">Duyệt</button>`);
             actions.push(`<button class="btn btn-ghost btn-xs" data-reject="${u.id}">Từ chối</button>`);
           } else if (u.status === "locked" || u.status === "rejected") {
-            actions.push(`<button class="btn btn-soft btn-xs" data-unlock="${u.id}">${u.status === "locked" ? "Mở khoá" : "Khôi phục"}</button>`);
+            actions.push(`<button class="btn btn-soft btn-xs" data-unlock="${u.id}">${u.status === "locked" ? "Mở khoá" : "Duyệt lại"}</button>`);
           } else if (!self) {
             actions.push(`<button class="btn btn-ghost btn-xs" data-lock="${u.id}">Khoá</button>`);
           }
@@ -259,6 +261,7 @@
         VS.$$("#auRows [data-unlock]").forEach(b => b.onclick = () => setStatus(Number(b.dataset.unlock), "active", "Đã mở lại tài khoản."));
         VS.$$("#auRows [data-shared-lock]").forEach(b => b.onclick = () => setSharedAccountStatus(b, "locked"));
         VS.$$("#auRows [data-shared-unlock]").forEach(b => b.onclick = () => setSharedAccountStatus(b, "active"));
+        VS.$$("#auRows [data-shared-reapprove]").forEach(b => b.onclick = () => reapproveSharedUser(b));
         VS.$$("#auRows [data-shared-edit]").forEach(b => b.onclick = () => openSharedUser(b.dataset.sharedEdit));
         VS.$$("#auRows [data-shared-delete]").forEach(b => b.onclick = () => deleteSharedUser(b));
         VS.$$("#auRows [data-edit]").forEach(b => b.onclick = () => openUser(Number(b.dataset.edit)));
@@ -306,6 +309,22 @@
         } catch (error) {
           button.disabled = false;
           VS.toast(error.message || "Không xoá được tài khoản dùng chung.", "err");
+        }
+      }
+
+      async function reapproveSharedUser(button) {
+        const profileId = button.dataset.sharedReapprove;
+        const profile = sharedProfiles.find(item => item.id === profileId);
+        if (!profile) return;
+        if (!confirm(`Duyệt lại tài khoản ${profile.email || profile.full_name || "này"}? Tài khoản sẽ được kích hoạt.`)) return;
+        button.disabled = true;
+        try {
+          await VS.sharedAuth.reapproveSignupRequest(profileId);
+          VS.toast("Đã duyệt lại và kích hoạt tài khoản.");
+          await loadSharedRequests();
+        } catch (error) {
+          button.disabled = false;
+          VS.toast(error.message || "Không duyệt lại được tài khoản.", "err");
         }
       }
 
