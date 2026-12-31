@@ -75,19 +75,16 @@
   <div id="footer-root"></div>
   <script src="../js/data.js"></script>
   <script src="../js/api.js"></script>
- feat/vu-ngoc-chinh
   <script src="../js/shared-config.js"></script>
   <script src="../js/modules/shared-auth.js"></script>
   <script src="../js/main.js?v=20261126-4"></script>
 
   <script src="../js/main.js?v=20261228-6"></script>
-dev
   <script src="../js/mascots.js"></script>
   <script src="../js/banner.js"></script>
   <script>
     (function () {
       const $ = VS.$;
- feat/vu-ngoc-chinh
       const show = (id, on) => $(id).classList.toggle("invalid", on);
       const sharedMode = VS.sharedAuth.isConfigured();
       if (sharedMode) {
@@ -102,7 +99,6 @@ dev
         const control = $("input, select, textarea", $(id));
         if (control) control.setAttribute("aria-invalid", String(on));
       };
- dev
       $("#regForm").addEventListener("submit", async (e) => {
         e.preventDefault();
         const name = $("#name").value.trim();
@@ -121,7 +117,6 @@ dev
         }
         const btn = $("#btnReg");
         btn.disabled = true; btn.textContent = "Đang tạo tài khoản…";
- feat/vu-ngoc-chinh
         let sharedSignup = null;
         try {
           if (sharedMode) {
@@ -159,12 +154,10 @@ dev
           <div class="success-mascot" data-mascot="nene" data-size="112" data-mood="happy"></div>
           <h2>Đăng ký thành công!</h2>
           <p class="muted mt-8">Tài khoản <b>${VS.esc(email)}</b> ${needsApproval ? 'đang ở trạng thái <span class="badge badge-warn">Chờ duyệt</span>.<br>Quản trị viên sẽ phê duyệt trong thời gian sớm nhất.' : 'đã được kích hoạt và có thể đăng nhập ngay.'}</p>
- dev
           <div class="flex center mt-24 vs-inline-d2cb19f987">
             <a class="btn btn-primary" href="login.html">Về trang đăng nhập</a>
             <a class="btn btn-ghost" href="index.html">Trang chủ</a>
           </div>
-feat/vu-ngoc-chinh
           <p class="xs muted mt-16">${footerMessage}</p>
         </div>`;
         VS.mascot.mountSlots($("#regCard"));
@@ -174,7 +167,6 @@ feat/vu-ngoc-chinh
         </div>`;
         VS.mascot.mountSlots($("#regCard"));
         VS.toast(needsApproval ? "Đã tạo tài khoản — chờ quản trị viên duyệt." : "Đã tạo tài khoản và kích hoạt.");
- dev
       });
     })();
   </script>
