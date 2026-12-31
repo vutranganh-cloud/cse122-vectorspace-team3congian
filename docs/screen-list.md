@@ -1,6 +1,6 @@
 # Bảng kiểm kê màn hình — VectorSpace
 
-Phiên bản bàn giao: **v1.2 · 20/12/2026**. Nguồn sự thật: 26 màn hình ứng dụng trong `pages/`. Mã màn hình `VS-xx` được dùng nhất quán cho Figma, Canvas và tài liệu kiểm thử.
+Phiên bản bàn giao: **v1.2 · 20/12/2026**. Nguồn sự thật: 27 màn hình ứng dụng trong `pages/`. Mã màn hình `VS-xx` được dùng nhất quán cho Figma, Canvas và tài liệu kiểm thử.
 
 ## 1. Quy ước kiểm kê
 
@@ -28,6 +28,7 @@ Bảng trạng thái dùng các ký hiệu: **L** đang tải, **E** rỗng, **E
 | VS-07 | Tự luận luyện câu khó | `pages/essay-practice.html` | C; nộp cần SV | 8 câu tự luận, 3 mức độ, nháp, gợi ý, góp ý AI mô phỏng, đáp án mẫu, nộp bài | Filter, prompt, editor, AI input/validation/processing/result/decision/save, solution; L/P/ERR/D |
 | VS-08 | Flashcards | `pages/flashcards.html` | C | 14 thẻ, lật thẻ, đánh dấu nhớ/ôn, lọc chủ đề, phím Space | Flashcard, filter, progress; E bộ lọc rỗng |
 | VS-26 | Tháp giải đố | `pages/puzzle-tower.html` | C | Giải đố toán theo tầng, mở khóa và theo dõi tiến độ | Puzzle board, hint, progress; E khi chưa mở tầng |
+| VS-27 | Tài liệu tham khảo | `pages/references.html` | C | Giới thiệu và liên kết học liệu Đại số tuyến tính của MIT OpenCourseWare và Trường Đại học Thủy Lợi | Thẻ trích dẫn, liên kết ngoài mở tab mới |
 | VS-09 | Hỏi đáp | `pages/qa.html`, `pages/qa.html#/id` | C; hỏi/trả lời cần login | Danh sách, tìm kiếm, tag, chi tiết, vote, trả lời, chọn đáp án hay nhất | Q&A item, answer, composer; E chưa có câu hỏi; ERR bài bị xoá |
 | VS-10 | Đăng nhập | `pages/login.html?next=&as=` | C | Email/mật khẩu, ghi nhớ, Supabase Auth khi cấu hình, tài khoản demo cục bộ, chuyển hướng theo vai trò | Auth split, field, demo account/local-vs-shared mode; L nút; ERR sai khoá/chờ duyệt/bị từ chối |
 | VS-11 | Đăng ký | `pages/register.html` | C | Đăng ký sinh viên trên backend dùng chung hoặc tạo SV/GV chờ duyệt trong chế độ demo | Auth split, field row, role, checkbox; L/P/ERR/OK |
@@ -96,6 +97,7 @@ Bảng trạng thái dùng các ký hiệu: **L** đang tải, **E** rỗng, **E
 | VS-24 | C | C | C | D | C | — | C | — | Nhập JSON: kiểm tra → xác nhận → lưu → đăng nhập lại |
 | VS-25 | C | C | C | — | — | — | C | — | Guest thấy empty “Cần đăng nhập” |
 | VS-26 | C | C | C | C | — | — | C | — | Tiến độ và trạng thái mở khóa tầng |
+| VS-27 | — | — | — | — | — | — | — | — | Trang tĩnh, liên kết học liệu ngoài |
 
 ## 8. Checklist bàn giao mỗi frame
 

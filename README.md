@@ -49,7 +49,7 @@ Các tài khoản này chỉ có sẵn trong chế độ demo cục bộ. Khi b�
 ```
 vectorspace/
 ├── index.html             # chuyển tiếp đến pages/index.html
-├── pages/                 # 26 màn hình ứng dụng
+├── pages/                 # 27 màn hình ứng dụng, gồm trang tài liệu tham khảo
 ├── css/style.css          # design system and shared components
 ├── css/responsive.css     # responsive breakpoints
 ├── css/pages/             # CSS riêng cho màn hình cần quy tắc đặc thù

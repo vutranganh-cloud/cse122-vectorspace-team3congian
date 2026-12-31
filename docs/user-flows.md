@@ -394,7 +394,6 @@ Sao lưu gồm 13 collection: `users`, `courses`, `chapters`, `lessons`, `assign
 | Lỗi JavaScript toàn cục | `data-js-error` trên `<html>` | Dùng thông báo lỗi thay vì trang trắng |
 | Lỗi localStorage/quota | Thông báo lỗi tại thao tác | Không ghi một phần dữ liệu |
 
- feat/vu-ngoc-chinh
 ## 16. Luồng yêu cầu và duyệt ghi danh
 
 **Vai trò:** SV → GV · **Màn hình:** VS-02 → VS-19.
@@ -433,4 +432,3 @@ Các luồng đích dưới đây bổ sung cho hành vi cũ. Mã phụ thuộc 
 **F06 Admin vận hành:** admin tạo khóa/học kỳ, chương/reorder, gán GV, duyệt tài khoản, filter, disable/archive với confirm; thay đổi trạng thái phản ánh navigation/courses/report. Bảo toàn khóa đã có submissions, không cho archive mất data, không để admin cuối cùng tự vô hiệu hóa. Dashboard có empty/loading/error và dữ liệu tính thật.
 
 **F07 Ôn tập & khắc phục:** SV chọn sai khái niệm basis → feedback chỉ ra misconception, prerequisite suggestion L23/L24, tạo lịch ôn và thẻ due → tự ôn lại và thử câu mới → cập nhật mastery/tiến độ; GV thấy tổng hợp số lỗi đúng phạm vi (không suy ra chẩn đoán tâm lý).
- dev
