@@ -92,6 +92,9 @@
           const chapters = db.chapters.filter(ch => ch.courseId === c.id).sort((a, b) => a.order - b.order);
           const lessons = db.lessons.filter(l => l.courseId === c.id);
           const published = lessons.filter(l => l.status === "published");
+          const firstLessonId = (published[0] || lessons[0] || {}).id || 1;
+          const lessonHref = `lesson-view.html?id=${encodeURIComponent(firstLessonId)}`;
+          const learnHref = session ? lessonHref : `login.html?next=${encodeURIComponent(lessonHref)}`;
           const lecturer = db.users.find(u => u.id === c.lecturerId);
           const currentUser = VS.user();
           const enrollment = session && session.role === "student" ? VS.enrollments.getForStudent(c.id, session.authId || session.id) : null;
@@ -128,7 +131,7 @@
               <span>🗓 ${c.semester} · ${c.credits} TC</span>
             </div>
             <div class="flex mt-16 vs-inline-4725bb7117">
-              <a class="btn btn-primary btn-sm" href="lesson-view.html?id=${(published[0] || lessons[0] || {}).id || 1}">Vào học</a>
+              <a class="btn btn-primary btn-sm" href="${learnHref}">Vào học</a>
               <button class="btn btn-ghost btn-sm" data-enroll="${c.id}" ${!VS.enrollments.isCourseOpen(c) || (session && (session.role !== "student" || !currentUser || currentUser.status !== "active" || (enrollment && enrollment.status !== "rejected"))) ? "disabled" : ""}>${enrollLabel}</button>
             </div>
             ${enrollment ? `<p class="small mt-8 ${enrollment.status === "rejected" ? "tone-danger" : "muted"}">${enrollment.status === "pending" ? "Yêu cầu đang chờ giảng viên duyệt." : enrollment.status === "approved" ? "Bạn đã được ghi danh vào lớp." : `Yêu cầu bị từ chối${enrollment.rejectionReason ? `: ${VS.esc(enrollment.rejectionReason)}` : "."}`}</p>` : ""}

@@ -27,3 +27,8 @@
     .lesson-body h3:first-of-type { margin-top: 0; }
     .lesson-body p { margin-bottom: 10px; }
     .lesson-body ul, .lesson-body ol { margin: 8px 0 12px 4px; padding-left: 20px; color: var(--muted); }
+    .lesson-matrix { display: inline-flex; align-items: stretch; gap: 4px; margin: 0 3px; vertical-align: middle; }
+    .lesson-matrix-grid { display: grid; grid-template-columns: repeat(var(--matrix-columns), minmax(1.3em, max-content)); align-items: center; gap: 3px 9px; padding: 2px 1px; text-align: center; }
+    .lesson-matrix-bracket { flex: 0 0 6px; border-top: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; }
+    .lesson-matrix-bracket.is-left { border-left: 1.5px solid currentColor; }
+    .lesson-matrix-bracket.is-right { border-right: 1.5px solid currentColor; }
