@@ -213,8 +213,13 @@
         return { M, b, errs };
       }
 
-      function stepper(steps) {
-        const blocks = steps.map(s => `<div class="step"><div class="op">${s.note}</div>${VS.M.renderMatrix(s.m, { pivot: s.pivot, changed: s.changed })}</div>`).join("");
+      function stepper(steps, splitAt = 0, systemEquations = [], substitutions = []) {
+        const braceHeight = Number((systemEquations.length * 21.6 + Math.max(0, systemEquations.length - 1) * 5).toFixed(2));
+        const braceMid = braceHeight / 2;
+        const bracePath = `M11 1 C11 10 5 10 5 16 L5 ${braceMid - 6} C5 ${braceMid - 3} 3 ${braceMid - 2} .75 ${braceMid} C3 ${braceMid + 2} 5 ${braceMid + 3} 5 ${braceMid + 6} L5 ${braceHeight - 16} C5 ${braceHeight - 10} 11 ${braceHeight - 10} 11 ${braceHeight - 1}`;
+        const blocks = steps.map(s => `<div class="step"><div class="op">${s.note}</div>${VS.M.renderMatrix(s.m, { pivot: s.pivot, changed: s.changed, splitAt })}</div>`).join("") +
+          (systemEquations.length ? `<div class="step"><div class="op">Hệ phương trình sau khi biến đổi</div><div class="equation-system" role="group" aria-label="Hệ phương trình sau khi biến đổi"><svg class="equation-system-brace" style="width:12px;height:${braceHeight}px" viewBox="0 0 12 ${braceHeight}" preserveAspectRatio="none" aria-hidden="true"><path d="${bracePath}"></path></svg><div class="equation-system-lines">${systemEquations.map(equation => `<div>${VS.esc(equation)}</div>`).join("")}</div></div></div>` : "") +
+          substitutions.map(s => `<div class="step"><div class="op">Thế ngược tìm ${VS.esc(s.variable)}</div><p class="small muted mb-8">${VS.esc(s.equation)}</p><div class="formula">${VS.esc(s.calculation)}</div></div>`).join("");
         return `<div class="stepper"><div class="step-view">${blocks}</div>
           <div class="flex mt-16 vs-inline-0a7fa216c3">
             <button class="btn btn-ghost btn-sm" data-act="prev">◀ Trước</button>
@@ -284,18 +289,18 @@
           }
         } else if (state.op === "inv") {
           if (!square) html = `<div class="notice warn">Chỉ ma trận vuông mới có thể có nghịch đảo.</div>`;
-          else if (!inv.ok) html = `<div class="notice danger">det = 0 ⇒ ma trận <b>không khả nghịch</b>. Khử Gauss–Jordan trên [A | I] không đưa được vế trái về I.</div>` + stepper(inv.steps);
-          else html = chips + `<p class="muted small mb-16">Khử Gauss–Jordan trên [A | I]: khi vế trái thành I, vế phải chính là A⁻¹.</p>` + stepper(inv.steps) +
+          else if (!inv.ok) html = `<div class="notice danger">det = 0 ⇒ ma trận <b>không khả nghịch</b>. Khử Gauss–Jordan trên [A | I] không đưa được vế trái về I.</div>` + stepper(inv.steps, state.rows);
+          else html = chips + `<p class="muted small mb-16">Khử Gauss–Jordan trên [A | I]: khi vế trái thành I, vế phải chính là A⁻¹.</p>` + stepper(inv.steps, state.rows) +
             `<div class="formula mt-16">A⁻¹ = ${VS.M.renderMatrix(inv.inverse)}</div>`;
         } else if (!b) {
           html = `<div class="notice warn">Bật ô “Kèm cột b” ở cột bên trái rồi bấm Tính toán để giải hệ Ax = b.</div>`;
         } else if (sol.status === "none") {
-          html = `<div class="notice danger">Hệ <b>vô nghiệm</b>: rank(A) &lt; rank(A|b) — xuất hiện dòng 0 = c ≠ 0.</div>` + stepper(sol.steps);
+          html = `<div class="notice danger">Hệ <b>vô nghiệm</b>: rank(A) &lt; rank(A|b) — xuất hiện dòng 0 = c ≠ 0.</div>` + stepper(sol.steps, state.cols);
         } else if (sol.status === "infinite") {
-          html = `<div class="notice warn">Hệ <b>vô số nghiệm</b>: rank(A) = rank(A|b) = ${sol.rank} &lt; số ẩn. Số ẩn tự do = ${sol.free}.</div>` + stepper(sol.steps);
+          html = `<div class="notice warn">Hệ <b>vô số nghiệm</b>: rank(A) = rank(A|b) = ${sol.rank} &lt; số ẩn. Số ẩn tự do = ${sol.free}.</div>` + stepper(sol.steps, state.cols);
         } else {
           const names = ["x₁", "x₂", "x₃", "x₄"];
-          html = chips + `<p class="muted small mb-16">Hệ có nghiệm duy nhất — khử về dạng bậc thang rút gọn rồi đọc trực tiếp cột b.</p>` + stepper(sol.steps) +
+          html = chips + `<p class="muted small mb-16">Sau khi đưa ma trận mở rộng về dạng bậc thang, viết hệ phương trình tương đương rồi thế ngược từ dòng cuối để tìm lần lượt các ẩn.</p>` + stepper(sol.steps, state.cols, sol.equations, sol.backSubstitution) +
             `<div class="formula mt-16">${sol.solution.map((v, i) => `${names[i]} = ${F.str(v)}`).join("&nbsp;&nbsp;·&nbsp;&nbsp;")}</div>`;
         }
         panel.innerHTML = html;
@@ -306,6 +311,18 @@
       function updateSolvedStat() {
         $("#solvedStat").textContent = solved.size + "/" + problems.length;
         try { localStorage.setItem("vs_matrix_solved", JSON.stringify([...solved])); } catch (e) {}
+      }
+
+      function formatMathText(text) {
+        const escapedText = VS.esc(text);
+        return escapedText.replace(/\[\[([\s\S]*?)\]\]/g, (match, body, offset) => {
+          const rows = body.split(/\]\s*,\s*\[/).map(row => row.replace(/^[\[\s]+|[\]\s]+$/g, "").split(/\s*,\s*/));
+          const cols = Math.max(...rows.map(row => row.length));
+          const cells = rows.map(row => row.map(cell => `<span>${VS.esc(cell.trim())}</span>`).join("")).join("");
+          const isDeterminant = /\bdet\s*$/i.test(escapedText.slice(0, offset));
+          const label = isDeterminant ? "định thức" : "ma trận";
+          return `<span class="text-matrix${isDeterminant ? " determinant" : ""}" style="--matrix-cols:${cols}" role="img" aria-label="${label} ${rows.length} dòng, ${cols} cột">${cells}</span>`;
+        });
       }
 
       function renderProblems() {
@@ -325,10 +342,9 @@
               <button class="problem-mark" data-mark="${p.index}" aria-label="Đánh dấu đã luyện" aria-pressed="${solved.has(p.index)}">${VS.icon("check", 15)}</button>
             </div>
             <h3>${VS.esc(p.title)}</h3>
-            <p class="problem-prompt">${VS.esc(p.prompt)}</p>
-            <details class="problem-details"><summary>Mở gợi ý</summary><p>${VS.esc(p.hint)}</p></details>
-            <details class="problem-details"><summary>Xem lời giải</summary><p>${VS.esc(p.solution)}</p></details>
-            <div class="problem-actions"><button class="btn btn-ghost btn-sm" data-prob="${p.index}">Nạp vào máy tính →</button><span class="problem-size">${p.rows.length}×${p.rows[0].length}</span></div>
+            <p class="problem-prompt">${formatMathText(p.prompt)}</p>
+            <details class="problem-details"><summary>Mở gợi ý</summary><p>${formatMathText(p.hint)}</p></details>
+            <div class="problem-actions"><button class="btn btn-ghost btn-sm" data-prob="${p.index}">Xem lời giải →</button><span class="problem-size">${p.rows.length}×${p.rows[0].length}</span></div>
           </article>`).join("") : `<div class="card empty vs-inline-068a8ddc17"><div class="empty-ic">${VS.icon("search", 22)}</div><h3>Không tìm thấy bài tập</h3><p>Hãy đổi từ khóa hoặc đặt lại bộ lọc.</p></div>`;
       }
 
@@ -382,7 +398,7 @@
         context.hidden = false;
         context.innerHTML = `${VS.icon("book", 18)}<div><b>${VS.esc(p.title)}</b><span>${TOPIC[p.topic]} · ${VS.label(p.diff)} · đang xem lời giải từng bước</span></div>`;
         $("#opPanel").scrollIntoView({ behavior: "smooth", block: "start" });
-        VS.toast("Đã nạp bài tập vào máy tính.");
+        VS.toast("Đang mở lời giải từng bước.");
       });
 
       buildInputs();
