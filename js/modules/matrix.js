@@ -123,35 +123,73 @@
       if (allZero && !F.isZero(r[n])) return { status: "none", steps: g.steps };
     }
     if (g.rank < n) return { status: "infinite", steps: g.steps, rank: g.rank, free: n - g.rank };
-    // Khử ngược (Gauss–Jordan) để đọc nghiệm trực tiếp
-    const mm = g.matrix;
-    for (let r = mm.length - 1; r >= 0; r--) {
-      const c = mm[r].findIndex((x) => !F.isZero(x));
-      if (c < 0) continue;
-      for (let rr = r - 1; rr >= 0; rr--) {
-        if (F.isZero(mm[rr][c])) continue;
-        const f = F.div(mm[rr][c], mm[r][c]);
-        for (let k = 0; k < n + 1; k++) mm[rr][k] = F.sub(mm[rr][k], F.mul(f, mm[r][k]));
+    const pivotRows = g.matrix.map((row) => ({
+      row,
+      col: row.slice(0, n).findIndex((x) => !F.isZero(x))
+    })).filter(({ col }) => col >= 0);
+    const formatEquation = (row) => {
+      let expression = "";
+      for (let j = 0; j < n; j++) {
+        const coefficient = row[j];
+        if (F.isZero(coefficient)) continue;
+        const negative = coefficient.n < 0;
+        const abs = negative ? F.neg(coefficient) : coefficient;
+        const term = `${abs.n === abs.d ? "" : `${F.str(abs)}·`}x${sub(j + 1)}`;
+        expression += expression ? `${negative ? " − " : " + "}${term}` : `${negative ? "−" : ""}${term}`;
       }
+      return `${expression || "0"} = ${F.str(row[n])}`;
+    };
+    const equations = pivotRows.map(({ row }) => formatEquation(row));
+    const sol = Array.from({ length: n }, () => F.zero);
+    const backSubstitution = [];
+    for (let i = pivotRows.length - 1; i >= 0; i--) {
+      const { row, col } = pivotRows[i];
+      const variable = `x${sub(col + 1)}`;
+      const terms = [];
+      let known = F.zero;
+      for (let j = col + 1; j < n; j++) {
+        const coefficient = row[j];
+        if (F.isZero(coefficient)) continue;
+        const value = sol[j];
+        known = F.add(known, F.mul(coefficient, value));
+        const negative = coefficient.n < 0;
+        const abs = negative ? F.neg(coefficient) : coefficient;
+        const valueText = F.str(value);
+        const displayedValue = value.n < 0 ? `(${valueText})` : valueText;
+        const term = `${abs.n === abs.d ? "" : `${F.str(abs)}·`}${displayedValue}`;
+        terms.push(terms.length ? `${negative ? " − " : " + "}${term}` : `${negative ? "−" : ""}${term}`);
+      }
+      const value = F.div(F.sub(row[n], known), row[col]);
+      sol[col] = value;
+      const pivot = F.str(row[col]);
+      const displayedPivot = row[col].n < 0 ? `(${pivot})` : pivot;
+      const calculation = terms.length
+        ? `${variable} = (${F.str(row[n])} − (${terms.join("")})) / ${displayedPivot} = ${F.str(value)}`
+        : `${variable} = ${F.str(row[n])} / ${displayedPivot} = ${F.str(value)}`;
+      backSubstitution.push({
+        variable,
+        equation: formatEquation(row),
+        calculation
+      });
     }
-    const sol = [];
-    for (let r = 0; r < n; r++) {
-      const c = mm[r].findIndex((x) => !F.isZero(x));
-      sol.push(c >= 0 ? mm[r][n] : F.zero);
-    }
-    return { status: "unique", solution: sol, steps: g.steps };
+    return { status: "unique", solution: sol, steps: g.steps, equations, backSubstitution };
   }
 
   function renderMatrix(m, opts = {}) {
     const cols = m[0].length;
+    const splitAt = opts.splitAt;
+    const augmented = Number.isInteger(splitAt) && splitAt > 0 && splitAt < cols;
     const cells = [];
     m.forEach((row, r) => row.forEach((x, c) => {
       let cls = "";
       if (opts.changed && opts.changed.includes(r)) cls = "hl-cell";
       if (opts.pivot && opts.pivot[0] === r && opts.pivot[1] === c) cls = "hl-cell2";
-      cells.push(`<span class="${cls}">${F.str(x)}</span>`);
+      const placement = augmented ? ` style="grid-row:${r + 1};grid-column:${c < splitAt ? c + 1 : c + 2}"` : "";
+      cells.push(`<span class="${cls}"${placement}>${F.str(x)}</span>`);
     }));
-    return `<span class="mat mat-cols-${cols}">${cells.join("")}</span>`;
+    const grid = augmented ? ` style="grid-template-columns:repeat(${splitAt},auto) 1px repeat(${cols - splitAt},auto)"` : "";
+    const divider = augmented ? `<span class="mat-divider" style="grid-row:1 / span ${m.length};grid-column:${splitAt + 1}" aria-hidden="true"></span>` : "";
+    return `<span class="mat mat-cols-${cols}"${grid}>${cells.join("")}${divider}</span>`;
   }
 
   VS.M = { F, Mx, gauss, det, inverse, solve, renderMatrix, sub };
