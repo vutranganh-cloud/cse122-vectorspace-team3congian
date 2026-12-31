@@ -1,0 +1,341 @@
+VECTORSPACE
+BỘ TÀI LIỆU PHÂN TÍCH HỆ THỐNG
+Tổng hợp 41 tài liệu | Ngày khảo sát: 19/12/2026 | Ngôn ngữ: Tiếng ViệtNguồn: repository VectorSpace trong workspace. Phân tích dựa trên mã nguồn và tài liệu; các hành vi chưa chạy trên trình duyệt được ghi rõ là chưa xác minh.VectorSpace  --  Bộ tài liệu phân tích hệ thống
+Ngày khảo sát: 2026-12-19 · Đối tượng: bản mã tĩnh trong workspace · Phương pháp: đọc HTML/JS/CSS, README và tài liệu bàn giao; chưa chạy trình duyệt trong phiên này.Phạm vi và kết luận discovery
+Repository là VectorSpace, demo hỗ trợ dạy và học Đại số tuyến tính CSE122. Phần mềm có 26 trang HTML ứng dụng (trong đó design-handoff.html là cổng bàn giao thiết kế, không phải màn hình nghiệp vụ), JavaScript thuần, CSS và dữ liệu mô phỏng lưu trong trình duyệt. Đề xuất gốc nằm ở docs/project-proposal.md; mô tả triển khai ở README.md. Website URL và repository URL trong prompt vẫn là placeholder; URL công khai trong design/figma-link.txt là demo Canvas, không xác minh được đang chạy trong báo cáo này.Thứ tự đọc
+1. Tóm tắt điều hành (01-EXECUTIVE-SUMMARY.md), bối cảnh (02-PROJECT-CONTEXT.md), kiểm kê màn hình (03-WEBSITE-INVENTORY.md), vai trò (04-STAKEHOLDERS-AND-ACTORS.md).
+2. Yêu cầu (05-REQUIREMENTS-ANALYSIS.md), phân rã (06-FUNCTIONAL-DECOMPOSITION.md), function catalog (07-FUNCTION-CATALOG.md), nghiệp vụ 08 - 13 (08-BUSINESS-PROCESSES.md).
+3. Đánh giá học tập 14 - 19 (14-CURRICULUM-COVERAGE.md), UX 20 - 21 (20-UX-UI-AUDIT.md), kỹ thuật 22 - 27 (22-FRONTEND-ARCHITECTURE.md).
+4. Xác minh 28 - 31 (28-FUNCTIONAL-TEST-CASES.md), khoảng cách và kế hoạch 32 - 38 (32-GAP-ANALYSIS.md), 39 (39-FINAL-ASSESSMENT.md), 40 (40-OPEN-QUESTIONS-AND-LIMITATIONS.md).
+Danh sách tài liệu
+MãTài liệuNội dung00IndexPhạm vi, nguồn và cách đọc01 - 07Tóm tắt, bối cảnh, inventory, actors, requirements, FDD, function catalogAS-IS và mục tiêu08 - 13Quy trình, business rules, use case, CRUD, state, RBACPhân tích nghiệp vụ14 - 19Curriculum, lộ trình, nội dung, phương pháp trực quan, mô phỏng toán, ví dụĐánh giá học liệu20 - 27UX, sitemap, kiến trúc, source trace, data/ERD, mock API, traceabilityPhân tích kỹ thuật28 - 31Test case, toán học, NFR, bug reportXác minh và hạn chế32 - 40Gap, MVP, backlog, roadmap, phân công, bàn giao, AI, kết luận, câu hỏiKhuyến nghịNguồn evidence
+::  README.md; docs/project-proposal.md; docs/screen-list.md; docs/sitemap.md; docs/user-flows.md; docs/states.md; docs/team-assignment.md; docs/ai-usage-report.md.
+::  Mã nguồn: js/data.js, js/api.js, js/main.js, js/matrix.js, js/sim2d.js, js/gl3d.js, js/banner.js; HTML ứng dụng và CSS gốc.
+::  Tài liệu thiết kế: design/figma-link.txt, design-handoff.html, assets/mockups/.
+Quy ước bằng chứng
+VERIFIED nghĩa là đã thấy trong mã nguồn hoặc tài liệu repository; không đồng nghĩa với thao tác runtime/browser. PARTIAL là hiện diện một phần hoặc mô tả thiết kế chưa được đối chiếu runtime. UI ONLY là có giao diện nhưng logic chưa chứng minh. UNKNOWN là thiếu bằng chứng. PROPOSED là khuyến nghị. Không có backend/API server; các endpoint được nhắc đến là không áp dụng, do mock API là lớp JavaScript trên localStorage.Tài liệu liên quan
+Tài liệu bàn giao hiện có ở ../ (sitemap, screen-list, user-flows, states, component, proposal). Báo cáo này bổ sung phân tích, không ghi đè chúng. Những chỗ lệch số đếm và hạng mục chưa kiểm thử được nêu tại 40 (40-OPEN-QUESTIONS-AND-LIMITATIONS.md).Tóm tắt điều hành
+Ngày: 2026-12-19 · Phân loại: AS-IS / GAP / PROPOSED tách riêng bên dưới.Mục đích và phạm vi
+Tài liệu ghi nhận Tóm tắt điều hành dựa trên repository VectorSpace. Source/document review; không khẳng định hành vi browser chưa chạy.Nguồn và phương pháp
+Đọc HTML/JS/CSS, đối chiếu README, docs/project-proposal.md, screen-list.md, sitemap.md, user-flows.md, states.md. VERIFIED = thấy trong source/docs; PARTIAL = cần runtime; UNKNOWN = thiếu nguồn; PROPOSED = tương lai.Kết quả AS-IS
+VectorSpace là demo học Đại số tuyến tính trực quan, kết hợp bài tập và quản trị lớp. Source cho thấy HTML/CSS/JavaScript thuần, WebGL/Canvas và localStorage; không thấy backend. 26 trang HTML ứng dụng; design-handoff là cổng thiết kế riêng.Trạng thái xác minh và evidence
+VERIFIED trong repository; browser/runtime chưa kiểm chứng.GAP / TO-BE / đề xuất
+Định vị prototype/demo. Production cần backend, auth an toàn, persistence server.Hạn chế
+Website URL trong prompt để placeholder. Không truy cập browser/site, không đăng nhập, không sửa code hoặc dữ liệu. O1-O7 và rubric gốc không có trong workspace.Tài liệu liên quan
+Index (00-INDEX.md) · ../project-proposal.md · ../screen-list.md · ../sitemap.md · ../user-flows.md · Câu hỏi mở (40-OPEN-QUESTIONS-AND-LIMITATIONS.md)Bối cảnh
+Ngày: 2026-12-19 · Phân loại: AS-IS / GAP / PROPOSED tách riêng bên dưới.Mục đích và phạm vi
+Tài liệu ghi nhận Bối cảnh dựa trên repository VectorSpace. Source/document review; không khẳng định hành vi browser chưa chạy.Nguồn và phương pháp
+Đọc HTML/JS/CSS, đối chiếu README, docs/project-proposal.md, screen-list.md, sitemap.md, user-flows.md, states.md. VERIFIED = thấy trong source/docs; PARTIAL = cần runtime; UNKNOWN = thiếu nguồn; PROPOSED = tương lai.Kết quả AS-IS
+Proposal đặt mục tiêu trực quan hóa vector, ma trận, determinant, rank và biến đổi; hỗ trợ giảng viên và admin.Trạng thái xác minh và evidence
+Guest/student/teacher/admin được mô tả. O1 - O7 và rubric gốc không có trong repo.GAP / TO-BE / đề xuất
+Khó khăn học tập là động cơ thiết kế, không phải kết quả nghiên cứu người dùng.Hạn chế
+Website URL trong prompt để placeholder. Không truy cập browser/site, không đăng nhập, không sửa code hoặc dữ liệu. O1-O7 và rubric gốc không có trong workspace.Tài liệu liên quan
+Index (00-INDEX.md) · ../project-proposal.md · ../screen-list.md · ../sitemap.md · ../user-flows.md · Câu hỏi mở (40-OPEN-QUESTIONS-AND-LIMITATIONS.md)Website inventory
+Ngày: 2026-12-19 · Phân loại: AS-IS / GAP / PROPOSED tách riêng bên dưới.Mục đích và phạm vi
+Tài liệu ghi nhận Website inventory dựa trên repository VectorSpace. Source/document review; không khẳng định hành vi browser chưa chạy.Nguồn và phương pháp
+Đọc HTML/JS/CSS, đối chiếu README, docs/project-proposal.md, screen-list.md, sitemap.md, user-flows.md, states.md. VERIFIED = thấy trong source/docs; PARTIAL = cần runtime; UNKNOWN = thiếu nguồn; PROPOSED = tương lai.Kết quả AS-IS
+26 trang app: 403,404, admin-courses, admin-dashboard, admin-users, assignment-manager, class-stats, courses, essay-practice, exam-taking, flashcards, forgot-password, grading, index, lesson-editor, lesson-view, login, matrix-practice, my-progress, notifications, profile, puzzle-tower, qa, register, settings, vector-visual. design-handoff là trang handoff.Trạng thái xác minh và evidence
+Static routes; roles qua data-auth. puzzle-tower.html không có trong screen-list VS-01..25/sitemap, nhưng team-assignment ghi VS-26: tài liệu lệch.GAP / TO-BE / đề xuất
+Source: root HTML, docs/screen-list.md, sitemap.md, team-assignment.md. Chưa runtime test.Hạn chế
+Website URL trong prompt để placeholder. Không truy cập browser/site, không đăng nhập, không sửa code hoặc dữ liệu. O1-O7 và rubric gốc không có trong workspace.Tài liệu liên quan
+Index (00-INDEX.md) · ../project-proposal.md · ../screen-list.md · ../sitemap.md · ../user-flows.md · Câu hỏi mở (40-OPEN-QUESTIONS-AND-LIMITATIONS.md)Actors
+Ngày: 2026-12-19 · Phân loại: AS-IS / GAP / PROPOSED tách riêng bên dưới.Mục đích và phạm vi
+Tài liệu ghi nhận Actors dựa trên repository VectorSpace. Source/document review; không khẳng định hành vi browser chưa chạy.Nguồn và phương pháp
+Đọc HTML/JS/CSS, đối chiếu README, docs/project-proposal.md, screen-list.md, sitemap.md, user-flows.md, states.md. VERIFIED = thấy trong source/docs; PARTIAL = cần runtime; UNKNOWN = thiếu nguồn; PROPOSED = tương lai.Kết quả AS-IS
+Guest khám phá; Student học/nộp/theo dõi; Lecturer soạn/giao/chấm; Admin duyệt user/quản lý course.Trạng thái xác minh và evidence
+Role guards trong main.js; session ở api.js, cả hai client side.GAP / TO-BE / đề xuất
+Personas suy ra từ yêu cầu, không có phỏng vấn.Hạn chế
+Website URL trong prompt để placeholder. Không truy cập browser/site, không đăng nhập, không sửa code hoặc dữ liệu. O1-O7 và rubric gốc không có trong workspace.Tài liệu liên quan
+Index (00-INDEX.md) · ../project-proposal.md · ../screen-list.md · ../sitemap.md · ../user-flows.md · Câu hỏi mở (40-OPEN-QUESTIONS-AND-LIMITATIONS.md)Requirements
+Ngày: 2026-12-19 · Phân loại: AS-IS / GAP / PROPOSED tách riêng bên dưới.Mục đích và phạm vi
+Tài liệu ghi nhận Requirements dựa trên repository VectorSpace. Source/document review; không khẳng định hành vi browser chưa chạy.Nguồn và phương pháp
+Đọc HTML/JS/CSS, đối chiếu README, docs/project-proposal.md, screen-list.md, sitemap.md, user-flows.md, states.md. VERIFIED = thấy trong source/docs; PARTIAL = cần runtime; UNKNOWN = thiếu nguồn; PROPOSED = tương lai.Kết quả AS-IS
+Nguồn: project-proposal, README, screen-list, sitemap, user-flows, states. Nhóm học liệu, trực quan, đánh giá, quản trị, persistence, UX.Trạng thái xác minh và evidence
+O1 - O7/rubric thiếu, mức đáp ứng UNKNOWN.GAP / TO-BE / đề xuất
+Cần đề bài và acceptance criteria chính thức.Hạn chế
+Website URL trong prompt để placeholder. Không truy cập browser/site, không đăng nhập, không sửa code hoặc dữ liệu. O1-O7 và rubric gốc không có trong workspace.Tài liệu liên quan
+Index (00-INDEX.md) · ../project-proposal.md · ../screen-list.md · ../sitemap.md · ../user-flows.md · Câu hỏi mở (40-OPEN-QUESTIONS-AND-LIMITATIONS.md)FDD
+Ngày: 2026-12-19 · Phân loại: AS-IS / GAP / PROPOSED tách riêng bên dưới.Mục đích và phạm vi
+Tài liệu ghi nhận FDD dựa trên repository VectorSpace. Source/document review; không khẳng định hành vi browser chưa chạy.Nguồn và phương pháp
+Đọc HTML/JS/CSS, đối chiếu README, docs/project-proposal.md, screen-list.md, sitemap.md, user-flows.md, states.md. VERIFIED = thấy trong source/docs; PARTIAL = cần runtime; UNKNOWN = thiếu nguồn; PROPOSED = tương lai.Kết quả AS-IS
+Cấp 0 VectorSpace; cấp 1 học/khám phá, visual/math, assessment, teacher, admin, account/settings. Các trang hiện hữu phân rã tiếp thành lessons, lab, exams, grading, users/courses, backup.Trạng thái xác minh và evidence
+Dựa trên routes/docs, không hàm ý hoàn thiện. AI runtime không thấy.GAP / TO-BE / đề xuất
+Sơ đồ: flowchart TD; A[VectorSpace]-->B[Learning]; A-->C[Visualization]; A-->D[Assessment]; A-->E[Teacher]; A-->F[Admin]; A-->G[Account].Hạn chế
+Website URL trong prompt để placeholder. Không truy cập browser/site, không đăng nhập, không sửa code hoặc dữ liệu. O1-O7 và rubric gốc không có trong workspace.Tài liệu liên quan
+Index (00-INDEX.md) · ../project-proposal.md · ../screen-list.md · ../sitemap.md · ../user-flows.md · Câu hỏi mở (40-OPEN-QUESTIONS-AND-LIMITATIONS.md)Function catalog
+Ngày: 2026-12-19 · Phân loại: AS-IS / GAP / PROPOSED tách riêng bên dưới.Mục đích và phạm vi
+Tài liệu ghi nhận Function catalog dựa trên repository VectorSpace. Source/document review; không khẳng định hành vi browser chưa chạy.Nguồn và phương pháp
+Đọc HTML/JS/CSS, đối chiếu README, docs/project-proposal.md, screen-list.md, sitemap.md, user-flows.md, states.md. VERIFIED = thấy trong source/docs; PARTIAL = cần runtime; UNKNOWN = thiếu nguồn; PROPOSED = tương lai.Kết quả AS-IS
+AUTH, COURSE/LESSON, VISUAL, ASSESSMENT, SOCIAL, PROGRESS, ADMIN, SETTINGS. Code chính: api.js, main.js, matrix.js, sim2d.js, gl3d.js; page logic inline HTML.Trạng thái xác minh và evidence
+Không có endpoint HTTP; file mapping không chứng minh runtime success.GAP / TO-BE / đề xuất
+Cần handler/acceptance trace chi tiết theo từng function.Hạn chế
+Website URL trong prompt để placeholder. Không truy cập browser/site, không đăng nhập, không sửa code hoặc dữ liệu. O1-O7 và rubric gốc không có trong workspace.Tài liệu liên quan
+Index (00-INDEX.md) · ../project-proposal.md · ../screen-list.md · ../sitemap.md · ../user-flows.md · Câu hỏi mở (40-OPEN-QUESTIONS-AND-LIMITATIONS.md)Business processes
+Ngày: 2026-12-19 · Phân loại: AS-IS / GAP / PROPOSED tách riêng bên dưới.Mục đích và phạm vi
+Tài liệu ghi nhận Business processes dựa trên repository VectorSpace. Source/document review; không khẳng định hành vi browser chưa chạy.Nguồn và phương pháp
+Đọc HTML/JS/CSS, đối chiếu README, docs/project-proposal.md, screen-list.md, sitemap.md, user-flows.md, states.md. VERIFIED = thấy trong source/docs; PARTIAL = cần runtime; UNKNOWN = thiếu nguồn; PROPOSED = tương lai.Kết quả AS-IS
+Flows trong docs: đăng ký-->pending-->duyệt-->login; soạn/giao-->học/làm/nộp-->chấm-->xem kết quả; admin quản lý user/course.Trạng thái xác minh và evidence
+Có UI/source tương ứng, chưa browser-run.GAP / TO-BE / đề xuất
+Mock local không có email/backend/network coordination.Hạn chế
+Website URL trong prompt để placeholder. Không truy cập browser/site, không đăng nhập, không sửa code hoặc dữ liệu. O1-O7 và rubric gốc không có trong workspace.Tài liệu liên quan
+Index (00-INDEX.md) · ../project-proposal.md · ../screen-list.md · ../sitemap.md · ../user-flows.md · Câu hỏi mở (40-OPEN-QUESTIONS-AND-LIMITATIONS.md)Business rules
+Ngày: 2026-12-19 · Phân loại: AS-IS / GAP / PROPOSED tách riêng bên dưới.Mục đích và phạm vi
+Tài liệu ghi nhận Business rules dựa trên repository VectorSpace. Source/document review; không khẳng định hành vi browser chưa chạy.Nguồn và phương pháp
+Đọc HTML/JS/CSS, đối chiếu README, docs/project-proposal.md, screen-list.md, sitemap.md, user-flows.md, states.md. VERIFIED = thấy trong source/docs; PARTIAL = cần runtime; UNKNOWN = thiếu nguồn; PROPOSED = tương lai.Kết quả AS-IS
+Active mới login; đăng ký pending; role guards; fraction math; backup vectorspace-backup v1, max 5 MiB, validation.Trạng thái xác minh và evidence
+api.js/matrix.js source evidence; transitions chưa runtime tested.GAP / TO-BE / đề xuất
+Deadline, resubmission, answer visibility cần kiểm tra từng page, chưa khái quát thành rule.Hạn chế
+Website URL trong prompt để placeholder. Không truy cập browser/site, không đăng nhập, không sửa code hoặc dữ liệu. O1-O7 và rubric gốc không có trong workspace.Tài liệu liên quan
+Index (00-INDEX.md) · ../project-proposal.md · ../screen-list.md · ../sitemap.md · ../user-flows.md · Câu hỏi mở (40-OPEN-QUESTIONS-AND-LIMITATIONS.md)Use cases
+Ngày: 2026-12-19 · Phân loại: AS-IS / GAP / PROPOSED tách riêng bên dưới.Mục đích và phạm vi
+Tài liệu ghi nhận Use cases dựa trên repository VectorSpace. Source/document review; không khẳng định hành vi browser chưa chạy.Nguồn và phương pháp
+Đọc HTML/JS/CSS, đối chiếu README, docs/project-proposal.md, screen-list.md, sitemap.md, user-flows.md, states.md. VERIFIED = thấy trong source/docs; PARTIAL = cần runtime; UNKNOWN = thiếu nguồn; PROPOSED = tương lai.Kết quả AS-IS
+Học thử, login/route, làm đề, soạn/giao, chấm, duyệt/quản lý, backup/restore.Trạng thái xác minh và evidence
+Roles/routes và docs/user-flows evidence; runtime chưa chạy.GAP / TO-BE / đề xuất
+Không có AI use case AS-IS.Hạn chế
+Website URL trong prompt để placeholder. Không truy cập browser/site, không đăng nhập, không sửa code hoặc dữ liệu. O1-O7 và rubric gốc không có trong workspace.Tài liệu liên quan
+Index (00-INDEX.md) · ../project-proposal.md · ../screen-list.md · ../sitemap.md · ../user-flows.md · Câu hỏi mở (40-OPEN-QUESTIONS-AND-LIMITATIONS.md)CRUD
+Ngày: 2026-12-19 · Phân loại: AS-IS / GAP / PROPOSED tách riêng bên dưới.Mục đích và phạm vi
+Tài liệu ghi nhận CRUD dựa trên repository VectorSpace. Source/document review; không khẳng định hành vi browser chưa chạy.Nguồn và phương pháp
+Đọc HTML/JS/CSS, đối chiếu README, docs/project-proposal.md, screen-list.md, sitemap.md, user-flows.md, states.md. VERIFIED = thấy trong source/docs; PARTIAL = cần runtime; UNKNOWN = thiếu nguồn; PROPOSED = tương lai.Kết quả AS-IS
+User admin; course/chapter admin; lesson teacher/admin; assignments/exams/questions teacher; submission student; grade teacher; Q&A authenticated; preferences local browser.Trạng thái xác minh và evidence
+localStorage, không DB/API. Persistence sau reload chưa verify.GAP / TO-BE / đề xuất
+Kiểm tra cascade, constraints, quota và filter per resource.Hạn chế
+Website URL trong prompt để placeholder. Không truy cập browser/site, không đăng nhập, không sửa code hoặc dữ liệu. O1-O7 và rubric gốc không có trong workspace.Tài liệu liên quan
+Index (00-INDEX.md) · ../project-proposal.md · ../screen-list.md · ../sitemap.md · ../user-flows.md · Câu hỏi mở (40-OPEN-QUESTIONS-AND-LIMITATIONS.md)State machines
+Ngày: 2026-12-19 · Phân loại: AS-IS / GAP / PROPOSED tách riêng bên dưới.Mục đích và phạm vi
+Tài liệu ghi nhận State machines dựa trên repository VectorSpace. Source/document review; không khẳng định hành vi browser chưa chạy.Nguồn và phương pháp
+Đọc HTML/JS/CSS, đối chiếu README, docs/project-proposal.md, screen-list.md, sitemap.md, user-flows.md, states.md. VERIFIED = thấy trong source/docs; PARTIAL = cần runtime; UNKNOWN = thiếu nguồn; PROPOSED = tương lai.Kết quả AS-IS
+Seed/constants: user active/pending/locked/rejected; course active/draft/archived; lesson draft/published; exam/assignment open/closed; submission submitted/pendingGrade/graded/cancelled.Trạng thái xác minh và evidence
+Enums có ở api.js; chuyển trạng thái page-level cần rà riêng.GAP / TO-BE / đề xuất
+Không thêm trạng thái chỉ có trong tài liệu proposal.Hạn chế
+Website URL trong prompt để placeholder. Không truy cập browser/site, không đăng nhập, không sửa code hoặc dữ liệu. O1-O7 và rubric gốc không có trong workspace.Tài liệu liên quan
+Index (00-INDEX.md) · ../project-proposal.md · ../screen-list.md · ../sitemap.md · ../user-flows.md · Câu hỏi mở (40-OPEN-QUESTIONS-AND-LIMITATIONS.md)RBAC
+Ngày: 2026-12-19 · Phân loại: AS-IS / GAP / PROPOSED tách riêng bên dưới.Mục đích và phạm vi
+Tài liệu ghi nhận RBAC dựa trên repository VectorSpace. Source/document review; không khẳng định hành vi browser chưa chạy.Nguồn và phương pháp
+Đọc HTML/JS/CSS, đối chiếu README, docs/project-proposal.md, screen-list.md, sitemap.md, user-flows.md, states.md. VERIFIED = thấy trong source/docs; PARTIAL = cần runtime; UNKNOWN = thiếu nguồn; PROPOSED = tương lai.Kết quả AS-IS
+Guest public; Student my-progress; Teacher/Admin editor/assignment/grading/stats; Admin users/courses/dashboard; logged-in profile/settings/notifications.Trạng thái xác minh và evidence
+Client guard main.js, không phải security boundary.GAP / TO-BE / đề xuất
+Test route x role x mutation; production enforce server-side.Hạn chế
+Website URL trong prompt để placeholder. Không truy cập browser/site, không đăng nhập, không sửa code hoặc dữ liệu. O1-O7 và rubric gốc không có trong workspace.Tài liệu liên quan
+Index (00-INDEX.md) · ../project-proposal.md · ../screen-list.md · ../sitemap.md · ../user-flows.md · Câu hỏi mở (40-OPEN-QUESTIONS-AND-LIMITATIONS.md)Curriculum
+Ngày: 2026-12-19 · Phân loại: AS-IS / GAP / PROPOSED tách riêng bên dưới.Mục đích và phạm vi
+Tài liệu ghi nhận Curriculum dựa trên repository VectorSpace. Source/document review; không khẳng định hành vi browser chưa chạy.Nguồn và phương pháp
+Đọc HTML/JS/CSS, đối chiếu README, docs/project-proposal.md, screen-list.md, sitemap.md, user-flows.md, states.md. VERIFIED = thấy trong source/docs; PARTIAL = cần runtime; UNKNOWN = thiếu nguồn; PROPOSED = tương lai.Kết quả AS-IS
+Seed lessons có matrix, determinant, Gauss/rank, systems, vector spaces. Proposal CSE122.Trạng thái xác minh và evidence
+Không có syllabus/CLO để kết luận đầy đủ coverage.GAP / TO-BE / đề xuất
+Map CLO-->lesson-->practice-->assessment khi được cung cấp.Hạn chế
+Website URL trong prompt để placeholder. Không truy cập browser/site, không đăng nhập, không sửa code hoặc dữ liệu. O1-O7 và rubric gốc không có trong workspace.Tài liệu liên quan
+Index (00-INDEX.md) · ../project-proposal.md · ../screen-list.md · ../sitemap.md · ../user-flows.md · Câu hỏi mở (40-OPEN-QUESTIONS-AND-LIMITATIONS.md)Learning path
+Ngày: 2026-12-19 · Phân loại: AS-IS / GAP / PROPOSED tách riêng bên dưới.Mục đích và phạm vi
+Tài liệu ghi nhận Learning path dựa trên repository VectorSpace. Source/document review; không khẳng định hành vi browser chưa chạy.Nguồn và phương pháp
+Đọc HTML/JS/CSS, đối chiếu README, docs/project-proposal.md, screen-list.md, sitemap.md, user-flows.md, states.md. VERIFIED = thấy trong source/docs; PARTIAL = cần runtime; UNKNOWN = thiếu nguồn; PROPOSED = tương lai.Kết quả AS-IS
+Course/chapter/lesson order, objectives, duration, content, hasSim, completedLessons. Puzzle tower described in team docs.Trạng thái xác minh và evidence
+Prerequisite/mastery logic chưa xác minh; puzzle missing from inventory.GAP / TO-BE / đề xuất
+Bổ sung VS-26, prerequisites, mastery and remediation.Hạn chế
+Website URL trong prompt để placeholder. Không truy cập browser/site, không đăng nhập, không sửa code hoặc dữ liệu. O1-O7 và rubric gốc không có trong workspace.Tài liệu liên quan
+Index (00-INDEX.md) · ../project-proposal.md · ../screen-list.md · ../sitemap.md · ../user-flows.md · Câu hỏi mở (40-OPEN-QUESTIONS-AND-LIMITATIONS.md)Lesson content
+Ngày: 2026-12-19 · Phân loại: AS-IS / GAP / PROPOSED tách riêng bên dưới.Mục đích và phạm vi
+Tài liệu ghi nhận Lesson content dựa trên repository VectorSpace. Source/document review; không khẳng định hành vi browser chưa chạy.Nguồn và phương pháp
+Đọc HTML/JS/CSS, đối chiếu README, docs/project-proposal.md, screen-list.md, sitemap.md, user-flows.md, states.md. VERIFIED = thấy trong source/docs; PARTIAL = cần runtime; UNKNOWN = thiếu nguồn; PROPOSED = tương lai.Kết quả AS-IS
+Seed content HTML có summary/objectives/duration; api.js sanitizes imported lesson HTML.Trạng thái xác minh và evidence
+Một số bài mẫu đã đọc; chưa audit toàn syllabus.GAP / TO-BE / đề xuất
+Giảng viên cần review accuracy and renderer sanitization.Hạn chế
+Website URL trong prompt để placeholder. Không truy cập browser/site, không đăng nhập, không sửa code hoặc dữ liệu. O1-O7 và rubric gốc không có trong workspace.Tài liệu liên quan
+Index (00-INDEX.md) · ../project-proposal.md · ../screen-list.md · ../sitemap.md · ../user-flows.md · Câu hỏi mở (40-OPEN-QUESTIONS-AND-LIMITATIONS.md)Visual learning
+Ngày: 2026-12-19 · Phân loại: AS-IS / GAP / PROPOSED tách riêng bên dưới.Mục đích và phạm vi
+Tài liệu ghi nhận Visual learning dựa trên repository VectorSpace. Source/document review; không khẳng định hành vi browser chưa chạy.Nguồn và phương pháp
+Đọc HTML/JS/CSS, đối chiếu README, docs/project-proposal.md, screen-list.md, sitemap.md, user-flows.md, states.md. VERIFIED = thấy trong source/docs; PARTIAL = cần runtime; UNKNOWN = thiếu nguồn; PROPOSED = tương lai.Kết quả AS-IS
+sim2d.js, gl3d.js, banner.js; matrix.js step-by-step; lessons link simulations. Prompt cites 3Blue1Brown/Setosa as references.Trạng thái xác minh và evidence
+Implementation source evidence; learning gain not measured.GAP / TO-BE / đề xuất
+Add predict-interact-explain and concept checks.Hạn chế
+Website URL trong prompt để placeholder. Không truy cập browser/site, không đăng nhập, không sửa code hoặc dữ liệu. O1-O7 và rubric gốc không có trong workspace.Tài liệu liên quan
+Index (00-INDEX.md) · ../project-proposal.md · ../screen-list.md · ../sitemap.md · ../user-flows.md · Câu hỏi mở (40-OPEN-QUESTIONS-AND-LIMITATIONS.md)Tham khảo đã mở trong discovery
+::  3Blue1Brown  --  Linear Algebra topic (https://www.3blue1brown.com/topics/linear-algebra): URL chuyển hướng đến trang topic. Nội dung crawl hiện không liệt kê lesson, nên không dùng làm bằng chứng cụ thể về bài học hiện hành.
+::  Setosa  --  Eigenvectors and Eigenvalues, Explained Visually (https://setosa.io/ev/eigenvectors-and-eigenvalues/): giải thích điều kiện Av = λv, cho phép kéo vector/cột ma trận, rồi nối eigenvalue với chuỗi lặp, Fibonacci và steady state. Đây là tham khảo phương pháp, không phải kết luận VectorSpace đã đáp ứng nội dung này.
+Link trong design/figma-link.txt là cổng Canvas thiết kế. Công cụ web không tải được trang đó; đây cũng không phải URL ứng dụng được chỉ định trong prompt.Math simulation
+Ngày: 2026-12-19 · Phân loại: AS-IS / GAP / PROPOSED tách riêng bên dưới.Mục đích và phạm vi
+Tài liệu ghi nhận Math simulation dựa trên repository VectorSpace. Source/document review; không khẳng định hành vi browser chưa chạy.Nguồn và phương pháp
+Đọc HTML/JS/CSS, đối chiếu README, docs/project-proposal.md, screen-list.md, sitemap.md, user-flows.md, states.md. VERIFIED = thấy trong source/docs; PARTIAL = cần runtime; UNKNOWN = thiếu nguồn; PROPOSED = tương lai.Kết quả AS-IS
+matrix.js fraction/Gauss/rank/det/inverse/solve; sim2d span; gl3d WebGL.Trạng thái xác minh và evidence
+Source review only. Rectangular systems, pivots, consistency need executable golden tests; no bug concluded.GAP / TO-BE / đề xuất
+Test unique/inconsistent/infinite, determinant, inverse, zero denominator, pivot swaps.Hạn chế
+Website URL trong prompt để placeholder. Không truy cập browser/site, không đăng nhập, không sửa code hoặc dữ liệu. O1-O7 và rubric gốc không có trong workspace.Tài liệu liên quan
+Index (00-INDEX.md) · ../project-proposal.md · ../screen-list.md · ../sitemap.md · ../user-flows.md · Câu hỏi mở (40-OPEN-QUESTIONS-AND-LIMITATIONS.md)Examples
+Ngày: 2026-12-19 · Phân loại: AS-IS / GAP / PROPOSED tách riêng bên dưới.Mục đích và phạm vi
+Tài liệu ghi nhận Examples dựa trên repository VectorSpace. Source/document review; không khẳng định hành vi browser chưa chạy.Nguồn và phương pháp
+Đọc HTML/JS/CSS, đối chiếu README, docs/project-proposal.md, screen-list.md, sitemap.md, user-flows.md, states.md. VERIFIED = thấy trong source/docs; PARTIAL = cần runtime; UNKNOWN = thiếu nguồn; PROPOSED = tương lai.Kết quả AS-IS
+Lessons connect determinant with area/volume scaling, Gauss with linear systems.Trạng thái xác minh và evidence
+Complete application example inventory not verified.GAP / TO-BE / đề xuất
+Add contextual data, model, visualization, assumptions and limits.Hạn chế
+Website URL trong prompt để placeholder. Không truy cập browser/site, không đăng nhập, không sửa code hoặc dữ liệu. O1-O7 và rubric gốc không có trong workspace.Tài liệu liên quan
+Index (00-INDEX.md) · ../project-proposal.md · ../screen-list.md · ../sitemap.md · ../user-flows.md · Câu hỏi mở (40-OPEN-QUESTIONS-AND-LIMITATIONS.md)UX/UI
+Ngày: 2026-12-19 · Phân loại: AS-IS / GAP / PROPOSED tách riêng bên dưới.Mục đích và phạm vi
+Tài liệu ghi nhận UX/UI dựa trên repository VectorSpace. Source/document review; không khẳng định hành vi browser chưa chạy.Nguồn và phương pháp
+Đọc HTML/JS/CSS, đối chiếu README, docs/project-proposal.md, screen-list.md, sitemap.md, user-flows.md, states.md. VERIFIED = thấy trong source/docs; PARTIAL = cần runtime; UNKNOWN = thiếu nguồn; PROPOSED = tương lai.Kết quả AS-IS
+states.md documents loading/empty/error/pending/success; responsive/dark mockups and CSS design system exist.Trạng thái xác minh và evidence
+No live keyboard, contrast, screen reader, viewport or perf checks.GAP / TO-BE / đề xuất
+Conduct actual browser accessibility and responsive audit.Hạn chế
+Website URL trong prompt để placeholder. Không truy cập browser/site, không đăng nhập, không sửa code hoặc dữ liệu. O1-O7 và rubric gốc không có trong workspace.Tài liệu liên quan
+Index (00-INDEX.md) · ../project-proposal.md · ../screen-list.md · ../sitemap.md · ../user-flows.md · Câu hỏi mở (40-OPEN-QUESTIONS-AND-LIMITATIONS.md)Sitemap
+Ngày: 2026-12-19 · Phân loại: AS-IS / GAP / PROPOSED tách riêng bên dưới.Mục đích và phạm vi
+Tài liệu ghi nhận Sitemap dựa trên repository VectorSpace. Source/document review; không khẳng định hành vi browser chưa chạy.Nguồn và phương pháp
+Đọc HTML/JS/CSS, đối chiếu README, docs/project-proposal.md, screen-list.md, sitemap.md, user-flows.md, states.md. VERIFIED = thấy trong source/docs; PARTIAL = cần runtime; UNKNOWN = thiếu nguồn; PROPOSED = tương lai.Kết quả AS-IS
+sitemap.md and user-flows.md describe routes and 14 flows. puzzle-tower.html omitted.Trạng thái xác minh và evidence
+Static routes, link behavior not clicked.GAP / TO-BE / đề xuất
+Add VS-26, verify deep links.Hạn chế
+Website URL trong prompt để placeholder. Không truy cập browser/site, không đăng nhập, không sửa code hoặc dữ liệu. O1-O7 và rubric gốc không có trong workspace.Tài liệu liên quan
+Index (00-INDEX.md) · ../project-proposal.md · ../screen-list.md · ../sitemap.md · ../user-flows.md · Câu hỏi mở (40-OPEN-QUESTIONS-AND-LIMITATIONS.md)Architecture
+Ngày: 2026-12-19 · Phân loại: AS-IS / GAP / PROPOSED tách riêng bên dưới.Mục đích và phạm vi
+Tài liệu ghi nhận Architecture dựa trên repository VectorSpace. Source/document review; không khẳng định hành vi browser chưa chạy.Nguồn và phương pháp
+Đọc HTML/JS/CSS, đối chiếu README, docs/project-proposal.md, screen-list.md, sitemap.md, user-flows.md, states.md. VERIFIED = thấy trong source/docs; PARTIAL = cần runtime; UNKNOWN = thiếu nguồn; PROPOSED = tương lai.Kết quả AS-IS
+Static multipage; main.js chrome/theme/guard; api.js store/session/backup; data.js seed; math and canvas engines.Trạng thái xác minh và evidence
+No backend; page inline scripts and VS global couple modules.GAP / TO-BE / đề xuất
+Document script dependency and storage failure behavior.Hạn chế
+Website URL trong prompt để placeholder. Không truy cập browser/site, không đăng nhập, không sửa code hoặc dữ liệu. O1-O7 và rubric gốc không có trong workspace.Tài liệu liên quan
+Index (00-INDEX.md) · ../project-proposal.md · ../screen-list.md · ../sitemap.md · ../user-flows.md · Câu hỏi mở (40-OPEN-QUESTIONS-AND-LIMITATIONS.md)Source analysis
+Ngày: 2026-12-19 · Phân loại: AS-IS / GAP / PROPOSED tách riêng bên dưới.Mục đích và phạm vi
+Tài liệu ghi nhận Source analysis dựa trên repository VectorSpace. Source/document review; không khẳng định hành vi browser chưa chạy.Nguồn và phương pháp
+Đọc HTML/JS/CSS, đối chiếu README, docs/project-proposal.md, screen-list.md, sitemap.md, user-flows.md, states.md. VERIFIED = thấy trong source/docs; PARTIAL = cần runtime; UNKNOWN = thiếu nguồn; PROPOSED = tương lai.Kết quả AS-IS
+Core: data.js, api.js, main.js, matrix.js, sim2d.js, gl3d.js; individual HTML carries page logic. store.save silently catches storage exceptions.Trạng thái xác minh và evidence
+No browser, no code changes, no runtime test.GAP / TO-BE / đề xuất
+Trace every page handler and show persistence error to user.Hạn chế
+Website URL trong prompt để placeholder. Không truy cập browser/site, không đăng nhập, không sửa code hoặc dữ liệu. O1-O7 và rubric gốc không có trong workspace.Tài liệu liên quan
+Index (00-INDEX.md) · ../project-proposal.md · ../screen-list.md · ../sitemap.md · ../user-flows.md · Câu hỏi mở (40-OPEN-QUESTIONS-AND-LIMITATIONS.md)Feature-code trace
+Ngày: 2026-12-19 · Phân loại: AS-IS / GAP / PROPOSED tách riêng bên dưới.Mục đích và phạm vi
+Tài liệu ghi nhận Feature-code trace dựa trên repository VectorSpace. Source/document review; không khẳng định hành vi browser chưa chạy.Nguồn và phương pháp
+Đọc HTML/JS/CSS, đối chiếu README, docs/project-proposal.md, screen-list.md, sitemap.md, user-flows.md, states.md. VERIFIED = thấy trong source/docs; PARTIAL = cần runtime; UNKNOWN = thiếu nguồn; PROPOSED = tương lai.Kết quả AS-IS
+Auth-->login/register + api; guard/nav-->main; lesson-->course pages/data; matrix-->matrix-practice/matrix.js; visual-->vector-visual/sim2d/gl3d; backup-->settings/api.Trạng thái xác minh và evidence
+File mapping only, not proof of behavior.GAP / TO-BE / đề xuất
+Maintain with route and handler changes.Hạn chế
+Website URL trong prompt để placeholder. Không truy cập browser/site, không đăng nhập, không sửa code hoặc dữ liệu. O1-O7 và rubric gốc không có trong workspace.Tài liệu liên quan
+Index (00-INDEX.md) · ../project-proposal.md · ../screen-list.md · ../sitemap.md · ../user-flows.md · Câu hỏi mở (40-OPEN-QUESTIONS-AND-LIMITATIONS.md)Data model
+Ngày: 2026-12-19 · Phân loại: AS-IS / GAP / PROPOSED tách riêng bên dưới.Mục đích và phạm vi
+Tài liệu ghi nhận Data model dựa trên repository VectorSpace. Source/document review; không khẳng định hành vi browser chưa chạy.Nguồn và phương pháp
+Đọc HTML/JS/CSS, đối chiếu README, docs/project-proposal.md, screen-list.md, sitemap.md, user-flows.md, states.md. VERIFIED = thấy trong source/docs; PARTIAL = cần runtime; UNKNOWN = thiếu nguồn; PROPOSED = tương lai.Kết quả AS-IS
+Backup collections: users,courses,chapters,lessons,assignments,exams,questions,submissions,qa,notifications,flashcards,activity. FK-like IDs in course/chapter/lesson/submission records.Trạng thái xác minh và evidence
+Local JSON, no transaction; partial validation.GAP / TO-BE / đề xuất
+Add referential integrity/orphan tests.Hạn chế
+Website URL trong prompt để placeholder. Không truy cập browser/site, không đăng nhập, không sửa code hoặc dữ liệu. O1-O7 và rubric gốc không có trong workspace.Tài liệu liên quan
+Index (00-INDEX.md) · ../project-proposal.md · ../screen-list.md · ../sitemap.md · ../user-flows.md · Câu hỏi mở (40-OPEN-QUESTIONS-AND-LIMITATIONS.md)Mock API
+Ngày: 2026-12-19 · Phân loại: AS-IS / GAP / PROPOSED tách riêng bên dưới.Mục đích và phạm vi
+Tài liệu ghi nhận Mock API dựa trên repository VectorSpace. Source/document review; không khẳng định hành vi browser chưa chạy.Nguồn và phương pháp
+Đọc HTML/JS/CSS, đối chiếu README, docs/project-proposal.md, screen-list.md, sitemap.md, user-flows.md, states.md. VERIFIED = thấy trong source/docs; PARTIAL = cần runtime; UNKNOWN = thiếu nguồn; PROPOSED = tương lai.Kết quả AS-IS
+api.js VS.store init/save/reset, VS.session get/set/clear/login, VS.backup create/parse/import; keys vs_db_v1, vs_session_v1; backup v1, 5MiB.Trạng thái xác minh và evidence
+No HTTP endpoints. save ignores quota exception.GAP / TO-BE / đề xuất
+Schema migrations, surfaced errors, multi-tab consistency if scope expands.Hạn chế
+Website URL trong prompt để placeholder. Không truy cập browser/site, không đăng nhập, không sửa code hoặc dữ liệu. O1-O7 và rubric gốc không có trong workspace.Tài liệu liên quan
+Index (00-INDEX.md) · ../project-proposal.md · ../screen-list.md · ../sitemap.md · ../user-flows.md · Câu hỏi mở (40-OPEN-QUESTIONS-AND-LIMITATIONS.md)Traceability
+Ngày: 2026-12-19 · Phân loại: AS-IS / GAP / PROPOSED tách riêng bên dưới.Mục đích và phạm vi
+Tài liệu ghi nhận Traceability dựa trên repository VectorSpace. Source/document review; không khẳng định hành vi browser chưa chạy.Nguồn và phương pháp
+Đọc HTML/JS/CSS, đối chiếu README, docs/project-proposal.md, screen-list.md, sitemap.md, user-flows.md, states.md. VERIFIED = thấy trong source/docs; PARTIAL = cần runtime; UNKNOWN = thiếu nguồn; PROPOSED = tương lai.Kết quả AS-IS
+Proposal goals roughly map learning-->VS-01..09/26; student-->15; teacher-->16..19; admin-->20..22; shared-->23..25.Trạng thái xác minh và evidence
+O1 - O7 and rubric missing, UNKNOWN.GAP / TO-BE / đề xuất
+Require official requirements before coverage scoring.Hạn chế
+Website URL trong prompt để placeholder. Không truy cập browser/site, không đăng nhập, không sửa code hoặc dữ liệu. O1-O7 và rubric gốc không có trong workspace.Tài liệu liên quan
+Index (00-INDEX.md) · ../project-proposal.md · ../screen-list.md · ../sitemap.md · ../user-flows.md · Câu hỏi mở (40-OPEN-QUESTIONS-AND-LIMITATIONS.md)Functional tests
+Ngày: 2026-12-19 · Phân loại: AS-IS / GAP / PROPOSED tách riêng bên dưới.Mục đích và phạm vi
+Tài liệu ghi nhận Functional tests dựa trên repository VectorSpace. Source/document review; không khẳng định hành vi browser chưa chạy.Nguồn và phương pháp
+Đọc HTML/JS/CSS, đối chiếu README, docs/project-proposal.md, screen-list.md, sitemap.md, user-flows.md, states.md. VERIFIED = thấy trong source/docs; PARTIAL = cần runtime; UNKNOWN = thiếu nguồn; PROPOSED = tương lai.Kết quả AS-IS
+Proposed safe cases: active/pending/locked login; role guards; CRUD; submit/grading; valid/invalid/oversized backup.Trạng thái xác minh và evidence
+Not executed. README claims headless tests but logs not in evidence reviewed.GAP / TO-BE / đề xuất
+No pass/fail until browser execution.Hạn chế
+Website URL trong prompt để placeholder. Không truy cập browser/site, không đăng nhập, không sửa code hoặc dữ liệu. O1-O7 và rubric gốc không có trong workspace.Tài liệu liên quan
+Index (00-INDEX.md) · ../project-proposal.md · ../screen-list.md · ../sitemap.md · ../user-flows.md · Câu hỏi mở (40-OPEN-QUESTIONS-AND-LIMITATIONS.md)Math tests
+Ngày: 2026-12-19 · Phân loại: AS-IS / GAP / PROPOSED tách riêng bên dưới.Mục đích và phạm vi
+Tài liệu ghi nhận Math tests dựa trên repository VectorSpace. Source/document review; không khẳng định hành vi browser chưa chạy.Nguồn và phương pháp
+Đọc HTML/JS/CSS, đối chiếu README, docs/project-proposal.md, screen-list.md, sitemap.md, user-flows.md, states.md. VERIFIED = thấy trong source/docs; PARTIAL = cần runtime; UNKNOWN = thiếu nguồn; PROPOSED = tương lai.Kết quả AS-IS
+Expected: det([[1,2],[3,4]])=-2; inverse=[[-2,1],[3/2,-1/2]]; identity solve [2,3]; inconsistent/underdetermined systems; fraction 1/2.Trạng thái xác minh và evidence
+Designed, not run against app.GAP / TO-BE / đề xuất
+Check result, steps, geometry and explanation.Hạn chế
+Website URL trong prompt để placeholder. Không truy cập browser/site, không đăng nhập, không sửa code hoặc dữ liệu. O1-O7 và rubric gốc không có trong workspace.Tài liệu liên quan
+Index (00-INDEX.md) · ../project-proposal.md · ../screen-list.md · ../sitemap.md · ../user-flows.md · Câu hỏi mở (40-OPEN-QUESTIONS-AND-LIMITATIONS.md)NFR
+Ngày: 2026-12-19 · Phân loại: AS-IS / GAP / PROPOSED tách riêng bên dưới.Mục đích và phạm vi
+Tài liệu ghi nhận NFR dựa trên repository VectorSpace. Source/document review; không khẳng định hành vi browser chưa chạy.Nguồn và phương pháp
+Đọc HTML/JS/CSS, đối chiếu README, docs/project-proposal.md, screen-list.md, sitemap.md, user-flows.md, states.md. VERIFIED = thấy trong source/docs; PARTIAL = cần runtime; UNKNOWN = thiếu nguồn; PROPOSED = tương lai.Kết quả AS-IS
+Local persistence limits durability/privacy/multi-device; WebGL browser capability; docs mention responsive/reduced motion.Trạng thái xác minh và evidence
+No performance, a11y, compatibility, contrast measurements.GAP / TO-BE / đề xuất
+Set measurable criteria and test on browser matrix.Hạn chế
+Website URL trong prompt để placeholder. Không truy cập browser/site, không đăng nhập, không sửa code hoặc dữ liệu. O1-O7 và rubric gốc không có trong workspace.Tài liệu liên quan
+Index (00-INDEX.md) · ../project-proposal.md · ../screen-list.md · ../sitemap.md · ../user-flows.md · Câu hỏi mở (40-OPEN-QUESTIONS-AND-LIMITATIONS.md)Bug report
+Ngày: 2026-12-19 · Phân loại: AS-IS / GAP / PROPOSED tách riêng bên dưới.Mục đích và phạm vi
+Tài liệu ghi nhận Bug report dựa trên repository VectorSpace. Source/document review; không khẳng định hành vi browser chưa chạy.Nguồn và phương pháp
+Đọc HTML/JS/CSS, đối chiếu README, docs/project-proposal.md, screen-list.md, sitemap.md, user-flows.md, states.md. VERIFIED = thấy trong source/docs; PARTIAL = cần runtime; UNKNOWN = thiếu nguồn; PROPOSED = tương lai.Kết quả AS-IS
+Verified documentation finding: puzzle-tower.html + team VS-26 exist, absent in screen-list and sitemap. Severity Medium, priority P1 for handoff traceability.Trạng thái xác minh và evidence
+Repo-level inconsistency, not runtime bug.GAP / TO-BE / đề xuất
+Update inventory and validate route.Hạn chế
+Website URL trong prompt để placeholder. Không truy cập browser/site, không đăng nhập, không sửa code hoặc dữ liệu. O1-O7 và rubric gốc không có trong workspace.Tài liệu liên quan
+Index (00-INDEX.md) · ../project-proposal.md · ../screen-list.md · ../sitemap.md · ../user-flows.md · Câu hỏi mở (40-OPEN-QUESTIONS-AND-LIMITATIONS.md)Gap analysis
+Ngày: 2026-12-19 · Phân loại: AS-IS / GAP / PROPOSED tách riêng bên dưới.Mục đích và phạm vi
+Tài liệu ghi nhận Gap analysis dựa trên repository VectorSpace. Source/document review; không khẳng định hành vi browser chưa chạy.Nguồn và phương pháp
+Đọc HTML/JS/CSS, đối chiếu README, docs/project-proposal.md, screen-list.md, sitemap.md, user-flows.md, states.md. VERIFIED = thấy trong source/docs; PARTIAL = cần runtime; UNKNOWN = thiếu nguồn; PROPOSED = tương lai.Kết quả AS-IS
+Gaps: URL not supplied; O1-O7/rubric absent; VS-26 omitted; no backend; test evidence absent; syllabus missing.Trạng thái xác minh và evidence
+Only VS-26 mismatch is verified defect; others evidence/product-scope gaps.GAP / TO-BE / đề xuất
+Prioritize requirements, inventory, and test access.Hạn chế
+Website URL trong prompt để placeholder. Không truy cập browser/site, không đăng nhập, không sửa code hoặc dữ liệu. O1-O7 và rubric gốc không có trong workspace.Tài liệu liên quan
+Index (00-INDEX.md) · ../project-proposal.md · ../screen-list.md · ../sitemap.md · ../user-flows.md · Câu hỏi mở (40-OPEN-QUESTIONS-AND-LIMITATIONS.md)MVP
+Ngày: 2026-12-19 · Phân loại: AS-IS / GAP / PROPOSED tách riêng bên dưới.Mục đích và phạm vi
+Tài liệu ghi nhận MVP dựa trên repository VectorSpace. Source/document review; không khẳng định hành vi browser chưa chạy.Nguồn và phương pháp
+Đọc HTML/JS/CSS, đối chiếu README, docs/project-proposal.md, screen-list.md, sitemap.md, user-flows.md, states.md. VERIFIED = thấy trong source/docs; PARTIAL = cần runtime; UNKNOWN = thiếu nguồn; PROPOSED = tương lai.Kết quả AS-IS
+Proposed demo journey: guest-->lesson-->visual/matrix-->practice; student submission-->teacher grade-->result; admin approval; local demo data/backup.Trạng thái xác minh và evidence
+Proposal, not completion claim. AI omitted.GAP / TO-BE / đề xuất
+Complete end-to-end workflow before feature expansion.Hạn chế
+Website URL trong prompt để placeholder. Không truy cập browser/site, không đăng nhập, không sửa code hoặc dữ liệu. O1-O7 và rubric gốc không có trong workspace.Tài liệu liên quan
+Index (00-INDEX.md) · ../project-proposal.md · ../screen-list.md · ../sitemap.md · ../user-flows.md · Câu hỏi mở (40-OPEN-QUESTIONS-AND-LIMITATIONS.md)Backlog
+Ngày: 2026-12-19 · Phân loại: AS-IS / GAP / PROPOSED tách riêng bên dưới.Mục đích và phạm vi
+Tài liệu ghi nhận Backlog dựa trên repository VectorSpace. Source/document review; không khẳng định hành vi browser chưa chạy.Nguồn và phương pháp
+Đọc HTML/JS/CSS, đối chiếu README, docs/project-proposal.md, screen-list.md, sitemap.md, user-flows.md, states.md. VERIFIED = thấy trong source/docs; PARTIAL = cần runtime; UNKNOWN = thiếu nguồn; PROPOSED = tương lai.Kết quả AS-IS
+P1 inventory and end-to-end verification; P2 curriculum and a11y; P3 backend security if real users.Trạng thái xác minh và evidence
+Estimates/owners unavailable.GAP / TO-BE / đề xuất
+Write Given/When/Then acceptance criteria before tracking.Hạn chế
+Website URL trong prompt để placeholder. Không truy cập browser/site, không đăng nhập, không sửa code hoặc dữ liệu. O1-O7 và rubric gốc không có trong workspace.Tài liệu liên quan
+Index (00-INDEX.md) · ../project-proposal.md · ../screen-list.md · ../sitemap.md · ../user-flows.md · Câu hỏi mở (40-OPEN-QUESTIONS-AND-LIMITATIONS.md)Roadmap
+Ngày: 2026-12-19 · Phân loại: AS-IS / GAP / PROPOSED tách riêng bên dưới.Mục đích và phạm vi
+Tài liệu ghi nhận Roadmap dựa trên repository VectorSpace. Source/document review; không khẳng định hành vi browser chưa chạy.Nguồn và phương pháp
+Đọc HTML/JS/CSS, đối chiếu README, docs/project-proposal.md, screen-list.md, sitemap.md, user-flows.md, states.md. VERIFIED = thấy trong source/docs; PARTIAL = cần runtime; UNKNOWN = thiếu nguồn; PROPOSED = tương lai.Kết quả AS-IS
+Proposed: scope/rubric-->data/permissions-->learning/assessment-->math/content-->responsive/a11y QA-->backend only if needed.Trạng thái xác minh và evidence
+No unsupported dates.GAP / TO-BE / đề xuất
+Backend decision precedes real-user pilot.Hạn chế
+Website URL trong prompt để placeholder. Không truy cập browser/site, không đăng nhập, không sửa code hoặc dữ liệu. O1-O7 và rubric gốc không có trong workspace.Tài liệu liên quan
+Index (00-INDEX.md) · ../project-proposal.md · ../screen-list.md · ../sitemap.md · ../user-flows.md · Câu hỏi mở (40-OPEN-QUESTIONS-AND-LIMITATIONS.md)Team
+Ngày: 2026-12-19 · Phân loại: AS-IS / GAP / PROPOSED tách riêng bên dưới.Mục đích và phạm vi
+Tài liệu ghi nhận Team dựa trên repository VectorSpace. Source/document review; không khẳng định hành vi browser chưa chạy.Nguồn và phương pháp
+Đọc HTML/JS/CSS, đối chiếu README, docs/project-proposal.md, screen-list.md, sitemap.md, user-flows.md, states.md. VERIFIED = thấy trong source/docs; PARTIAL = cần runtime; UNKNOWN = thiếu nguồn; PROPOSED = tương lai.Kết quả AS-IS
+team-assignment.md says 3 students; role/screen ownership has placeholders. Suggest learning/visual, teacher workflow, auth/admin/data with cross-review.Trạng thái xác minh và evidence
+No personal assignment inferred.GAP / TO-BE / đề xuất
+Need skills, availability, deadline.Hạn chế
+Website URL trong prompt để placeholder. Không truy cập browser/site, không đăng nhập, không sửa code hoặc dữ liệu. O1-O7 và rubric gốc không có trong workspace.Tài liệu liên quan
+Index (00-INDEX.md) · ../project-proposal.md · ../screen-list.md · ../sitemap.md · ../user-flows.md · Câu hỏi mở (40-OPEN-QUESTIONS-AND-LIMITATIONS.md)Deliverables
+Ngày: 2026-12-19 · Phân loại: AS-IS / GAP / PROPOSED tách riêng bên dưới.Mục đích và phạm vi
+Tài liệu ghi nhận Deliverables dựa trên repository VectorSpace. Source/document review; không khẳng định hành vi browser chưa chạy.Nguồn và phương pháp
+Đọc HTML/JS/CSS, đối chiếu README, docs/project-proposal.md, screen-list.md, sitemap.md, user-flows.md, states.md. VERIFIED = thấy trong source/docs; PARTIAL = cần runtime; UNKNOWN = thiếu nguồn; PROPOSED = tương lai.Kết quả AS-IS
+Repo has proposal, sitemap, flows, screens, wireframes, components, states, CSV, AI report and mockups. figma-link says no public Figma.Trạng thái xác minh và evidence
+Canvas/public link and Chrome test logs not independently available here.GAP / TO-BE / đề xuất
+Check official rubric and capture evidence.Hạn chế
+Website URL trong prompt để placeholder. Không truy cập browser/site, không đăng nhập, không sửa code hoặc dữ liệu. O1-O7 và rubric gốc không có trong workspace.Tài liệu liên quan
+Index (00-INDEX.md) · ../project-proposal.md · ../screen-list.md · ../sitemap.md · ../user-flows.md · Câu hỏi mở (40-OPEN-QUESTIONS-AND-LIMITATIONS.md)AI
+Ngày: 2026-12-19 · Phân loại: AS-IS / GAP / PROPOSED tách riêng bên dưới.Mục đích và phạm vi
+Tài liệu ghi nhận AI dựa trên repository VectorSpace. Source/document review; không khẳng định hành vi browser chưa chạy.Nguồn và phương pháp
+Đọc HTML/JS/CSS, đối chiếu README, docs/project-proposal.md, screen-list.md, sitemap.md, user-flows.md, states.md. VERIFIED = thấy trong source/docs; PARTIAL = cần runtime; UNKNOWN = thiếu nguồn; PROPOSED = tương lai.Kết quả AS-IS
+No AI runtime/API found in inspected source; ai-usage-report is disclosure document.Trạng thái xác minh và evidence
+AI product feature not evidenced.GAP / TO-BE / đề xuất
+Optional tutor must validate math and avoid in-exam answers.Hạn chế
+Website URL trong prompt để placeholder. Không truy cập browser/site, không đăng nhập, không sửa code hoặc dữ liệu. O1-O7 và rubric gốc không có trong workspace.Tài liệu liên quan
+Index (00-INDEX.md) · ../project-proposal.md · ../screen-list.md · ../sitemap.md · ../user-flows.md · Câu hỏi mở (40-OPEN-QUESTIONS-AND-LIMITATIONS.md)Final assessment
+Ngày: 2026-12-19 · Phân loại: AS-IS / GAP / PROPOSED tách riêng bên dưới.Mục đích và phạm vi
+Tài liệu ghi nhận Final assessment dựa trên repository VectorSpace. Source/document review; không khẳng định hành vi browser chưa chạy.Nguồn và phương pháp
+Đọc HTML/JS/CSS, đối chiếu README, docs/project-proposal.md, screen-list.md, sitemap.md, user-flows.md, states.md. VERIFIED = thấy trong source/docs; PARTIAL = cần runtime; UNKNOWN = thiếu nguồn; PROPOSED = tương lai.Kết quả AS-IS
+26 app pages, four roles, math/learning and teacher/admin workflows present in source/docs. Runtime completeness cannot be counted.Trạng thái xác minh và evidence
+Source: no backend endpoints found in reviewed core; one VS-26 mismatch; zero browser interactions in this session. O1-O7 unknown.GAP / TO-BE / đề xuất
+Suitable as prototype/demo; production readiness unproven.Hạn chế
+Website URL trong prompt để placeholder. Không truy cập browser/site, không đăng nhập, không sửa code hoặc dữ liệu. O1-O7 và rubric gốc không có trong workspace.Tài liệu liên quan
+Index (00-INDEX.md) · ../project-proposal.md · ../screen-list.md · ../sitemap.md · ../user-flows.md · Câu hỏi mở (40-OPEN-QUESTIONS-AND-LIMITATIONS.md)Open questions
+Ngày: 2026-12-19 · Phân loại: AS-IS / GAP / PROPOSED tách riêng bên dưới.Mục đích và phạm vi
+Tài liệu ghi nhận Open questions dựa trên repository VectorSpace. Source/document review; không khẳng định hành vi browser chưa chạy.Nguồn và phương pháp
+Đọc HTML/JS/CSS, đối chiếu README, docs/project-proposal.md, screen-list.md, sitemap.md, user-flows.md, states.md. VERIFIED = thấy trong source/docs; PARTIAL = cần runtime; UNKNOWN = thiếu nguồn; PROPOSED = tương lai.Kết quả AS-IS
+Need website URL, original O1-O7/rubric, browser environment, test accounts, official syllabus, public design link, definition of complete.Trạng thái xác minh và evidence
+Only repository/document review performed; no browser or data mutation.GAP / TO-BE / đề xuất
+Provide these inputs for runtime/business acceptance verification.Hạn chế
+Website URL trong prompt để placeholder. Không truy cập browser/site, không đăng nhập, không sửa code hoặc dữ liệu. O1-O7 và rubric gốc không có trong workspace.Tài liệu liên quan
+Index (00-INDEX.md) · ../project-proposal.md · ../screen-list.md · ../sitemap.md · ../user-flows.md · Câu hỏi mở (40-OPEN-QUESTIONS-AND-LIMITATIONS.md)External access
+Hai website tham khảo phương pháp trong prompt đã được mở. Setosa trả nội dung bài tương tác; trang topic 3Blue1Brown chuyển hướng nhưng không trả danh sách lesson trong kết quả crawl. Link Canvas công khai ghi trong design/figma-link.txt không tải được qua công cụ web. Điều này không thay thế URL website ứng dụng còn thiếu.
