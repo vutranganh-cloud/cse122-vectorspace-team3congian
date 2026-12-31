@@ -22,8 +22,8 @@
           <p class="muted">Viết lời giải đầy đủ, mở gợi ý khi bí, rồi so với đáp án mẫu. Hệ thống chấm sơ bộ theo ý chính (giảng viên vẫn chấm chính thức).</p>
         </div>
         <div class="flex vs-inline-4725bb7117">
-          <span class="badge badge-info">8 câu hỏi</span>
-          <span class="badge badge-danger">3 câu khó</span>
+          <span class="badge badge-info" id="epTotalBadge">Đang tải…</span>
+          <span class="badge badge-danger" id="epHardBadge">Đang tải…</span>
         </div>
       </div>
 
@@ -42,7 +42,8 @@
               <button class="chip" data-diff="trung_binh">Trung bình</button>
               <button class="chip" data-diff="kho">Khó</button>
             </div>
-            <div id="essayList" class="vs-inline-ea2474b7c0"></div>
+            <div id="essayList" class="essay-list vs-inline-ea2474b7c0"></div>
+            <div class="ep-pager" id="epPager"></div>
           </div>
           <div class="card card-pad">
             <h4 class="mb-8">Cách luyện hiệu quả</h4>
@@ -73,7 +74,10 @@
       const $ = VS.$;
       const db = VS.db();
       const essays = db.questions.filter(q => q.type === "essay");
-      const state = { id: null, diff: "all", q: "" };
+      const state = { id: null, diff: "all", q: "", page: 1 };
+      const PAGE_SIZE = 15;
+      $("#epTotalBadge").textContent = essays.length + " câu hỏi";
+      $("#epHardBadge").textContent = essays.filter(q => q.difficulty === "kho").length + " câu khó";
 
       const PHRASES = ["vô nghiệm", "vô số nghiệm", "nghiệm duy nhất", "khả nghịch", "độc lập tuyến tính", "phụ thuộc tuyến tính", "chéo hoá", "trị riêng", "vector riêng", "không gian nghiệm", "ma trận mở rộng", "thế ngược", "cơ sở", "hạng", "định thức", "rank", "det"];
       function keyTerms(q) {
@@ -100,18 +104,31 @@
         return { terms, hit, score: Math.min(10, score) };
       }
 
-      function renderList() {
+      function filterEssays() {
         const ql = state.q.toLowerCase().trim();
-        const list = essays.filter(q =>
+        return essays.filter(q =>
           (state.diff === "all" || q.difficulty === state.diff) &&
           (!ql || q.content.toLowerCase().includes(ql) || q.topic.toLowerCase().includes(ql))
         );
+      }
+      function renderList() {
+        const filtered = filterEssays();
+        const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+        state.page = Math.min(Math.max(1, state.page), pages);
+        const list = filtered.slice((state.page - 1) * PAGE_SIZE, state.page * PAGE_SIZE);
         $("#essayList").innerHTML = list.length ? list.map(q => `
           <button class="essay-item ${q.id === state.id ? "active" : ""}" data-id="${q.id}">
             <div class="flex between mb-8 vs-inline-f0abc1db33"><b>Câu ${q.id} · ${q.topic}</b>${VS.badge(q.difficulty)}</div>
             <div class="preview">${VS.esc(q.content.replace(/\n/g, " "))}</div>
           </button>`).join("")
           : `<div class="empty vs-inline-a1d352f6e8"><div class="empty-ic">${VS.icon("search", 20)}</div><p class="small muted">Không có câu phù hợp bộ lọc.</p></div>`;
+        $("#epPager").innerHTML = filtered.length ? `
+          <button class="btn btn-ghost btn-xs" id="epPrev" ${state.page <= 1 ? "disabled" : ""}>‹ Trước</button>
+          <span class="xs muted">Trang ${state.page}/${pages} · ${filtered.length} câu</span>
+          <button class="btn btn-ghost btn-xs" id="epNext" ${state.page >= pages ? "disabled" : ""}>Sau ›</button>` : "";
+        const prev = $("#epPrev"), next = $("#epNext");
+        if (prev) prev.onclick = () => gotoPage(-1);
+        if (next) next.onclick = () => gotoPage(1);
       }
 
       function renderWorkspace() {
@@ -368,8 +385,21 @@
         };
       }
 
-      function select(id) {
+      const scrollListTop = () => { const el = $("#essayList"); if (el) el.scrollTop = 0; };
+      function gotoPage(delta) {
+        const filtered = filterEssays();
+        const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+        state.page = Math.min(pages, Math.max(1, state.page + delta));
+        renderList();
+        scrollListTop();
+      }
+      function select(id, keepPage = false) {
         state.id = id;
+        if (!keepPage) {
+          const order = filterEssays();
+          const idx = order.findIndex(x => x.id === id);
+          if (idx !== -1) state.page = Math.floor(idx / PAGE_SIZE) + 1;
+        }
         renderList();
         renderWorkspace();
         if (location.hash !== "#" + id) history.replaceState(null, "", "#" + id);
@@ -377,13 +407,14 @@
 
       $("#essayList").addEventListener("click", (e) => {
         const b = e.target.closest("[data-id]");
-        if (b) select(Number(b.dataset.id));
+        if (b) select(Number(b.dataset.id), true);
       });
-      $("#epq").addEventListener("input", (e) => { state.q = e.target.value; renderList(); });
+      $("#epq").addEventListener("input", (e) => { state.q = e.target.value; state.page = 1; renderList(); });
       $("#diffChips").addEventListener("click", (e) => {
         const c = e.target.closest("[data-diff]");
         if (!c) return;
         state.diff = c.dataset.diff;
+        state.page = 1;
         VS.$$("#diffChips .chip").forEach(x => x.classList.toggle("active", x === c));
         renderList();
       });

@@ -112,6 +112,8 @@
               </a>`).join("")}
             </div>`;
           }).join("");
+          const simCount = lessons.filter(l => l.sim || l.hasSim).length;
+          const appCount = lessons.filter(l => l.apps || (l.skills || []).length).length;
           return `<div class="card card-pad card-hover">
             <div class="flex between mb-8">
               <span class="badge badge-${c.accent === "accent" ? "accent" : c.accent === "warn" ? "warn" : "brand"}">${c.code}</span>
@@ -121,6 +123,8 @@
             <p class="muted small mt-8">${c.summary}</p>
             <div class="flex flex-wrap xs muted mt-16 vs-inline-34d1e8e86f">
               <span>📚 ${lessons.length} bài giảng (${published.length} xuất bản)</span>
+              <span>🧭 ${simCount} mô phỏng 3D</span>
+              <span>🧩 ${appCount} ứng dụng thực tế</span>
               <span>🎓 ${VS.enrollments.studentCount(c)} sinh viên</span>
               <span>👨‍🏫 ${lecturer ? lecturer.name : "—"}</span>
               <span>🗓 ${c.semester} · ${c.credits} TC</span>
