@@ -91,21 +91,38 @@
       const state = { q: "", role: "all", status: "all" };
       let editing = null;
       let sharedRequests = [];
+      let sharedProfiles = [];
 
       async function loadSharedRequests() {
         const message = $("#sharedReviewMessage");
         message.textContent = "Đang tải yêu cầu…";
         try {
           if (!VS.sharedAuth || !VS.sharedAuth.isConfigured()) throw new Error("Backend dùng chung chưa được cấu hình trên trang này.");
-          sharedRequests = await VS.sharedAuth.getSignupReviewRequests();
-          if (!Array.isArray(sharedRequests)) sharedRequests = [];
+          const [profilesResult, requestsResult] = await Promise.allSettled([
+            VS.sharedAuth.getAdminProfiles(),
+            VS.sharedAuth.getSignupReviewRequests()
+          ]);
+          if (profilesResult.status === "rejected") throw profilesResult.reason;
+          sharedProfiles = Array.isArray(profilesResult.value) ? profilesResult.value : [];
+          sharedRequests = requestsResult.status === "fulfilled" && Array.isArray(requestsResult.value)
+            ? requestsResult.value
+            : [];
           renderSharedRequests();
-          message.textContent = sharedRequests.filter(item => item.status === "pending").length
-            ? "Các yêu cầu đang chờ xử lý được hiển thị bên dưới."
-            : "Hiện không có tài khoản backend nào đang chờ duyệt.";
+          renderKPIs();
+          renderTable();
+          if (requestsResult.status === "rejected") {
+            message.textContent = "Đã tải danh sách tài khoản nhưng không tải được hàng chờ duyệt: " + (requestsResult.reason.message || "Lỗi backend.");
+          } else {
+            message.textContent = sharedRequests.filter(item => item.status === "pending").length
+              ? "Các yêu cầu đang chờ xử lý được hiển thị bên dưới."
+              : "Hiện không có tài khoản backend nào đang chờ duyệt.";
+          }
         } catch (error) {
           sharedRequests = [];
+          sharedProfiles = [];
           renderSharedRequests();
+          renderKPIs();
+          renderTable();
           message.textContent = "Không tải được hàng chờ: " + (error.message || "Lỗi kết nối backend.");
         }
       }
@@ -134,9 +151,41 @@
       $("#sharedReviewRefresh").onclick = loadSharedRequests;
       loadSharedRequests();
 
+      function allUsers() {
+        const requestsById = new Map(sharedRequests.map(item => [item.user_id, item]));
+        const sharedEmails = new Set(sharedProfiles.map(item => String(item.email || "").toLowerCase()));
+        const localUsers = db.users
+          .filter(user => !sharedEmails.has(String(user.email || "").toLowerCase()))
+          .map(user => ({ ...user, source: "local" }));
+        const backendUsers = sharedProfiles.map(profile => ({
+          id: "shared-" + profile.id,
+          authId: profile.id,
+          name: profile.full_name || "Chưa có tên",
+          email: profile.email || "",
+          role: profile.role || "student",
+          status: profile.status || "pending",
+          joinedAt: requestsById.get(profile.id)?.requested_at || "",
+          source: "shared"
+        }));
+        const profilesById = new Set(sharedProfiles.map(profile => profile.id));
+        const requestsWithoutProfile = sharedRequests
+          .filter(item => !profilesById.has(item.user_id))
+          .map(item => ({
+            id: "shared-" + item.user_id,
+            authId: item.user_id,
+            name: item.full_name || "Chưa có tên",
+            email: item.email || "",
+            role: item.requested_role || "student",
+            status: item.status === "approved" ? "active" : item.status === "rejected" ? "rejected" : "pending",
+            joinedAt: item.requested_at || "",
+            source: "shared"
+          }));
+        return localUsers.concat(backendUsers, requestsWithoutProfile);
+      }
+
       function rows() {
         const needle = state.q.toLowerCase().trim();
-        return db.users.filter(u => {
+        return allUsers().filter(u => {
           if (state.role !== "all" && u.role !== state.role) return false;
           if (state.status !== "all" && u.status !== state.status) return false;
           if (needle && !(u.name + " " + u.email).toLowerCase().includes(needle)) return false;
@@ -145,11 +194,12 @@
       }
 
       function renderKPIs() {
-        const pending = db.users.filter(u => u.status === "pending").length;
-        const locked = db.users.filter(u => u.status === "locked").length;
-        const teachers = db.users.filter(u => u.role === "teacher").length;
+        const users = allUsers();
+        const pending = users.filter(u => u.status === "pending").length;
+        const locked = users.filter(u => u.status === "locked").length;
+        const teachers = users.filter(u => u.role === "teacher").length;
         $("#auKpis").innerHTML = `
-          <div class="card card-pad"><div class="tile-ic info mb-8">${VS.icon("users", 16)}</div><div class="kpi-val vs-inline-88d5bec2a1">${db.users.length}</div><div class="xs muted">Tổng người dùng</div></div>
+          <div class="card card-pad"><div class="tile-ic info mb-8">${VS.icon("users", 16)}</div><div class="kpi-val vs-inline-88d5bec2a1">${users.length}</div><div class="xs muted">Tổng người dùng</div></div>
           <div class="card card-pad"><div class="tile-ic warn mb-8">${VS.icon("clock", 16)}</div><div class="kpi-val vs-inline-88d5bec2a1">${pending}</div><div class="xs muted">Chờ duyệt</div></div>
           <div class="card card-pad"><div class="tile-ic mb-8">${VS.icon("lock", 16)}</div><div class="kpi-val vs-inline-88d5bec2a1">${locked}</div><div class="xs muted">Đã khoá</div></div>
           <div class="card card-pad"><div class="tile-ic acc mb-8">${VS.icon("book", 16)}</div><div class="kpi-val vs-inline-88d5bec2a1">${teachers}</div><div class="xs muted">Giảng viên</div></div>`;
@@ -159,9 +209,11 @@
         const list = rows();
         $("#auEmpty").hidden = list.length > 0;
         $("#auRows").innerHTML = list.map(u => {
-          const self = u.id === me.id;
+          const self = u.source !== "shared" && u.id === me.id;
           const actions = [];
-          if (u.status === "pending") {
+          if (u.source === "shared") {
+            actions.push('<span class="small muted">Backend dùng chung</span>');
+          } else if (u.status === "pending") {
             actions.push(`<button class="btn btn-primary btn-xs" data-approve="${u.id}">Duyệt</button>`);
             actions.push(`<button class="btn btn-ghost btn-xs" data-reject="${u.id}">Từ chối</button>`);
           } else if (u.status === "locked" || u.status === "rejected") {
@@ -229,7 +281,7 @@
         const err = (el, msg) => { const f = el.closest(".field"); f.classList.toggle("invalid", !!msg); f.querySelector(".err").textContent = msg || ""; };
         err(name, name.value.trim().length < 2 ? "Họ tên cần ít nhất 2 ký tự." : ""); if (name.value.trim().length < 2) ok = false;
         const em = email.value.trim();
-        err(email, !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em) ? "Email không hợp lệ." : db.users.some(x => x.email.toLowerCase() === em.toLowerCase() && (!editing || x.id !== editing.id)) ? "Email đã tồn tại." : ""); if (email.closest(".field").classList.contains("invalid")) ok = false;
+        err(email, !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em) ? "Email không hợp lệ." : allUsers().some(x => x.email.toLowerCase() === em.toLowerCase() && (!editing || x.id !== editing.id)) ? "Email đã tồn tại." : ""); if (email.closest(".field").classList.contains("invalid")) ok = false;
         if (pw.value && pw.value.length < 6) { err(pw, "Mật khẩu cần ít nhất 6 ký tự."); ok = false; } else err(pw, "");
         if (!ok) return;
         const payload = { name: name.value.trim(), email: em, role: $("#udRole").value, status: $("#udStatus").value, bio: $("#udBio").value.trim() };

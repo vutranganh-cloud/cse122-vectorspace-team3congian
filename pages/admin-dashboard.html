@@ -92,6 +92,8 @@
   <div id="footer-root"></div>
   <script src="../js/data.js"></script>
   <script src="../js/api.js"></script>
+  <script src="../js/shared-config.js"></script>
+  <script src="../js/modules/shared-auth.js"></script>
   <script src="../js/main.js?v=20261228-6"></script>
   <script src="../js/mascots.js"></script>
   <script src="../js/banner.js"></script>
@@ -101,21 +103,28 @@
       const db = VS.db();
       db.settings = Object.assign({ maintenance: false, approve: true }, db.settings || {});
       const cfg = db.settings;
+      let sharedProfiles = [];
 
-      const byRole = (r) => db.users.filter(u => u.role === r).length;
-      const pendingUsers = db.users.filter(u => u.status === "pending").length;
+      const allUsers = () => {
+        const sharedEmails = new Set(sharedProfiles.map(user => String(user.email || "").toLowerCase()));
+        return db.users.filter(user => !sharedEmails.has(String(user.email || "").toLowerCase())).concat(sharedProfiles);
+      };
+      const byRole = (r) => allUsers().filter(u => u.role === r).length;
+      const pendingUsers = () => allUsers().filter(u => u.status === "pending").length;
       const pendingSubs = db.submissions.filter(s => s.status !== "graded" && s.status !== "cancelled").length;
       const openQa = db.qa.filter(q => !q.resolved).length;
       const pubLessons = db.lessons.filter(l => l.status === "published").length;
       const graded = db.submissions.filter(s => s.status === "graded");
 
       function renderKpis() {
+        const users = allUsers();
+        const pending = pendingUsers();
         $("#dashKpis").innerHTML = `
           <a class="card kpi" href="admin-users.html">
             <span class="kpi-ic">${VS.icon("users", 18)}</span>
-            <span class="num">${db.users.length}</span>
+            <span class="num">${users.length}</span>
             <span class="lbl">Người dùng</span>
-            <span class="delta">${pendingUsers ? `${pendingUsers} chờ duyệt` : "Không có chờ duyệt"}</span>
+            <span class="delta">${pending ? `${pending} chờ duyệt` : "Không có chờ duyệt"}</span>
           </a>
           <a class="card kpi" href="admin-courses.html">
             <span class="kpi-ic vs-inline-3b7d88f844">${VS.icon("layers", 18)}</span>
@@ -185,7 +194,8 @@
 
       function drawCharts() {
         const reduced = document.body.classList.contains("reduce-motion");
-        $("#chart1Note").textContent = "Tổng " + db.users.length + " tài khoản";
+        const users = allUsers();
+        $("#chart1Note").textContent = "Tổng " + users.length + " tài khoản";
         $("#chart2Note").textContent = "Tổng " + db.submissions.length + " bài nộp";
         VS.chart.bar($("#roleChart"), [
           { label: "Sinh viên", value: byRole("student"), color: "#0e9f8a" },
@@ -220,6 +230,13 @@
 
       renderKpis(); renderFeed(); renderHealth(); renderQuickLinks(); renderBanner();
       setTimeout(drawCharts, 80);
+      if (VS.sharedAuth && VS.sharedAuth.isConfigured() && VS.sharedAuth.hasSession()) {
+        VS.sharedAuth.getAdminProfiles().then((profiles) => {
+          sharedProfiles = Array.isArray(profiles) ? profiles : [];
+          renderKpis();
+          drawCharts();
+        }).catch((error) => VS.toast("Không đồng bộ được thống kê tài khoản dùng chung: " + error.message, "err"));
+      }
       const themeBtn = $("#themeBtn");
       if (themeBtn) themeBtn.addEventListener("click", () => setTimeout(drawCharts, 80));
     })();

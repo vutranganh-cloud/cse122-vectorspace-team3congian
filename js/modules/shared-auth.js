@@ -79,6 +79,7 @@
   const saveUserSession = (profile) => {
     const db = VS.db();
     let localUser = db.users.find(user => user.email.toLowerCase() === profile.email.toLowerCase());
+    let changed = false;
     if (!localUser) {
       localUser = {
         id: VS.uid("users"),
@@ -92,8 +93,23 @@
         completedLessons: []
       };
       db.users.push(localUser);
-      VS.save();
+      changed = true;
+    } else {
+      const sharedFields = {
+        name: profile.full_name,
+        email: profile.email,
+        role: profile.role,
+        status: profile.status,
+        password: ""
+      };
+      Object.entries(sharedFields).forEach(([key, value]) => {
+        if (localUser[key] !== value) {
+          localUser[key] = value;
+          changed = true;
+        }
+      });
     }
+    if (changed) VS.save();
     const session = {
       id: localUser.id,
       authId: profile.id,
@@ -203,6 +219,9 @@
   const getSignupReviewRequests = () => apiRequest(
     "signup_review_requests?select=user_id,email,full_name,requested_role,status,requested_at,reviewed_at,review_note&order=requested_at.desc"
   );
+  const getAdminProfiles = () => apiRequest(
+    "profiles?select=id,email,full_name,role,status&order=full_name.asc"
+  );
   const approveSignupRequest = (userId) => apiRequest("rpc/admin_approve_signup", {
     method: "POST",
     body: { p_user_id: userId }
@@ -233,6 +252,7 @@
     requestEnrollment,
     reviewEnrollment,
     getSignupReviewRequests,
+    getAdminProfiles,
     approveSignupRequest,
     rejectSignupRequest
   };
