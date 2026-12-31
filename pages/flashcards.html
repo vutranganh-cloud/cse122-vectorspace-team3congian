@@ -30,7 +30,7 @@
       <div class="split fl-split">
         <div class="card card-pad">
           <div class="flex between mb-8 vs-inline-4725bb7117">
-            <span class="small muted" id="posLabel">Thẻ 1/14</span>
+            <span class="small muted" id="posLabel">Đang tải thẻ...</span>
             <div class="flex vs-inline-33fcd4c359">
               <button class="btn btn-ghost btn-xs" id="shuffleBtn">Xáo trộn</button>
               <button class="btn btn-ghost btn-xs" id="flipBtn">Lật thẻ (Space)</button>
@@ -42,12 +42,14 @@
             <div class="flash-inner">
               <div class="face">
                 <span class="badge topic-tag" id="frontTopic"></span>
+                <span class="badge difficulty-tag" id="frontDifficulty"></span>
                 <div class="xs muted vs-inline-0e98452dd9">Thuật ngữ</div>
                 <div class="term" id="frontTerm"></div>
                 <div class="face-hint">Bấm để xem định nghĩa</div>
               </div>
               <div class="face back">
                 <span class="badge topic-tag" id="backTopic"></span>
+                <span class="badge difficulty-tag" id="backDifficulty"></span>
                 <div class="xs muted vs-inline-0e98452dd9">Định nghĩa</div>
                 <div class="def" id="backDef"></div>
                 <div class="face-hint">Bấm để quay lại thuật ngữ</div>
@@ -74,7 +76,7 @@
           <div class="card card-pad">
             <h4 class="mb-8">Tiến độ ghi nhớ</h4>
             <div class="progress mb-8"><div class="vs-inline-d2fba0f353" id="memBar"></div></div>
-            <p class="xs muted" id="memText">0/14 thẻ đã nhớ</p>
+            <p class="xs muted" id="memText">Đang tải tiến độ...</p>
             <div class="flex mt-16 vs-inline-4725bb7117">
               <button class="btn btn-ghost btn-xs" id="onlyReviewBtn">Chỉ ôn thẻ cần ôn</button>
               <button class="btn btn-ghost btn-xs" id="resetBtn">Đặt lại</button>
@@ -109,10 +111,33 @@
       const state = { topic: "all", order: cards.map(c => c.id), pos: 0, flipped: false, onlyReview: false };
 
       const saveMem = () => { try { localStorage.setItem(memKey, JSON.stringify(mem)); } catch (e) { /* quota */ } };
-      const topics = [...new Set(cards.map(c => c.topic))];
+      const topicOrder = [
+        "Không gian vector & Không gian con",
+        "Tổ hợp tuyến tính, Tập sinh & Độc lập tuyến tính",
+        "Cơ sở, Số chiều & Tọa độ",
+        "Ánh xạ tuyến tính, Kernel, Image & Hạng–Số chiều",
+        "Ma trận biểu diễn, Đổi cơ sở & Hạng ma trận",
+        "Định thức, Khả nghịch & Hệ phương trình tuyến tính",
+        "Trị riêng, Vector riêng & Chéo hóa",
+        "Tích vô hướng, Trực giao, Gram–Schmidt & Phép chiếu",
+        "Ứng dụng nâng cao & Phân rã ma trận"
+      ];
+      const legacyTopicMap = {
+        "Không gian con": topicOrder[0],
+        "Không gian vector": topicOrder[1],
+        "Cơ sở": topicOrder[2],
+        "Ánh xạ": topicOrder[3],
+        "Hạng": topicOrder[4],
+        "Định thức": topicOrder[5],
+        "Khả nghịch": topicOrder[5],
+        "Trị riêng": topicOrder[6]
+      };
+      const topicOf = (card) => legacyTopicMap[card.topic] || card.topic;
+      const topics = topicOrder.filter(topic => cards.some(card => topicOf(card) === topic));
+      const difficultyLabels = { "Khá": "Khá", "Khó": "Khó", "Rất khó": "Rất khó" };
 
       function pool() {
-        let list = cards.filter(c => state.topic === "all" || c.topic === state.topic);
+        let list = cards.filter(c => state.topic === "all" || topicOf(c) === state.topic);
         if (state.onlyReview) list = list.filter(c => mem.review.includes(c.id) && !mem.known.includes(c.id));
         return list;
       }
@@ -128,7 +153,7 @@
       function renderTopics() {
         $("#topicList").innerHTML = [
           `<button class="topic-btn ${state.topic === "all" ? "active" : ""}" data-topic="all"><span>Tất cả</span><span class="n">${cards.length}</span></button>`,
-          ...topics.map(t => `<button class="topic-btn ${state.topic === t ? "active" : ""}" data-topic="${VS.esc(t)}"><span>${VS.esc(t)}</span><span class="n">${cards.filter(c => c.topic === t).length}</span></button>`)
+          ...topics.map(t => `<button class="topic-btn ${state.topic === t ? "active" : ""}" data-topic="${VS.esc(t)}"><span>${VS.esc(t)}</span><span class="n">${cards.filter(c => topicOf(c) === t).length}</span></button>`)
         ].join("");
       }
 
@@ -156,8 +181,11 @@
         const isKnown = mem.known.includes(c.id), isReview = mem.review.includes(c.id);
         $("#posLabel").textContent = `Thẻ ${state.pos + 1}/${list.length} · ${isKnown ? "đã nhớ" : isReview ? "cần ôn" : "chưa đánh dấu"}`;
         $("#deckBar").style.width = ((state.pos + 1) / list.length) * 100 + "%";
-        $("#frontTopic").textContent = c.topic;
-        $("#backTopic").textContent = c.topic;
+        $("#frontTopic").textContent = topicOf(c);
+        $("#backTopic").textContent = topicOf(c);
+        const difficulty = difficultyLabels[c.difficulty] || "Cơ bản";
+        $("#frontDifficulty").textContent = difficulty;
+        $("#backDifficulty").textContent = difficulty;
         $("#frontTerm").textContent = c.term;
         $("#backDef").textContent = c.def;
         $("#knowBtn").classList.toggle("btn-primary", !isKnown);

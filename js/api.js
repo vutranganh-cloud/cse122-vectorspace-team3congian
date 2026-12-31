@@ -20,6 +20,39 @@
       }
       if (!this.db || typeof this.db !== "object") this.db = clone(window.VS_SEED);
       if (!Array.isArray(this.db.enrollments)) this.db.enrollments = [];
+      let migrated = false;
+      if (!Array.isArray(this.db.flashcards)) {
+        this.db.flashcards = [];
+        migrated = true;
+      }
+      const cardIds = new Set(this.db.flashcards.map((card) => String(card.id)));
+      const addedCards = (window.VS_SEED.flashcards || []).filter((card) => !cardIds.has(String(card.id)));
+      if (addedCards.length) {
+        this.db.flashcards.push(...addedCards.map(clone));
+        migrated = true;
+      }
+      const teacher = Array.isArray(this.db.users)
+        ? this.db.users.find((user) => user.id === 9 && user.role === "teacher")
+        : null;
+      if (teacher && teacher.name === "TS. Lê Minh Anh") {
+        teacher.name = "ThS. Vũ Ngọc Chinh";
+        migrated = true;
+      }
+      const oldNotification = "TS. Lê Minh Anh đã trả lời câu hỏi “Hạng ma trận và số nghiệm…”.";
+      const notification = Array.isArray(this.db.notifications)
+        ? this.db.notifications.find((item) => item.id === 3 && item.body === oldNotification)
+        : null;
+      if (notification) {
+        notification.body = "ThS. Vũ Ngọc Chinh đã trả lời câu hỏi “Hạng ma trận và số nghiệm…”.";
+        migrated = true;
+      }
+      (Array.isArray(this.db.activity) ? this.db.activity : []).forEach((item) => {
+        if (typeof item.text === "string" && item.text.startsWith("TS. Lê Minh Anh ")) {
+          item.text = item.text.replace("TS. Lê Minh Anh ", "ThS. Vũ Ngọc Chinh ");
+          migrated = true;
+        }
+      });
+      if (migrated) this.save();
       return this.db;
     },
     save() {
@@ -247,8 +280,11 @@
       if (!safeHref(notification.href)) invalid(`thông báo ${i + 1} có liên kết không an toàn.`);
     });
     data.flashcards.forEach((card, i) => {
-      requireString(card, "term", `flashcard ${i + 1}`, false);
-      requireString(card, "def", `flashcard ${i + 1}`, false);
+      const label = `flashcard ${i + 1}`;
+      requireString(card, "topic", label, false);
+      requireString(card, "term", label, false);
+      requireString(card, "def", label, false);
+      if (card.difficulty !== undefined && !["Khá", "Khó", "Rất khó"].includes(card.difficulty)) invalid(`${label} có độ khó không hợp lệ.`);
     });
     data.activity.forEach((item, i) => {
       requireString(item, "time", `hoạt động ${i + 1}`, false);
