@@ -75,10 +75,8 @@
   <div id="footer-root"></div>
   <script src="../js/data.js"></script>
   <script src="../js/api.js"></script>
- feat/vu-ngoc-chinh
   <script src="../js/shared-config.js"></script>
   <script src="../js/modules/shared-auth.js"></script>
-  <script src="../js/main.js?v=20261126-4"></script>
 
   <script src="../js/main.js?v=20261228-6"></script>
 dev
@@ -87,94 +85,105 @@ dev
   <script>
     (function () {
       const $ = VS.$;
- feat/vu-ngoc-chinh
-      const show = (id, on) => $(id).classList.toggle("invalid", on);
       const sharedMode = VS.sharedAuth.isConfigured();
+      const show = (id, invalid) => {
+        const field = $(id);
+        field.classList.toggle("invalid", invalid);
+        const control = $("input, select, textarea", field);
+        if (control) control.setAttribute("aria-invalid", String(invalid));
+      };
+
       if (sharedMode) {
-        $("#regIntro").textContent = "Tài khoản được tạo với vai trò sinh viên trên backend dùng chung. Tài khoản giảng viên cần được quản trị viên cấp quyền riêng.";
-        $("#role").value = "student";
-        $("#role").disabled = true;
-        $("#role").nextElementSibling.textContent = "Tài khoản dùng chung đăng ký ở vai trò sinh viên; quản trị viên Supabase cấp quyền giảng viên.";
+        $("#regIntro").textContent = "Chọn vai trò bạn muốn đăng ký. Quyền giảng viên chỉ được kích hoạt sau khi quản trị viên duyệt.";
+        const roleSelect = $("#role");
+        const roleHint = roleSelect.nextElementSibling;
+        const updateRoleHint = () => {
+          roleHint.textContent = roleSelect.value === "teacher"
+            ? "Đây là yêu cầu cấp vai trò giảng viên; tài khoản chỉ có quyền giảng viên sau khi quản trị viên duyệt."
+            : "Tài khoản sẽ được đăng ký với vai trò sinh viên.";
+        };
+        roleSelect.disabled = false;
+        roleSelect.addEventListener("change", updateRoleHint);
+        updateRoleHint();
       }
 
-      const show = (id, on) => {
-        $(id).classList.toggle("invalid", on);
-        const control = $("input, select, textarea", $(id));
-        if (control) control.setAttribute("aria-invalid", String(on));
-      };
- dev
-      $("#regForm").addEventListener("submit", async (e) => {
-        e.preventDefault();
+      $("#regForm").addEventListener("submit", async (event) => {
+        event.preventDefault();
         const name = $("#name").value.trim();
         const email = $("#email").value.trim().toLowerCase();
-        const pass = $("#password").value;
-        const pass2 = $("#password2").value;
-        const role = sharedMode ? "student" : $("#role").value;
+        const password = $("#password").value;
+        const confirmation = $("#password2").value;
+        const role = $("#role").value;
         const db = VS.db();
-        const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && (sharedMode || !db.users.some(u => u.email.toLowerCase() === email));
-        const okName = name.length >= 2, okPass = pass.length >= 6, okPass2 = pass === pass2, okTerms = $("#terms").checked;
-        show("#fName", !okName); show("#fEmail", !emailOk); show("#fPass", !okPass); show("#fPass2", !okPass2); show("#fTerms", !okTerms);
-        if (!(okName && emailOk && okPass && okPass2 && okTerms)) {
-          const firstInvalid = ["#fName", "#fEmail", "#fPass", "#fPass2", "#fTerms"].map((id) => $(id)).find((field) => field.classList.contains("invalid"));
+        const validName = name.length >= 2;
+        const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && (sharedMode || !db.users.some(user => user.email.toLowerCase() === email));
+        const validPassword = password.length >= 6;
+        const validConfirmation = password === confirmation;
+        const acceptedTerms = $("#terms").checked;
+        show("#fName", !validName);
+        show("#fEmail", !validEmail);
+        show("#fPass", !validPassword);
+        show("#fPass2", !validConfirmation);
+        show("#fTerms", !acceptedTerms);
+        if (!(validName && validEmail && validPassword && validConfirmation && acceptedTerms)) {
+          const firstInvalid = ["#fName", "#fEmail", "#fPass", "#fPass2", "#fTerms"]
+            .map(id => $(id)).find(field => field.classList.contains("invalid"));
           if (firstInvalid) $("input, select, textarea", firstInvalid).focus();
           return;
         }
-        const btn = $("#btnReg");
-        btn.disabled = true; btn.textContent = "Đang tạo tài khoản…";
- feat/vu-ngoc-chinh
+
+        const button = $("#btnReg");
+        button.disabled = true;
+        button.textContent = "Đang tạo tài khoản…";
         let sharedSignup = null;
+        let needsApproval = false;
         try {
           if (sharedMode) {
-            sharedSignup = await VS.sharedAuth.signUp(name, email, pass, role);
+            sharedSignup = await VS.sharedAuth.signUp(name, email, password, role);
           } else {
             await VS.sleep(600);
-            db.users.push({ id: VS.uid("users"), name, email, password: pass, role, status: "pending", joinedAt: VS.today(), bio: "", completedLessons: [] });
+            needsApproval = role === "teacher" || db.settings?.approve !== false;
+            const status = needsApproval ? "pending" : "active";
+            db.users.push({ id: VS.uid("users"), name, email, password, role, status, joinedAt: VS.today(), bio: "", completedLessons: [] });
             VS.save();
           }
         } catch (error) {
           VS.toast(error.message, "err");
-          btn.disabled = false; btn.textContent = "Đăng ký";
+          button.disabled = false;
+          button.textContent = "Đăng ký";
           return;
         }
+
         const statusMessage = sharedMode
-          ? sharedSignup.confirmationRequired
-            ? "Tài khoản đã được tạo trên backend dùng chung. Hãy xác nhận email rồi đăng nhập."
-            : "Tài khoản sinh viên dùng chung đã được tạo. Bạn có thể đăng nhập."
-          : `Tài khoản <b>${VS.esc(email)}</b> đang ở trạng thái <span class="badge badge-warn">Chờ duyệt</span>.<br>Quản trị viên sẽ phê duyệt trong thời gian sớm nhất.`;
+          ? (sharedSignup.requestedRole === "teacher"
+            ? (sharedSignup.confirmationRequired
+              ? "Đã tạo tài khoản sinh viên và gửi yêu cầu vai trò giảng viên. Hãy xác nhận email; quản trị viên sẽ duyệt quyền giảng viên."
+              : "Đã tạo tài khoản sinh viên và gửi yêu cầu vai trò giảng viên. Quản trị viên sẽ duyệt quyền giảng viên.")
+            : (sharedSignup.confirmationRequired
+              ? "Tài khoản đã được tạo. Hãy xác nhận email rồi đăng nhập."
+              : "Tài khoản sinh viên dùng chung đã được tạo. Bạn có thể đăng nhập."))
+          : `Tài khoản <b>${VS.esc(email)}</b> ${needsApproval
+            ? 'đang ở trạng thái <span class="badge badge-warn">Chờ duyệt</span>.<br>Quản trị viên sẽ phê duyệt trong thời gian sớm nhất.'
+            : "đã được kích hoạt và có thể đăng nhập ngay."}`;
         const footerMessage = sharedMode
-          ? "Mật khẩu được Supabase quản lý; VectorSpace không lưu mật khẩu đăng ký trong dữ liệu trình duyệt."
-          : "Mẹo demo: đăng nhập admin@vs.edu.vn → Người dùng để duyệt tài khoản này ngay.";
+          ? (sharedSignup.requestedRole === "teacher"
+            ? "Yêu cầu vai trò được gửi kèm đăng ký; quyền thực tế chỉ do quản trị viên cấp."
+            : "Mật khẩu được Supabase quản lý; VectorSpace không lưu mật khẩu đăng ký trong dữ liệu trình duyệt.")
+          : needsApproval
+            ? "Mẹo demo: đăng nhập admin@vs.edu.vn → Người dùng để duyệt tài khoản này ngay."
+            : "Tài khoản đã được kích hoạt và có thể đăng nhập ngay.";
         $("#regCard").innerHTML = `<div class="center sec-sm">
           <div class="success-mascot" data-mascot="nene" data-size="112" data-mood="happy"></div>
           <h2>Đăng ký thành công!</h2>
           <p class="muted mt-8">${statusMessage}</p>
-
-        await VS.sleep(600);
-        // Keep teacher accounts pending even when student auto-approval is enabled.
-        const needsApproval = role === "teacher" || db.settings?.approve !== false;
-        const status = needsApproval ? "pending" : "active";
-        db.users.push({ id: VS.uid("users"), name, email, password: pass, role, status, joinedAt: VS.today(), bio: "", completedLessons: [] });
-        VS.save();
-        $("#regCard").innerHTML = `<div class="center sec-sm">
-          <div class="success-mascot" data-mascot="nene" data-size="112" data-mood="happy"></div>
-          <h2>Đăng ký thành công!</h2>
-          <p class="muted mt-8">Tài khoản <b>${VS.esc(email)}</b> ${needsApproval ? 'đang ở trạng thái <span class="badge badge-warn">Chờ duyệt</span>.<br>Quản trị viên sẽ phê duyệt trong thời gian sớm nhất.' : 'đã được kích hoạt và có thể đăng nhập ngay.'}</p>
- dev
-          <div class="flex center mt-24 vs-inline-d2cb19f987">
+          <div class="flex center mt-24">
             <a class="btn btn-primary" href="login.html">Về trang đăng nhập</a>
             <a class="btn btn-ghost" href="index.html">Trang chủ</a>
           </div>
-feat/vu-ngoc-chinh
           <p class="xs muted mt-16">${footerMessage}</p>
         </div>`;
         VS.mascot.mountSlots($("#regCard"));
-        VS.toast(sharedMode ? "Đã tạo tài khoản dùng chung." : "Đã tạo tài khoản — chờ quản trị viên duyệt.");
-
-          ${needsApproval ? '<p class="xs muted mt-16">Mẹo demo: đăng nhập admin@vs.edu.vn → Người dùng để duyệt tài khoản này ngay.</p>' : ''}
-        </div>`;
-        VS.mascot.mountSlots($("#regCard"));
-        VS.toast(needsApproval ? "Đã tạo tài khoản — chờ quản trị viên duyệt." : "Đã tạo tài khoản và kích hoạt.");
- dev
+        VS.toast(sharedMode ? "Đã tạo tài khoản dùng chung." : (needsApproval ? "Đã tạo tài khoản — chờ quản trị viên duyệt." : "Đã tạo tài khoản và kích hoạt."));
       });
     })();
   </script>

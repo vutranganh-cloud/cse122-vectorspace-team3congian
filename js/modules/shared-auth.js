@@ -127,14 +127,28 @@
   };
   const signUp = async (name, email, password, role) => {
     if (!isConfigured()) throw new Error("Chưa cấu hình backend dùng chung.");
-    if (role !== "student") throw new Error("Tài khoản giảng viên cần được cấp quyền bởi quản trị viên Supabase.");
+    if (!["student", "teacher"].includes(role)) throw new Error("Vai trò đăng ký không hợp lệ.");
     const result = await authRequest("signup", {
       email: String(email).trim().toLowerCase(),
       password,
-      data: { full_name: String(name).trim() }
+      data: {
+        full_name: String(name).trim(),
+        requested_role: role
+      }
     });
-    if (!result || !result.user) throw new Error("Supabase không trả về thông tin tài khoản sau khi đăng ký.");
-    return { confirmationRequired: !result.access_token, email: result.user.email || email };
+    // GoTrue returns a User object directly when email confirmation is enabled,
+    // but nests the user in an access-token response when confirmation is off.
+    const user = result && (result.user || (result.id && result.email ? result : null));
+    if (!user) throw new Error("Supabase không trả về thông tin tài khoản sau khi đăng ký.");
+    const accessToken = result.access_token || (result.session && result.session.access_token);
+    return { confirmationRequired: !accessToken, email: user.email || email, requestedRole: role };
+  };
+  const resendSignupConfirmation = (email) => {
+    if (!isConfigured()) throw new Error("Chưa cấu hình backend dùng chung.");
+    return authRequest("resend", {
+      type: "signup",
+      email: String(email).trim().toLowerCase()
+    });
   };
   const sendPasswordReset = (email, redirectTo) => {
     if (!isConfigured()) throw new Error("Chưa cấu hình backend dùng chung.");
@@ -186,11 +200,23 @@
     method: "POST",
     body: { p_enrollment_id: Number(id), p_decision: decision, p_reason: reason || "" }
   });
+  const getSignupReviewRequests = () => apiRequest(
+    "signup_review_requests?select=user_id,email,full_name,requested_role,status,requested_at,reviewed_at,review_note&order=requested_at.desc"
+  );
+  const approveSignupRequest = (userId) => apiRequest("rpc/admin_approve_signup", {
+    method: "POST",
+    body: { p_user_id: userId }
+  });
+  const rejectSignupRequest = (userId, note = "") => apiRequest("rpc/admin_reject_signup", {
+    method: "POST",
+    body: { p_user_id: userId, p_note: String(note || "").trim() }
+  });
 
   VS.sharedAuth = {
     isConfigured,
     signIn,
     signUp,
+    resendSignupConfirmation,
     sendPasswordReset,
     updatePassword,
     signOut,
@@ -205,7 +231,10 @@
     getManagerRequests,
     getProfiles,
     requestEnrollment,
-    reviewEnrollment
+    reviewEnrollment,
+    getSignupReviewRequests,
+    approveSignupRequest,
+    rejectSignupRequest
   };
 
   const localLogin = VS.session.login.bind(VS.session);
