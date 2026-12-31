@@ -30,6 +30,7 @@
         </div>
         <div class="notice info mb-16" id="ctxNote" hidden></div>
         <div class="notice danger mb-16" id="loginErr" hidden></div>
+        <button class="btn btn-ghost btn-sm mb-16" type="button" id="resendConfirm" hidden>Gửi lại email xác nhận</button>
         <form id="loginForm" novalidate>
           <div class="field" id="fEmail">
             <label for="email">Email</label>
@@ -69,7 +70,6 @@
   <script src="../js/api.js"></script>
   <script src="../js/shared-config.js"></script>
   <script src="../js/modules/shared-auth.js"></script>
-
   <script src="../js/main.js?v=20261228-6"></script>
   <script src="../js/mascots.js"></script>
   <script src="../js/banner.js"></script>
@@ -77,8 +77,29 @@
     (function () {
       const $ = VS.$;
       const fEmail = $("#fEmail"), fPass = $("#fPass"), errBox = $("#loginErr"), btn = $("#btnLogin");
+      const resendButton = $("#resendConfirm");
       const setErr = (msg) => { errBox.textContent = msg; errBox.hidden = false; };
-      const clearErr = () => { errBox.hidden = true; fEmail.classList.remove("invalid"); fPass.classList.remove("invalid"); };
+      const clearErr = () => { errBox.hidden = true; resendButton.hidden = true; fEmail.classList.remove("invalid"); fPass.classList.remove("invalid"); };
+
+      resendButton.addEventListener("click", async () => {
+        const email = $("#email").value.trim();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          setErr("Hãy nhập đúng email cần xác nhận trước.");
+          $("#email").focus();
+          return;
+        }
+        resendButton.disabled = true;
+        resendButton.textContent = "Đang gửi…";
+        try {
+          await VS.sharedAuth.resendSignupConfirmation(email);
+          setErr("Đã yêu cầu gửi lại email xác nhận. Hãy kiểm tra Hộp thư đến và Spam.");
+          resendButton.hidden = true;
+        } catch (error) {
+          setErr(error.message || "Chưa gửi lại được email xác nhận.");
+          resendButton.disabled = false;
+          resendButton.textContent = "Gửi lại email xác nhận";
+        }
+      });
 
       const nextParam = VS.param("next");
       const safeNext = (() => {
@@ -141,7 +162,13 @@
             : "my-progress.html");
           setTimeout(() => (location.href = target), 500);
         } catch (err) {
-          setErr(err.message);
+          const isUnconfirmed = /email not confirmed|email_not_confirmed/i.test(err.message || "");
+          setErr(isUnconfirmed
+            ? "Supabase vẫn ghi nhận email này chưa được xác nhận. Gửi lại email xác nhận hoặc kiểm tra tài khoản trong Authentication → Users của đúng project."
+            : err.message);
+          resendButton.hidden = !isUnconfirmed;
+          resendButton.disabled = false;
+          resendButton.textContent = "Gửi lại email xác nhận";
           btn.disabled = false; btn.textContent = "Đăng nhập";
         }
       });

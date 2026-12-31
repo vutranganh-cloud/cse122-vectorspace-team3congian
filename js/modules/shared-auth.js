@@ -143,6 +143,13 @@
     const accessToken = result.access_token || (result.session && result.session.access_token);
     return { confirmationRequired: !accessToken, email: user.email || email, requestedRole: role };
   };
+  const resendSignupConfirmation = (email) => {
+    if (!isConfigured()) throw new Error("Chưa cấu hình backend dùng chung.");
+    return authRequest("resend", {
+      type: "signup",
+      email: String(email).trim().toLowerCase()
+    });
+  };
   const getPendingStudentAccounts = () => apiRequest("rpc/get_pending_student_accounts", {
     method: "POST",
     body: {}
@@ -197,6 +204,17 @@
     method: "POST",
     body: { p_course_id: Number(courseId) }
   });
+  const getSignupReviewRequests = () => apiRequest(
+    "signup_review_requests?select=user_id,email,full_name,requested_role,status,requested_at,reviewed_at,review_note&order=requested_at.desc"
+  );
+  const approveSignupRequest = (userId) => apiRequest("rpc/admin_approve_signup", {
+    method: "POST",
+    body: { p_user_id: userId }
+  });
+  const rejectSignupRequest = (userId, note = "") => apiRequest("rpc/admin_reject_signup", {
+    method: "POST",
+    body: { p_user_id: userId, p_note: String(note || "").trim() }
+  });
   const reviewEnrollment = (id, decision, reason) => {
     const rawId = String(id ?? "").trim();
     if (!/^\d+$/.test(rawId)) throw new Error("Mã yêu cầu ghi danh không hợp lệ.");
@@ -210,6 +228,7 @@
     isConfigured,
     signIn,
     signUp,
+    resendSignupConfirmation,
     sendPasswordReset,
     updatePassword,
     signOut,
@@ -225,6 +244,9 @@
     getProfiles,
     requestEnrollment,
     reviewEnrollment,
+    getSignupReviewRequests,
+    approveSignupRequest,
+    rejectSignupRequest,
     getPendingStudentAccounts,
     reviewStudentAccount
   };
