@@ -1,0 +1,242 @@
+(function () {
+  const VS = (window.VS = window.VS || {});
+  const AUTH_KEY = "vs_shared_auth_v1";
+  const SESSION_KEY = "vs_session_v1";
+  const config = window.VS_SHARED_CONFIG || {};
+  const baseUrl = String(config.supabaseUrl || "").replace(/\/+$/, "");
+  const anonKey = String(config.supabaseAnonKey || "");
+
+  const isConfigured = () => /^https:\/\/[^/]+$/.test(baseUrl) && anonKey.length > 0;
+  const readStoredAuth = () => {
+    try { return JSON.parse(localStorage.getItem(AUTH_KEY) || "null"); } catch (error) { return null; }
+  };
+  const parseResponse = async (response) => {
+    const text = await response.text();
+    let data = null;
+    if (text) {
+      try { data = JSON.parse(text); } catch (error) { throw new Error("Backend trả về dữ liệu không hợp lệ."); }
+    }
+    if (!response.ok) {
+      throw new Error(data && (data.msg || data.message || data.error_description || data.error) || `Backend từ chối yêu cầu (${response.status}).`);
+    }
+    return data;
+  };
+  const authRequest = async (path, body, token) => {
+    const headers = { apikey: anonKey, "Content-Type": "application/json" };
+    if (token) headers.Authorization = "Bearer " + token;
+    return parseResponse(await fetch(baseUrl + "/auth/v1/" + path, {
+      method: "POST",
+      headers,
+      body: JSON.stringify(body)
+    }));
+  };
+  const saveAuth = (data) => {
+    const value = {
+      accessToken: data.access_token,
+      refreshToken: data.refresh_token,
+      expiresAt: Date.now() + (Number(data.expires_in) || 3600) * 1000,
+      userId: data.user && data.user.id
+    };
+    localStorage.setItem(AUTH_KEY, JSON.stringify(value));
+    return value;
+  };
+  const getAccessToken = async () => {
+    if (!isConfigured()) throw new Error("Chưa cấu hình backend dùng chung.");
+    const current = readStoredAuth();
+    if (!current || !current.accessToken || !current.refreshToken) {
+      throw new Error("Hãy đăng nhập bằng tài khoản dùng chung để tiếp tục.");
+    }
+    if (current.expiresAt > Date.now() + 30000) return current.accessToken;
+    const refreshed = await authRequest("token?grant_type=refresh_token", { refresh_token: current.refreshToken });
+    return saveAuth(refreshed).accessToken;
+  };
+  const apiRequest = async (path, options = {}) => {
+    if (!isConfigured()) throw new Error("Chưa cấu hình backend dùng chung.");
+    const token = options.public ? anonKey : await getAccessToken();
+    const headers = {
+      apikey: anonKey,
+      Authorization: "Bearer " + token,
+      Accept: "application/json"
+    };
+    if (options.body !== undefined) headers["Content-Type"] = "application/json";
+    if (options.returnRepresentation) headers.Prefer = "return=representation";
+    const response = await fetch(baseUrl + "/rest/v1/" + path, {
+      method: options.method || "GET",
+      headers,
+      body: options.body === undefined ? undefined : JSON.stringify(options.body)
+    });
+    return parseResponse(response);
+  };
+  const getProfile = async (userId, token) => {
+    const headers = { apikey: anonKey, Authorization: "Bearer " + token };
+    const query = "profiles?select=id,email,full_name,role,status&id=eq." + encodeURIComponent(userId);
+    const result = await parseResponse(await fetch(baseUrl + "/rest/v1/" + query, { headers }));
+    if (!Array.isArray(result) || !result.length) {
+      throw new Error("Không tìm thấy hồ sơ dùng chung. Hãy chạy migration Supabase và kiểm tra trigger hồ sơ.");
+    }
+    return result[0];
+  };
+  const saveUserSession = (profile) => {
+    const db = VS.db();
+    let localUser = db.users.find(user => user.email.toLowerCase() === profile.email.toLowerCase());
+    if (!localUser) {
+      localUser = {
+        id: VS.uid("users"),
+        name: profile.full_name,
+        email: profile.email,
+        password: "",
+        role: profile.role,
+        status: profile.status,
+        joinedAt: VS.today(),
+        bio: "",
+        completedLessons: []
+      };
+      db.users.push(localUser);
+      VS.save();
+    }
+    const session = {
+      id: localUser.id,
+      authId: profile.id,
+      provider: "supabase",
+      name: profile.full_name,
+      email: profile.email,
+      role: profile.role,
+      status: profile.status,
+      loginAt: new Date().toISOString()
+    };
+    localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    return session;
+  };
+  const signIn = async (email, password) => {
+    if (!isConfigured()) throw new Error("Chưa cấu hình backend dùng chung.");
+    const data = await authRequest("token?grant_type=password", {
+      email: String(email).trim().toLowerCase(),
+      password
+    });
+    const auth = saveAuth(data);
+    try {
+      const profile = await getProfile(auth.userId, auth.accessToken);
+      if (profile.status === "pending") throw new Error("Tài khoản đang chờ quản trị viên kích hoạt.");
+      if (profile.status !== "active") throw new Error("Tài khoản đã bị khoá hoặc không hoạt động.");
+      return saveUserSession(profile);
+    } catch (error) {
+      localStorage.removeItem(AUTH_KEY);
+      localStorage.removeItem(SESSION_KEY);
+      throw error;
+    }
+  };
+  const signUp = async (name, email, password, role) => {
+    if (!isConfigured()) throw new Error("Chưa cấu hình backend dùng chung.");
+    if (!["student", "teacher"].includes(role)) throw new Error("Vai trò đăng ký không hợp lệ.");
+    const result = await authRequest("signup", {
+      email: String(email).trim().toLowerCase(),
+      password,
+      data: {
+        full_name: String(name).trim(),
+        requested_role: role
+      }
+    });
+    // GoTrue returns a User object directly when email confirmation is enabled,
+    // but nests the user in an access-token response when confirmation is off.
+    const user = result && (result.user || (result.id && result.email ? result : null));
+    if (!user) throw new Error("Supabase không trả về thông tin tài khoản sau khi đăng ký.");
+    const accessToken = result.access_token || (result.session && result.session.access_token);
+    return { confirmationRequired: !accessToken, email: user.email || email, requestedRole: role };
+  };
+  const resendSignupConfirmation = (email) => {
+    if (!isConfigured()) throw new Error("Chưa cấu hình backend dùng chung.");
+    return authRequest("resend", {
+      type: "signup",
+      email: String(email).trim().toLowerCase()
+    });
+  };
+  const sendPasswordReset = (email, redirectTo) => {
+    if (!isConfigured()) throw new Error("Chưa cấu hình backend dùng chung.");
+    return authRequest("recover?redirect_to=" + encodeURIComponent(redirectTo), {
+      email: String(email).trim().toLowerCase()
+    });
+  };
+  const updatePassword = async (accessToken, password) => {
+    if (!isConfigured()) throw new Error("Chưa cấu hình backend dùng chung.");
+    const response = await fetch(baseUrl + "/auth/v1/user", {
+      method: "PUT",
+      headers: {
+        apikey: anonKey,
+        Authorization: "Bearer " + accessToken,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ password })
+    });
+    const result = await parseResponse(response);
+    localStorage.removeItem(AUTH_KEY);
+    localStorage.removeItem(SESSION_KEY);
+    return result;
+  };
+  const signOut = async () => {
+    const current = readStoredAuth();
+    localStorage.removeItem(AUTH_KEY);
+    localStorage.removeItem(SESSION_KEY);
+    if (!current || !current.accessToken || !isConfigured()) return;
+    await authRequest("logout", {}, current.accessToken);
+  };
+  const getSharedCourses = () => apiRequest("shared_courses?select=course_id,is_open,student_count", { public: true });
+  const getCurrentStudentRequests = () => {
+    const session = VS.session.get();
+    if (!session || !session.authId) return Promise.reject(new Error("Đăng nhập dùng chung để xem yêu cầu ghi danh."));
+    return apiRequest("enrollment_requests?select=id,course_id,student_id,status,requested_at,reviewed_at,reviewed_by,rejection_reason&student_id=eq." + encodeURIComponent(session.authId) + "&order=requested_at.desc");
+  };
+  const getManagedCourseIds = () => apiRequest("rpc/get_my_managed_course_ids", { method: "POST", body: {} });
+  const getManagerRequests = () => apiRequest("enrollment_requests?select=id,course_id,student_id,status,requested_at,reviewed_at,reviewed_by,rejection_reason&order=requested_at.desc");
+  const getProfiles = (ids) => {
+    if (!ids.length) return Promise.resolve([]);
+    const filter = "in.(" + ids.map(id => encodeURIComponent(id)).join(",") + ")";
+    return apiRequest("profiles?select=id,email,full_name&id=" + filter);
+  };
+  const requestEnrollment = (courseId) => apiRequest("rpc/request_course_enrollment", {
+    method: "POST",
+    body: { p_course_id: Number(courseId) }
+  });
+  const reviewEnrollment = (id, decision, reason) => apiRequest("rpc/review_course_enrollment", {
+    method: "POST",
+    body: { p_enrollment_id: Number(id), p_decision: decision, p_reason: reason || "" }
+  });
+  const getSignupReviewRequests = () => apiRequest(
+    "signup_review_requests?select=user_id,email,full_name,requested_role,status,requested_at,reviewed_at,review_note&order=requested_at.desc"
+  );
+  const approveSignupRequest = (userId) => apiRequest("rpc/admin_approve_signup", {
+    method: "POST",
+    body: { p_user_id: userId }
+  });
+  const rejectSignupRequest = (userId, note = "") => apiRequest("rpc/admin_reject_signup", {
+    method: "POST",
+    body: { p_user_id: userId, p_note: String(note || "").trim() }
+  });
+
+  VS.sharedAuth = {
+    isConfigured,
+    signIn,
+    signUp,
+    resendSignupConfirmation,
+    sendPasswordReset,
+    updatePassword,
+    signOut,
+    hasSession: () => {
+      const current = readStoredAuth();
+      return !!(current && current.accessToken);
+    },
+    getAccessToken,
+    getSharedCourses,
+    getCurrentStudentRequests,
+    getManagedCourseIds,
+    getManagerRequests,
+    getProfiles,
+    requestEnrollment,
+    reviewEnrollment,
+    getSignupReviewRequests,
+    approveSignupRequest,
+    rejectSignupRequest
+  };
+
+  const localLogin = VS.session.login.bind(VS.session);
+  VS.session.login = (email, password) => isConfigured() ? signIn(email, password) : localLogin(email, password);
+})();

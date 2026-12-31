@@ -22,7 +22,7 @@
 | Nhóm trưởng / điều phối | `Vũ Trang Anh (SV1)` | Chốt phạm vi, chia việc, theo dõi tiến độ, tổng hợp tài liệu và kiểm tra bản bàn giao cuối |
 | Thiết kế UI/UX & Responsive | `Vũ Trang Anh (SV1)` | Design system, màu sắc, nhân vật, layout 12 cột, responsive, dark mode và tài liệu Figma/Canvas |
 | Frontend lõi & Tích hợp | `Dương Thị Thảo (SV3)` | Header/footer (`main.js`), routing, session, phân quyền (`data-auth`, 403/404), xác thực và thông báo |
-| Dữ liệu & Công cụ học tập | `Vũ Ngọc Chinh (SV2)` | Mock API (`js/data.js`, `js/api.js`), thuật toán `js/matrix.js`, sao lưu JSON, review PR; phối hợp `Vũ Trang Anh` mảng Lab 2D/3D |
+| Dữ liệu & Công cụ học tập | `Vũ Ngọc Chinh (SV2)` | Mock API (`js/data.js`, `js/api.js`), thuật toán `js/modules/matrix.js`, sao lưu JSON, review PR; phối hợp `Vũ Trang Anh` mảng Lab 2D/3D |
 | Chức năng theo vai trò | `Vũ Trang Anh` · `Vũ Ngọc Chinh` · `Dương Thị Thảo` | **SV1 (Vũ Trang Anh):** Khách & Sinh viên · **SV2 (Vũ Ngọc Chinh):** Giảng viên · **SV3 (Dương Thị Thảo):** Quản trị viên |
 | Kiểm thử / phát hành | `Dương Thị Thảo (SV3)` | Kiểm tra nhất quán toàn dự án, chức năng, quyền, responsive, accessibility, tài liệu và đóng gói bàn giao |
 
@@ -77,8 +77,8 @@
 | Header/footer | `Dương Thị Thảo (SV3)` | Nav theo vai trò, mobile menu, chuông, tài khoản |
 | Session và phân quyền | `Dương Thị Thảo (SV3)` | `data-auth`, `next`, 403, kiểm tra lúc ghi dữ liệu |
 | Dữ liệu mẫu & Mock API | `Vũ Ngọc Chinh (SV2)` | Collection (`js/data.js`, `js/api.js`), ID liên kết, reset, backup |
-| Mô phỏng 2D/3D | `Vũ Trang Anh (SV1)` · `Vũ Ngọc Chinh (SV2)` | Canvas/WebGL (`gl3d.js`, `sim2d.js`), fallback, preset, tương tác |
-| Máy tính ma trận | `Vũ Ngọc Chinh (SV2)` · `Vũ Trang Anh (SV1)` | Thuật toán Fraction, Gauss, hạng, det, inverse, solve (`matrix.js`) & UI `VS-05` |
+| Mô phỏng 2D/3D | `Vũ Trang Anh (SV1)` · `Vũ Ngọc Chinh (SV2)` | Canvas 2D (`js/modules/gl3d.js`, `js/modules/sim2d.js`), preset, tương tác |
+| Máy tính ma trận | `Vũ Ngọc Chinh (SV2)` · `Vũ Trang Anh (SV1)` | Thuật toán Fraction, Gauss, hạng, det, inverse, solve (`js/modules/matrix.js`) & UI `VS-05` |
 | Trạng thái giao diện | `Dương Thị Thảo (SV3)` · `Cả nhóm` | Loading, empty, error, disabled, success, pending |
 | Accessibility | `Dương Thị Thảo (SV3)` | Focus, label, aria, keyboard, reduced motion |
 | Tài liệu thiết kế | `Vũ Trang Anh (SV1)` | Sitemap, flow, screen list, wireframe, CSV, Canvas |
@@ -164,3 +164,13 @@ Mỗi thành viên tự hoàn thành ít nhất 1 luồng end-to-end (**Figma/Ca
 - [Sơ đồ trang](sitemap.md)
 - [Luồng người dùng](user-flows.md)
 - [Hướng dẫn Figma/Canvas](figma-canvas-guide.md)
+
+## Đối chiếu M0
+
+Phân công dự kiến theo V3 §11.1. Trong CSV owner chịu trách nhiệm thực hiện (R), reviewer tư vấn và kiểm chéo (C), thành viên còn lại nhận thông báo (I), giảng viên duyệt học thuật và chủ dự án duyệt chuyển mức (A theo phạm vi). Chưa có chữ ký.
+
+- **SV1:** Khách + Sinh viên: G01–G03; S01–S05; C01–C03; chia sẻ responsive và gallery/layout. Lát cắt minh chứng đề xuất L02: mockup→HTML→CSS→JS kéo vector→mock data→progress→mobile→Git/PR→OBS; hoặc F02 hoàn chỉnh. Phải tự giải thích mathematical coordinate transformation.
+- **SV2:** Giảng viên, T01–T04, C06; chéo review PR, JS/mock/data engine. Lát cắt F04: tạo/giao bài, chấm, phản hồi, thống kê; có HTML/CSS/JS và data scope. Phải giải thích rule kiểm phép hàng/chấm/rubric.
+- **SV3:** Admin A01–A03, C04/C05/C07/C08; chéo design system/navigation/integration/release. Lát cắt F06: CRUD khóa/tài khoản, role guard, archive, dashboard update; có HTML/CSS/JS và data. Phải giải thích trạng thái và guard plus responsive.
+
+Cả 3 cùng chịu trách nhiệm về design/điều hướng/accessibility, JS/data/interaction, responsive/integration/release/QA; bảng owner có ít nhất một reviewer khác owner. Mỗi người phải tự làm và hiểu HTML + CSS + JS + dữ liệu + Git + OBS; agent không được giả là SV1/SV2/SV3 hay ký review thay.

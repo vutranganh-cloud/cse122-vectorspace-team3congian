@@ -64,7 +64,7 @@
   <div id="footer-root"></div>
   <script src="../js/data.js"></script>
   <script src="../js/api.js"></script>
-  <script src="../js/main.js?v=20261126-4"></script>
+  <script src="../js/main.js?v=20261228-6"></script>
   <script src="../js/mascots.js"></script>
   <script src="../js/banner.js"></script>
   <script>
@@ -112,7 +112,7 @@
               </div>
               <div class="course-actions">
                 <button class="btn btn-ghost btn-xs" data-addch="${c.id}">+ Chương</button>
-                <button class="btn btn-ghost btn-xs" data-archive="${c.id}">${c.status === "archived" ? "Kích hoạt" : "Lưu trữ"}</button>
+                <button class="btn btn-ghost btn-xs" data-archive="${c.id}">${c.status === "archived" ? "Khôi phục" : "Lưu trữ"}</button>
                 <button class="btn btn-ghost btn-xs" data-editc="${c.id}">Sửa</button>
                 <button class="btn btn-ghost btn-xs vs-inline-497726e8c9" data-delc="${c.id}">Xoá</button>
               </div>
@@ -151,16 +151,40 @@
         VS.$$("#courseList [data-editc]").forEach(b => b.onclick = () => openCourse(Number(b.dataset.editc)));
         VS.$$("#courseList [data-archive]").forEach(b => b.onclick = () => {
           const c = db.courses.find(x => x.id === Number(b.dataset.archive));
-          c.status = c.status === "archived" ? "active" : "archived";
-          VS.save(); renderKPIs(); renderCourses(); VS.toast(c.status === "archived" ? "Đã lưu trữ khóa học." : "Đã kích hoạt khóa học.");
+          if (c.status === "archived") {
+            c.status = c.archivedFromStatus === "draft" ? "draft" : "active";
+            delete c.archivedFromStatus;
+          } else {
+            c.archivedFromStatus = c.status;
+            c.status = "archived";
+          }
+          VS.save(); renderKPIs(); renderCourses(); VS.toast(c.status === "archived" ? "Đã lưu trữ khóa học." : c.status === "draft" ? "Đã khôi phục khóa học ở trạng thái bản nháp." : "Đã kích hoạt khóa học.");
         });
         VS.$$("#courseList [data-delc]").forEach(b => b.onclick = () => {
           const c = db.courses.find(x => x.id === Number(b.dataset.delc));
           const chs = chaptersOf(c.id), ls = lessonsOfCourse(c.id);
-          if (!confirm(`Xoá khóa “${c.title}” kèm ${chs.length} chương và ${ls.length} bài giảng? Không thể hoàn tác.`)) return;
+          const assignments = db.assignments.filter(x => x.courseId === c.id);
+          const exams = db.exams.filter(x => x.courseId === c.id);
+          const assignmentIds = new Set(assignments.map(x => x.id));
+          const examIds = new Set(exams.map(x => x.id));
+          const hasSubmissions = db.submissions.some(s =>
+            (s.kind === "assignment" && assignmentIds.has(s.refId)) || (s.kind === "exam" && examIds.has(s.refId))
+          );
+          if (hasSubmissions) {
+            VS.toast("Khóa học có bài nộp đã lưu. Hãy lưu trữ khóa thay vì xoá để giữ lịch sử điểm.", "err");
+            return;
+          }
+          if (!confirm(`Xoá khóa “${c.title}” cùng ${chs.length} chương, ${ls.length} bài giảng, ${assignments.length} bài tập và ${exams.length} đề thi? Thao tác không thể hoàn tác.`)) return;
+          const removedLessonIds = new Set(ls.map(l => l.id));
+          const removedQuestionIds = new Set([...assignments, ...exams].flatMap(x => x.questionIds || []));
           db.courses = db.courses.filter(x => x.id !== c.id);
           db.chapters = db.chapters.filter(x => x.courseId !== c.id);
           db.lessons = db.lessons.filter(x => x.courseId !== c.id);
+          db.assignments = db.assignments.filter(x => x.courseId !== c.id);
+          db.exams = db.exams.filter(x => x.courseId !== c.id);
+          db.users.forEach(u => { u.completedLessons = (u.completedLessons || []).filter(id => !removedLessonIds.has(id)); });
+          const stillUsedQuestionIds = new Set([...db.assignments, ...db.exams].flatMap(x => x.questionIds || []));
+          db.questions = db.questions.filter(q => !removedQuestionIds.has(q.id) || stillUsedQuestionIds.has(q.id));
           VS.save(); renderKPIs(); renderCourses(); VS.toast("Đã xoá khóa học.");
         });
       }
@@ -186,7 +210,7 @@
         $("#cdStatus").value = c ? c.status : "active";
         $("#cdSummary").value = c ? c.summary || "" : "";
         $("#cdStudents").value = c ? c.students || 0 : 0;
-        $("#cdLecturer").innerHTML = teachers.map(t => `<option value="${t.id}" ${c && c.lecturerId === t.id ? "selected" : ""}>${VS.esc(t.name)}</option>`).join("");
+        $("#cdLecturer").innerHTML = `<option value="">Chưa phân công</option>` + teachers.map(t => `<option value="${t.id}" ${c && c.lecturerId === t.id ? "selected" : ""}>${VS.esc(t.name)}</option>`).join("");
         $("#cdForm").querySelectorAll(".field").forEach(f => f.classList.remove("invalid"));
         $("#courseDlg").showModal();
       }
@@ -208,7 +232,7 @@
         const payload = {
           code: cd, semester: sem.value.trim(), title: title.value.trim(), credits,
           status: $("#cdStatus").value, summary: $("#cdSummary").value.trim(),
-          students: Number($("#cdStudents").value) || 0, lecturerId: Number($("#cdLecturer").value)
+          students: Math.max(0, Number($("#cdStudents").value) || 0), lecturerId: Number($("#cdLecturer").value) || null
         };
         if (editingCourse) Object.assign(editingCourse, payload);
         else {

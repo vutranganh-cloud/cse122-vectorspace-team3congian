@@ -3,6 +3,7 @@
   const VS = (window.VS = window.VS || {});
   const DB_KEY = "vs_db_v1";
   const SESS_KEY = "vs_session_v1";
+  const SESSION_KEY = "vs_session_tab_v1";
 
   const clone = (o) => JSON.parse(JSON.stringify(o));
   VS.sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -17,6 +18,8 @@
       } catch (e) {
         this.db = clone(window.VS_SEED);
       }
+      if (!this.db || typeof this.db !== "object") this.db = clone(window.VS_SEED);
+      if (!Array.isArray(this.db.enrollments)) this.db.enrollments = [];
       return this.db;
     },
     save() {
@@ -30,9 +33,49 @@
   VS.db = () => VS.store.init();
   VS.save = () => VS.store.save();
 
+  const mockApiBaseUrl = () => {
+    const raw = String((window.VS_SHARED_CONFIG || {}).mockApiBaseUrl || "").trim();
+    if (!raw) return "";
+    try {
+      const url = new URL(raw);
+      if (url.protocol !== "https:" || !url.hostname.endsWith(".mockapi.io") ||
+        url.pathname !== "/" || url.search || url.hash || url.username || url.password) return "";
+      return url.origin;
+    } catch (e) {
+      return "";
+    }
+  };
+  VS.mockApi = {
+    isConfigured: () => !!mockApiBaseUrl(),
+    async list(resource) {
+      const base = mockApiBaseUrl();
+      if (!base) throw new Error("Chưa cấu hình URL MockAPI hợp lệ trong js/shared-config.js.");
+      const name = String(resource || "");
+      if (!/^[a-zA-Z][a-zA-Z0-9_-]*$/.test(name)) throw new Error("Tên resource MockAPI không hợp lệ.");
+      const response = await fetch(`${base}/${encodeURIComponent(name)}`, {
+        headers: { Accept: "application/json" }
+      });
+      const text = await response.text();
+      let data = null;
+      if (text) {
+        try {
+          data = JSON.parse(text);
+        } catch (e) {
+          if (response.ok) throw new Error("MockAPI trả về JSON không hợp lệ.");
+        }
+      }
+      if (!response.ok) {
+        const detail = data && (data.message || data.error || data.msg);
+        throw new Error(detail || `MockAPI từ chối yêu cầu (${response.status}).`);
+      }
+      if (!Array.isArray(data)) throw new Error("MockAPI phải trả về một danh sách JSON.");
+      return data;
+    }
+  };
+
   const BACKUP_FORMAT = "vectorspace-backup";
   const BACKUP_VERSION = 1;
-  const BACKUP_COLLECTIONS = ["users", "courses", "chapters", "lessons", "assignments", "exams", "questions", "submissions", "qa", "notifications", "flashcards", "activity"];
+  const BACKUP_COLLECTIONS = ["users", "courses", "chapters", "lessons", "assignments", "exams", "questions", "submissions", "enrollments", "qa", "notifications", "flashcards", "activity"];
   const ID_COLLECTIONS = BACKUP_COLLECTIONS.filter((name) => name !== "activity");
   const isObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
   const isId = (value) => Number.isInteger(value) && value > 0;
@@ -76,6 +119,7 @@
   };
   const validateBackupData = (data) => {
     if (!isObject(data) || !isObject(data.meta)) invalid("thiếu metadata.");
+    if (data.enrollments === undefined) data.enrollments = [];
     BACKUP_COLLECTIONS.forEach((name) => {
       if (!Array.isArray(data[name])) invalid(`thiếu danh sách ${name}.`);
       data[name].forEach((record, index) => {
@@ -107,6 +151,31 @@
       requireString(course, "title", `khóa học ${i + 1}`, false);
       requireString(course, "summary", `khóa học ${i + 1}`);
       requireString(course, "status", `khóa học ${i + 1}`, false);
+    });
+    const coursesById = new Map(data.courses.map((course) => [course.id, course]));
+    const usersById = new Map(data.users.map((user) => [user.id, user]));
+    const enrollmentPairs = new Set();
+    data.enrollments.forEach((enrollment, i) => {
+      const label = `yêu cầu ghi danh ${i + 1}`;
+      if (!isId(enrollment.courseId) || !isId(enrollment.studentId)) invalid(`${label} thiếu khóa học hoặc sinh viên.`);
+      requireString(enrollment, "status", label, false);
+      requireString(enrollment, "requestedAt", label, false);
+      if (!["pending", "approved", "rejected"].includes(enrollment.status)) invalid(`${label} có trạng thái không hỗ trợ.`);
+      const course = coursesById.get(enrollment.courseId);
+      const student = usersById.get(enrollment.studentId);
+      if (!course || !student || student.role !== "student") invalid(`${label} tham chiếu khóa học hoặc sinh viên không hợp lệ.`);
+      const pair = `${enrollment.courseId}:${enrollment.studentId}`;
+      if (enrollmentPairs.has(pair)) invalid(`${label} bị trùng khóa học và sinh viên.`);
+      enrollmentPairs.add(pair);
+      if (enrollment.status === "pending") {
+        if (enrollment.reviewedAt !== undefined || enrollment.reviewedBy !== undefined) invalid(`${label} đang chờ duyệt nhưng đã có thông tin xét duyệt.`);
+      } else {
+        requireString(enrollment, "reviewedAt", label, false);
+        if (!isId(enrollment.reviewedBy)) invalid(`${label} thiếu người xét duyệt.`);
+        const reviewer = usersById.get(enrollment.reviewedBy);
+        if (!reviewer || !["teacher", "admin"].includes(reviewer.role)) invalid(`${label} có người xét duyệt không hợp lệ.`);
+      }
+      if (enrollment.rejectionReason !== undefined) requireString(enrollment, "rejectionReason", label);
     });
     data.chapters.forEach((chapter, i) => {
       requireString(chapter, "title", `chương ${i + 1}`, false);
@@ -242,28 +311,54 @@
   /* ---------- Phiên đăng nhập ---------- */
   VS.session = {
     get() {
-      try { return JSON.parse(localStorage.getItem(SESS_KEY)); } catch (e) { return null; }
+      try {
+        const persistent = localStorage.getItem(SESS_KEY);
+        const session = sessionStorage.getItem(SESSION_KEY);
+        const stored = JSON.parse(persistent || session || "null");
+        if (!stored) return null;
+        const user = VS.db().users.find((item) => item.id === stored.id);
+        if (!user || user.status !== "active" || user.role !== stored.role) {
+          this.clear();
+          return null;
+        }
+        return Object.assign({}, stored, { name: user.name, email: user.email });
+      } catch (e) { return null; }
     },
-    set(u) {
+    set(u, remember) {
+      const persist = remember === undefined ? localStorage.getItem(SESS_KEY) !== null : !!remember;
       const s = { id: u.id, name: u.name, email: u.email, role: u.role, loginAt: new Date().toISOString() };
-      localStorage.setItem(SESS_KEY, JSON.stringify(s));
+      this.clear();
+      (persist ? localStorage : sessionStorage).setItem(persist ? SESS_KEY : SESSION_KEY, JSON.stringify(s));
       return s;
     },
-    clear() { localStorage.removeItem(SESS_KEY); },
-    async login(email, password) {
+    clear() {
+      localStorage.removeItem(SESS_KEY);
+      sessionStorage.removeItem(SESSION_KEY);
+      localStorage.removeItem("vs_shared_auth_v1");
+    },
+    async login(email, password, remember = true) {
       await VS.sleep(550);
       const u = VS.db().users.find((x) => x.email.toLowerCase() === String(email).trim().toLowerCase());
       if (!u || u.password !== password) throw new Error("Email hoặc mật khẩu không đúng.");
       if (u.status === "pending") throw new Error("Tài khoản đang chờ quản trị viên duyệt.");
       if (u.status === "rejected") throw new Error("Tài khoản đã bị từ chối. Vui lòng liên hệ quản trị viên.");
       if (u.status === "locked") throw new Error("Tài khoản đã bị khoá. Vui lòng liên hệ quản trị viên.");
-      return VS.session.set(u);
+      return VS.session.set(u, remember);
     }
   };
   VS.user = () => {
     const s = VS.session.get();
     if (!s) return null;
-    return VS.db().users.find((x) => x.id === s.id) || null;
+    const user = VS.db().users.find((x) => x.id === s.id) || null;
+    if (!user) return s.authId ? s : null;
+    if (!s.authId) return user;
+    return Object.assign({}, user, {
+      name: s.name,
+      email: s.email,
+      role: s.role,
+      status: s.status,
+      authId: s.authId
+    });
   };
 
   /* ---------- Hằng số nhãn ---------- */

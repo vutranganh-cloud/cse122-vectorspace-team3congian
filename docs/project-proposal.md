@@ -126,7 +126,7 @@ Ngoài ra, giảng viên cần một công cụ để soạn nội dung, giao b�
 
 | Dữ liệu | `localStorage`, `sessionStorage` | Dữ liệu mock và phiên làm bài |
 
-| Mô phỏng 3D | WebGL tự viết | Có fallback Canvas 2D |
+| Mô phỏng 3D | Canvas 2D tự viết, phép chiếu phối cảnh | Tương tác xoay và zoom |
 
 | Mô phỏng 2D | Canvas API | Tương tác vector và phép biến đổi |
 
@@ -215,7 +215,7 @@ Ngoài ra, giảng viên cần một công cụ để soạn nội dung, giao b�
 
 | Dữ liệu chỉ lưu trên trình duyệt | Mất dữ liệu khi xoá cache hoặc đổi máy | Có xuất/nhập JSON và hướng dẫn sao lưu |
 
-| WebGL không khả dụng | Không hiển thị mô phỏng 3D | Có fallback Canvas 2D và thông báo rõ ràng |
+| Canvas 2D không khả dụng | Không hiển thị mô phỏng | Hiển thị thông báo rõ ràng |
 
 | Nội dung dài làm vỡ bố cục | Tràn chữ hoặc bảng | Dùng min-width, wrap, scroll container và kiểm thử nội dung dài |
 
@@ -243,3 +243,13 @@ Quản trị viên có thể kiểm soát hệ thống.
 - [Component](components.md)
 - [Trạng thái](states.md)
 - [Hướng dẫn Figma/Canvas](figma-canvas-guide.md)
+
+## Đối chiếu M0
+
+CSE122 • nhóm 3 sinh viên. P0 đóng kín nghiệp vụ, P1 kiểm định hiểu sâu qua dự đoán → thao tác → giải thích → vận dụng. Đo tỷ lệ đổi từ dự đoán sai sang giải thích đúng, ghi nhớ sau 7 ngày và thời gian từ nộp đến phản hồi. Tách dữ liệu demo khi báo cáo. Xem [truy xuất](requirements-traceability.md).
+
+| Mức | Ý nghĩa | Phạm vi |
+|---|---|---|
+| P0 – Bắt buộc học phần | Không thể bỏ qua khi bàn giao | 4 vai trò, toàn bộ 15 màn hình nền tảng và màn hình dùng chung cần thiết, luồng đầu-cuối, CRUD, mock data, form/search/filter, responsive, trạng thái, 4 hình thức truyền đạt trực quan (vượt ngưỡng tối thiểu 3), hồ sơ minh chứng |
+| P1 – Bắt buộc mục tiêu giáo dục đầy đủ | Phạm vi sản phẩm đích, không đánh đồng với MVP | 8 chương/40 bài hoàn chỉnh, 24 lab hoạt động (kế thừa 4 lab HTML và mở rộng đến không gian vector), 8 dự án cuối chương, chẩn đoán, bản đồ kiến thức, đánh giá hiểu sâu, 2 chế độ/4 tầng đọc, nút Chỗ tôi bị kẹt, Tháp Giải Đố Ma Trận, flashcards và ôn tập, tiến độ/nguyên nhân sai, dashboard giảng viên |
+| P2 – Nâng cao | Chỉ làm sau khi P0/P1 ổn định | AI/LLM thật, cá nhân hóa phức tạp, PWA, theme sáng bổ sung, hiệu ứng trang trí; backend thật không thuộc BTL frontend |

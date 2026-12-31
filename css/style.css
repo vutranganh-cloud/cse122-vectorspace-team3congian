@@ -127,6 +127,8 @@ body.dark .nav a.active, body.dark .nav .menu.active > button { color: var(--bra
 .menu-panel button { display: flex; width: 100%; align-items: center; gap: 8px; padding: 9px 12px; border: 0; border-radius: 8px; background: none; font-size: 14px; color: var(--ink); cursor: pointer; text-align: left; font-family: inherit; }
 .menu-panel button:hover { background: var(--surface-2); }
 .menu-panel .muted { font-size: 12px; }
+.maintenance-banner-shell { padding-top: 10px; }
+.maintenance-banner-shell .notice { margin-bottom: 0; }
 .header-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
 .icon-btn {
   width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface);
@@ -327,6 +329,103 @@ body.dark .tile-ic { color: var(--brand); }
 .notice.danger { border-color: var(--danger); background: var(--danger-soft); }
 .notice.info { border-color: var(--info); background: var(--info-soft); }
 
+/* ---------- Linearity mini-lab ---------- */
+.linearity-grid {
+  display: grid;
+  grid-template-columns: minmax(230px, .78fr) minmax(360px, 1.35fr) minmax(260px, .9fr);
+  gap: 18px;
+  align-items: stretch;
+}
+.linearity-controls,
+.linearity-graph,
+.linearity-checks { padding: 22px; }
+.linearity-functions { display: flex; flex-wrap: wrap; gap: 7px; }
+.linearity-functions .chip { min-height: 34px; }
+.linearity-sliders { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+.linearity-sliders .field { margin: 0; }
+.linearity-sliders input[type="range"] { width: 100%; accent-color: var(--brand); }
+.linearity-explanation {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+.linearity-graph { min-height: 390px; display: flex; flex-direction: column; }
+.linearity-graph-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.linearity-graph-head h3 { margin-top: 3px; font-size: 20px; }
+#linearityCanvas {
+  display: block;
+  width: 100%;
+  height: 315px;
+  margin-top: 10px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  cursor: crosshair;
+}
+.linearity-checks { display: flex; flex-direction: column; }
+.linearity-test-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.linearity-test-row > div { min-width: 0; }
+.linearity-test-row p { white-space: normal; overflow-wrap: anywhere; }
+.linearity-state {
+  display: inline-grid;
+  place-items: center;
+  min-width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-weight: 800;
+}
+.linearity-state.ok { background: var(--ok-soft); color: var(--ok); }
+.linearity-state.bad { background: var(--danger-soft); color: var(--danger); }
+.split-phase {
+  display: grid;
+  grid-template-columns: 38px 1fr;
+  gap: 10px;
+  align-items: center;
+  min-height: 64px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+.split-phase-dot {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--surface);
+  font-family: var(--mono);
+  font-weight: 800;
+}
+.split-phase.running { border-color: color-mix(in srgb, var(--brand) 36%, var(--line)); }
+.split-phase.done { border-color: var(--ok); background: var(--ok-soft); }
+.split-phase.done .split-phase-dot { background: var(--ok); }
+
+@media (max-width: 980px) {
+  .linearity-grid { grid-template-columns: 1fr 1fr; }
+  .linearity-checks { grid-column: 1 / -1; }
+}
+@media (max-width: 720px) {
+  .linearity-grid { grid-template-columns: 1fr; }
+  .linearity-controls,
+  .linearity-graph,
+  .linearity-checks { padding: 18px; }
+  .linearity-graph { min-height: 340px; }
+  #linearityCanvas { height: 270px; }
+  .linearity-sliders { grid-template-columns: 1fr; }
+}
+
 /* ---------- Math / matrix ---------- */
 .m { font-family: Georgia, 'Times New Roman', serif; font-style: italic; }
 .mono { font-family: var(--mono); font-size: 13px; }
@@ -380,6 +479,7 @@ dialog.dlg::backdrop { background: rgba(8, 14, 26, .55); backdrop-filter: blur(3
 .auth-card .brand { justify-content: center; margin-bottom: 18px; }
 .auth-foot { margin-top: 16px; text-align: center; font-size: 13.5px; color: var(--muted); }
 .demo-accounts { display: grid; gap: 8px; margin-top: 14px; }
+.demo-accounts[hidden] { display: none; }
 .demo-btn { display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; border: 1px dashed var(--line); border-radius: 10px; background: var(--surface-2); cursor: pointer; font-size: 13px; color: var(--ink); }
 .demo-btn:hover { border-color: var(--brand); }
 .demo-btn span:last-child { color: var(--muted); font-family: var(--mono); font-size: 11.5px; }

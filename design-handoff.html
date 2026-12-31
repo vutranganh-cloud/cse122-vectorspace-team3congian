@@ -91,6 +91,30 @@
   </main>
   <footer class="site-footer"><div class="container footer-in"><div><a class="brand" href="index.html">VectorSpace</a><p class="small muted mt-8">Gói bàn giao thiết kế cho CSE122 · Nhóm 3.</p></div><div><h4>Tài liệu</h4><a href="docs/design-handoff.md">Mục lục</a><a href="docs/screen-list.md">Màn hình</a></div><div><h4>Thiết kế</h4><a href="docs/wireframes.md">Wireframe</a><a href="docs/components.md">Component</a></div><div><h4>Phiên bản</h4><p class="small muted">v1.1<br>26/11/2026</p></div></div></footer>
   <script>
+    window.addEventListener("unload", function () {});
+    window.addEventListener("pagehide", function (event) {
+      if (event.persisted) {
+        try { sessionStorage.setItem("__vs_reload_on_return", "1"); } catch (_) {}
+      }
+    });
+    window.addEventListener("pageshow", function (event) {
+      const url = new URL(window.location.href);
+      let shouldRefresh = event.persisted;
+      try {
+        shouldRefresh = shouldRefresh || sessionStorage.getItem("__vs_reload_on_return") === "1";
+        sessionStorage.removeItem("__vs_reload_on_return");
+      } catch (_) {}
+      if (shouldRefresh) {
+        url.searchParams.set("__vs_refresh", String(Date.now()));
+        window.location.replace(url.href);
+        return;
+      }
+      if (url.searchParams.has("__vs_refresh")) {
+        url.searchParams.delete("__vs_refresh");
+        window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+      }
+    });
+
     const screens = [
       ["index","Trang chủ","guest"],["courses","Khóa học","guest"],["vector-visual","Phòng lab 3D","guest"],
       ["lesson-view","Bài giảng","guest"],["matrix-practice","Máy tính ma trận","guest"],["exam-taking","Đề kiểm tra","guest"],

@@ -78,6 +78,7 @@
               <button data-op="det">Định thức</button>
               <button data-op="inv">Nghịch đảo</button>
               <button data-op="solve">Giải hệ Ax = b</button>
+              <button data-op="multiply">Nhân MA = B</button>
             </div>
             <div id="problemContext" class="problem-context" hidden></div>
             <div id="opPanel" aria-live="polite">
@@ -116,15 +117,22 @@
   <div id="footer-root"></div>
   <script src="../js/data.js"></script>
   <script src="../js/api.js"></script>
-  <script src="../js/main.js?v=20261126-4"></script>
+  <script src="../js/main.js?v=20261228-6"></script>
   <script src="../js/mascots.js"></script>
   <script src="../js/banner.js"></script>
-  <script src="../js/matrix.js"></script>
+  <script src="../js/modules/matrix.js"></script>
   <script>
     (function () {
       const $ = VS.$;
       const F = VS.M.F;
-      const state = { rows: 3, cols: 3, values: {}, bValues: {}, last: null, op: "gauss" };
+      const state = {
+        rows: 3, cols: 3, values: {}, bValues: {}, last: null, op: "gauss",
+        multiply: {
+          m: [[1, 2, 3], [4, 5, 6]],
+          a: [[7, 8], [9, 10], [11, 12]],
+          mRows: 2, mCols: 3, aRows: 3, aCols: 2
+        }
+      };
       const EX = { rows: [[1, 2, 3], [2, 5, 3], [1, 0, 8]], b: [4, 11, 9] };
       const TOPIC = { det: "Định thức", rank: "Hạng ma trận", inv: "Nghịch đảo", solve: "Hệ phương trình" };
       const problems = [
@@ -262,6 +270,10 @@
       function render() {
         const L = state.last;
         const panel = $("#opPanel");
+        if (state.op === "multiply") {
+          renderMultiply();
+          return;
+        }
         if (!L) return;
         const { g, det, inv, sol, square, b } = L;
         const chips = `<div class="flex flex-wrap mb-16 vs-inline-f0abc1db33">
@@ -306,6 +318,211 @@
         panel.innerHTML = html;
         bindStepper(panel);
         panel.setAttribute("role", "region");
+      }
+
+      function getCellLabel(rowIdx, colIdx) {
+        return `a${rowIdx + 1}${colIdx + 1} → Hàng ${rowIdx + 1}, Cột ${colIdx + 1}`;
+      }
+
+      function resizeMultiplyMatrix(name, rows, cols) {
+        const mp = state.multiply;
+        mp[name + "Rows"] = rows;
+        mp[name + "Cols"] = cols;
+        const old = mp[name];
+        mp[name] = Array.from({ length: rows }, (_, i) =>
+          Array.from({ length: cols }, (_, j) =>
+            (old[i] && old[i][j] !== undefined) ? old[i][j] : 0
+          )
+        );
+      }
+
+      function multiplyMatrices() {
+        const mp = state.multiply;
+        const rows = mp.m.length;
+        const inner = mp.m[0].length;
+        const cols = mp.a[0].length;
+        const B = [];
+        for (let i = 0; i < rows; i++) {
+          const row = [];
+          for (let j = 0; j < cols; j++) {
+            let sum = F.zero;
+            for (let k = 0; k < inner; k++) {
+              sum = F.add(sum, F.mul(F.parse(mp.m[i][k]), F.parse(mp.a[k][j])));
+            }
+            row.push(sum);
+          }
+          B.push(row);
+        }
+        return B;
+      }
+
+      function renderMultiply() {
+        const mp = state.multiply;
+        const matched = mp.mCols === mp.aRows;
+        const panel = $("#opPanel");
+        const matrixHTML = (name, title, colorClass) => {
+          const rows = mp[name + "Rows"];
+          const cols = mp[name + "Cols"];
+          let cells = "";
+          for (let i = 0; i < rows; i++) {
+            for (let j = 0; j < cols; j++) {
+              const key = `${name}-${i}-${j}`;
+              const value = mp[name][i][j];
+              cells += `<input class="pipeline-cell ${colorClass}" id="${key}" type="text" inputmode="decimal" value="${VS.esc(String(value))}" aria-label="${getCellLabel(i, j)}" data-matrix="${name}" data-row="${i}" data-col="${j}">`;
+            }
+          }
+          return `<div class="pipeline-matrix-card">
+            <div class="pipeline-matrix-title"><b>${title}</b><span class="badge" id="${name}Size">${rows} × ${cols}</span></div>
+            <div class="pipeline-size-controls">
+              <div class="field"><label for="${name}Rows">Số dòng</label><select id="${name}Rows">${[1,2,3,4].map(n => `<option ${n === rows ? "selected" : ""}>${n}</option>`).join("")}</select></div>
+              <div class="field"><label for="${name}Cols">Số cột</label><select id="${name}Cols">${[1,2,3,4].map(n => `<option ${n === cols ? "selected" : ""}>${n}</option>`).join("")}</select></div>
+            </div>
+            <div class="pipeline-grid" style="grid-template-columns:repeat(${cols},minmax(48px,1fr))">${cells}</div>
+          </div>`;
+        };
+
+        panel.innerHTML = `<div class="pipeline-toolbar">
+          <div>
+            <b>Ống rót ma trận</b>
+            <p class="xs muted mt-8">Nhấp một ô kết quả để xem hàng M nhân cột A ra sao.</p>
+          </div>
+          <div class="pipeline-size-status ${matched ? "matched" : "mismatch"}">
+            <span>[m × n] M = <b id="mSizeText">${mp.mRows} × ${mp.mCols}</b></span>
+            <span>·</span>
+            <span>[p × q] A = <b id="aSizeText">${mp.aRows} × ${mp.aCols}</b></span>
+          </div>
+        </div>
+        <div class="pipeline-wrap">
+          ${matrixHTML("m", "M · Phép tính theo hàng", "m-cell")}
+          <span class="pipeline-op">×</span>
+          ${matrixHTML("a", "A · Đầu vào theo cột", "a-cell")}
+          <span class="pipeline-op">=</span>
+          <div class="pipeline-matrix-card pipeline-result-card">
+            <div class="pipeline-matrix-title"><b>B · Kết quả</b><span class="badge" id="bSize">${matched ? mp.mRows + " × " + mp.aCols : "Không khớp"}</span></div>
+            <div id="pipelineResultGrid" class="pipeline-grid" style="grid-template-columns:repeat(${matched ? mp.aCols : 1},minmax(48px,1fr))"></div>
+          </div>
+        </div>
+        <div id="pipelineMatchNotice" class="notice ${matched ? "" : "warn"} mt-16 small"></div>
+        <div class="flex flex-wrap mt-16">
+          <button class="btn btn-primary btn-sm" id="multiplyBtn" ${matched ? "" : "disabled"}>Nhân ma trận</button>
+          ${matched ? "" : `<button class="btn btn-ghost btn-sm" id="autoMatchBtn">Tự khớp kích thước</button>`}
+        </div>
+        <div id="pipelineFormula" class="pipeline-formula mt-16"></div>`;
+
+        const notice = $("#pipelineMatchNotice");
+        if (matched) {
+          notice.innerHTML = `<b>Đã khớp chiều.</b> Số cột của M bằng số hàng của A: ${mp.mCols} = ${mp.aRows}.`;
+        } else {
+          notice.innerHTML = `<b>Chưa khớp kích thước.</b> Phép nhân cần <b>cols(M) = rows(A)</b>, nhưng hiện tại là <b>${mp.mCols} ≠ ${mp.aRows}</b>. Hãy thêm cột/hàng toàn số 0 bằng nút Tự khớp.`;
+        }
+
+        const resultGrid = $("#pipelineResultGrid");
+        let activeResultCell = null;
+        const updateStoredValue = (el) => {
+          mp[el.dataset.matrix][Number(el.dataset.row)][Number(el.dataset.col)] = el.value.trim() || "0";
+        };
+        const hasValidInputs = () => {
+          let valid = true;
+          panel.querySelectorAll(".pipeline-cell").forEach((el) => {
+            try {
+              F.parse(el.value.trim() || "0");
+              el.style.borderColor = "";
+            } catch (error) {
+              el.style.borderColor = "var(--danger)";
+              valid = false;
+            }
+          });
+          return valid;
+        };
+        const renderFormula = (i, j, B) => {
+          const terms = [];
+          for (let k = 0; k < mp.mCols; k++) {
+            terms.push(`(${F.str(F.parse(mp.m[i][k]))} × ${F.str(F.parse(mp.a[k][j]))})`);
+          }
+          $("#pipelineFormula").innerHTML =
+            `<div class="pipeline-formula-card"><b>B[${i + 1},${j + 1}]</b><span class="mono"> = ${terms.join(" + ")}</span><b class="pipeline-answer">= ${F.str(B[i][j])}</b></div>`;
+        };
+        const refreshResult = () => {
+          if (!matched) return;
+          const resultCells = resultGrid.querySelectorAll(".b-result-cell");
+          if (!hasValidInputs()) {
+            resultCells.forEach((cell) => {
+              cell.textContent = "—";
+              cell.setAttribute("aria-label", `B hàng ${Number(cell.dataset.brow) + 1}, cột ${Number(cell.dataset.bcol) + 1}: dữ liệu không hợp lệ`);
+            });
+            notice.innerHTML = `<b class="danger-text">Có ô chứa giá trị không hợp lệ.</b> Hãy nhập số hoặc phân số như 1/3.`;
+            $("#pipelineFormula").innerHTML = "";
+            return;
+          }
+
+          const B = multiplyMatrices();
+          resultCells.forEach((cell) => {
+            const i = Number(cell.dataset.brow);
+            const j = Number(cell.dataset.bcol);
+            const value = F.str(B[i][j]);
+            cell.textContent = value;
+            cell.setAttribute("aria-label", `B hàng ${i + 1}, cột ${j + 1}: ${value}`);
+          });
+          notice.innerHTML = `<b>Đã khớp chiều.</b> Số cột của M bằng số hàng của A: ${mp.mCols} = ${mp.aRows}.`;
+          if (activeResultCell) renderFormula(activeResultCell.i, activeResultCell.j, B);
+        };
+        panel.querySelectorAll(".pipeline-cell").forEach((el) => el.addEventListener("input", () => {
+          updateStoredValue(el);
+          refreshResult();
+        }));
+
+        ["m", "a"].forEach((name) => {
+          $(`#${name}Rows`).addEventListener("change", (e) => {
+            resizeMultiplyMatrix(name, Number(e.target.value), mp[name + "Cols"]);
+            renderMultiply();
+          });
+          $(`#${name}Cols`).addEventListener("change", (e) => {
+            resizeMultiplyMatrix(name, mp[name + "Rows"], Number(e.target.value));
+            renderMultiply();
+          });
+        });
+
+        const autoMatch = $("#autoMatchBtn");
+        if (autoMatch) autoMatch.addEventListener("click", () => {
+          resizeMultiplyMatrix("a", mp.mCols, mp.aCols);
+          VS.toast(`Đã khớp: M có ${mp.mCols} cột, A có ${mp.aRows} hàng.`);
+          renderMultiply();
+        });
+
+        if (matched) {
+          const B = multiplyMatrices();
+          resultGrid.innerHTML = B.map((row, i) => row.map((value, j) =>
+            `<button type="button" class="b-result-cell" data-brow="${i}" data-bcol="${j}" aria-label="B hàng ${i + 1}, cột ${j + 1}: ${F.str(value)}">${F.str(value)}</button>`
+          ).join("")).join("");
+
+          resultGrid.querySelectorAll(".b-result-cell").forEach((cell) => {
+            const activate = () => {
+              const i = Number(cell.dataset.brow);
+              const j = Number(cell.dataset.bcol);
+              if (!hasValidInputs()) return;
+              activeResultCell = { i, j };
+              panel.querySelectorAll(".pipeline-cell").forEach((el) => el.classList.remove("hl-row", "hl-col"));
+              panel.querySelectorAll(`.pipeline-cell[data-matrix="m"][data-row="${i}"]`).forEach((el) => el.classList.add("hl-row"));
+              panel.querySelectorAll(`.pipeline-cell[data-matrix="a"][data-col="${j}"]`).forEach((el) => el.classList.add("hl-col"));
+              renderFormula(i, j, multiplyMatrices());
+            };
+            cell.addEventListener("click", activate);
+            cell.addEventListener("mouseenter", activate);
+          });
+        }
+
+        const multiplyBtn = $("#multiplyBtn");
+        if (multiplyBtn) multiplyBtn.addEventListener("click", () => {
+          try {
+            const B = multiplyMatrices();
+            const first = resultGrid.querySelector(".b-result-cell");
+            if (first) first.click();
+            VS.toast(`Đã nhân ma trận thành công: B có kích thước ${B.length} × ${B[0].length}.`);
+          } catch (e) {
+            panel.querySelector("#pipelineMatchNotice").innerHTML =
+              `<b class="danger-text">Có ô chứa giá trị không hợp lệ.</b> Hãy nhập số hoặc phân số như 1/3.`;
+          }
+        });
       }
 
       function updateSolvedStat() {

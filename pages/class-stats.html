@@ -27,6 +27,57 @@
         </div>
       </div>
 
+      <section class="card card-pad cs-enrollment mb-16" aria-labelledby="enrollmentTitle">
+        <div class="flex between cs-enrollment-head">
+          <div>
+            <h2 id="enrollmentTitle">Yêu cầu ghi danh</h2>
+            <p class="small muted">Duyệt hoặc từ chối yêu cầu của sinh viên. Giảng viên chỉ thấy lớp mình phụ trách.</p>
+            <p class="xs muted" id="sharedEnrollmentManagerNote" role="status" aria-live="polite"></p>
+          </div>
+          <span class="badge badge-warn" id="enrollmentPendingCount" aria-live="polite">0 đang chờ</span>
+        </div>
+        <div class="toolbar cs-enrollment-filters">
+          <select id="enrollmentCourse" aria-label="Lọc yêu cầu theo lớp">
+            <option value="">Tất cả lớp phụ trách</option>
+          </select>
+          <select id="enrollmentStatus" aria-label="Lọc yêu cầu theo trạng thái">
+            <option value="pending">Đang chờ duyệt</option>
+            <option value="approved">Đã duyệt</option>
+            <option value="rejected">Đã từ chối</option>
+            <option value="all">Mọi trạng thái</option>
+          </select>
+          <input type="search" id="enrollmentSearch" placeholder="Tìm sinh viên…" aria-label="Tìm sinh viên trong yêu cầu ghi danh">
+        </div>
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead><tr><th>Sinh viên</th><th>Lớp</th><th>Ngày gửi</th><th>Trạng thái</th><th>Lý do từ chối</th><th>Thao tác</th></tr></thead>
+            <tbody id="enrollmentRows"></tbody>
+          </table>
+        </div>
+        <div id="enrollmentEmpty" class="empty" hidden><p class="small muted">Chưa có yêu cầu phù hợp.</p></div>
+      </section>
+
+      <section class="card card-pad mb-16" aria-labelledby="mockStatsTitle">
+        <div class="flex between mb-8">
+          <div>
+            <h2 id="mockStatsTitle">Dữ liệu thống kê minh hoạ · MockAPI</h2>
+            <p class="xs muted">Nguồn API ngoài dùng cho bản demo SV2; không phải điểm chính thức của lớp.</p>
+          </div>
+          <div class="flex">
+            <span class="badge" id="mockApiCount">Đang tải…</span>
+            <button class="btn btn-ghost btn-sm" type="button" id="refreshMockStats">Tải lại</button>
+          </div>
+        </div>
+        <p class="small muted" id="mockApiStatus" role="status" aria-live="polite">Đang tải dữ liệu từ MockAPI…</p>
+        <div class="table-wrap mt-8">
+          <table class="tbl">
+            <thead><tr><th>Sinh viên mẫu</th><th>Tổng bài nộp</th><th>Đã chấm</th><th>Điểm TB</th><th>Chờ chấm</th><th>Gợi ý</th></tr></thead>
+            <tbody id="mockStatsRows"></tbody>
+          </table>
+        </div>
+        <div id="mockStatsEmpty" class="empty" hidden><p class="small muted">Resource MockAPI chưa có bản ghi.</p></div>
+      </section>
+
       <div class="grid cols-4 mb-16" id="csKpis"></div>
 
       <div class="cs-charts mb-16">
@@ -72,9 +123,85 @@
   <div id="footer-root"></div>
   <script src="../js/data.js"></script>
   <script src="../js/api.js"></script>
+ feat/vu-ngoc-chinh
+  <script src="../js/shared-config.js"></script>
+  <script src="../js/modules/shared-auth.js"></script>
+  <script src="../js/modules/enrollments.js"></script>
   <script src="../js/main.js?v=20261126-4"></script>
+
+  <script src="../js/main.js?v=20261228-6"></script>
+ dev
   <script src="../js/mascots.js"></script>
   <script src="../js/banner.js"></script>
+  <script>
+    (function () {
+      const $ = VS.$;
+      const refreshButton = $("#refreshMockStats");
+      const rows = $("#mockStatsRows");
+      const status = $("#mockApiStatus");
+      const count = $("#mockApiCount");
+
+      function validateRecords(records) {
+        return records.map((record, index) => {
+          const label = `Bản ghi MockAPI ${index + 1}`;
+          if (!record || typeof record !== "object" || Array.isArray(record)) {
+            throw new Error(`${label} không phải object.`);
+          }
+          if (typeof record.studentName !== "string" || !record.studentName.trim() ||
+            typeof record.email !== "string" || !record.email.trim()) {
+            throw new Error(`${label} thiếu studentName hoặc email.`);
+          }
+          const numericFields = ["submitted", "graded", "average", "pending"];
+          numericFields.forEach(field => {
+            if (typeof record[field] !== "number" || !Number.isFinite(record[field])) {
+              throw new Error(`${label} có trường ${field} không phải số hợp lệ.`);
+            }
+          });
+          if (record.submitted < 0 || record.graded < 0 || record.pending < 0 ||
+            record.average < 0 || record.average > 100) {
+            throw new Error(`${label} có số liệu ngoài phạm vi cho phép.`);
+          }
+          return record;
+        });
+      }
+
+      async function loadMockStats() {
+        refreshButton.disabled = true;
+        rows.innerHTML = "";
+        $("#mockStatsEmpty").hidden = true;
+        count.textContent = "Đang tải…";
+        status.className = "small muted";
+        status.textContent = "Đang tải dữ liệu từ MockAPI…";
+        try {
+          const records = validateRecords(await VS.mockApi.list("classStats"));
+          count.textContent = `${records.length} bản ghi`;
+          status.textContent = `Đã tải ${records.length} bản ghi từ MockAPI. Đây là dữ liệu giả lập để minh hoạ tích hợp API.`;
+          $("#mockStatsEmpty").hidden = records.length > 0;
+          rows.innerHTML = records.map(record => {
+            const needsSupport = record.average < 60;
+            return `<tr>
+              <td><b class="small">${VS.esc(record.studentName)}</b><div class="xs muted">${VS.esc(record.email)}</div></td>
+              <td>${record.submitted}</td>
+              <td>${record.graded}</td>
+              <td><b class="small ${needsSupport ? "tone-danger" : "tone-ok"}">${record.average}%</b></td>
+              <td>${record.pending}</td>
+              <td>${needsSupport ? '<span class="badge badge-danger">Cần hỗ trợ</span>' : '<span class="badge badge-ok">Ổn định</span>'}</td>
+            </tr>`;
+          }).join("");
+        } catch (error) {
+          count.textContent = "Lỗi tải";
+          status.className = "small tone-danger";
+          status.textContent = "Không tải được dữ liệu MockAPI: " + error.message;
+          VS.toast(error.message, "err");
+        } finally {
+          refreshButton.disabled = false;
+        }
+      }
+
+      refreshButton.addEventListener("click", loadMockStats);
+      loadMockStats();
+    })();
+  </script>
   <script>
     (function () {
       const $ = VS.$;
@@ -225,6 +352,92 @@
       renderTable(info.weak);
       renderHard();
       window.addEventListener("resize", () => drawCharts());
+    })();
+  </script>
+  <script>
+    (function () {
+      const $ = VS.$;
+      const courseFilter = $("#enrollmentCourse");
+      const statusFilter = $("#enrollmentStatus");
+      const search = $("#enrollmentSearch");
+      const rows = $("#enrollmentRows");
+      const escape = VS.esc;
+
+      async function renderEnrollments(refresh = false) {
+        if (refresh && VS.enrollments.isSharedMode()) await VS.enrollments.refreshManagerRequests();
+        const courses = VS.enrollments.managedCourses();
+        const all = VS.enrollments.listForManager();
+        const currentCourse = courseFilter.value;
+        if (!courseFilter.dataset.ready) {
+          courseFilter.innerHTML += courses.map(course => `<option value="${course.id}">${escape(course.code)} · ${escape(course.title)}</option>`).join("");
+          courseFilter.dataset.ready = "true";
+        }
+        if (currentCourse && !courses.some(course => String(course.id) === currentCourse)) courseFilter.value = "";
+
+        const pending = all.filter(item => item.status === "pending").length;
+        $("#enrollmentPendingCount").textContent = pending + " đang chờ";
+        const needle = search.value.trim().toLowerCase();
+        const selectedCourse = courseFilter.value;
+        const selectedStatus = statusFilter.value;
+        const visible = all.filter(item => {
+          const student = item.student || VS.db().users.find(user => user.id === item.studentId);
+          const course = courses.find(candidate => candidate.id === item.courseId);
+          return (!selectedCourse || String(item.courseId) === selectedCourse) &&
+            (selectedStatus === "all" || item.status === selectedStatus) &&
+            (!needle || (student && (student.name + " " + student.email).toLowerCase().includes(needle))) &&
+            course;
+        });
+        $("#enrollmentEmpty").hidden = visible.length > 0;
+        rows.innerHTML = visible.map(item => {
+          const student = item.student || VS.db().users.find(user => user.id === item.studentId);
+          const course = courses.find(candidate => candidate.id === item.courseId);
+          const status = item.status === "pending" ? '<span class="badge badge-warn">Chờ duyệt</span>'
+            : item.status === "approved" ? '<span class="badge badge-ok">Đã duyệt</span>'
+              : '<span class="badge badge-danger">Từ chối</span>';
+          const actions = item.status === "pending"
+            ? `<div class="cs-enrollment-actions"><button class="btn btn-primary btn-sm" data-enrollment-action="approve" data-enrollment-id="${item.id}">Duyệt</button><button class="btn btn-ghost btn-sm" data-enrollment-action="reject" data-enrollment-id="${item.id}">Từ chối</button></div>`
+            : "—";
+          return `<tr>
+            <td><b class="small">${escape(student ? student.name || student.full_name : "Tài khoản không tồn tại")}</b>${student ? `<div class="xs muted">${escape(student.email)}</div>` : ""}</td>
+            <td>${escape(course.code)} · ${escape(course.title)}</td>
+            <td>${escape(item.requestedAt)}</td>
+            <td>${status}</td>
+            <td>${escape(item.rejectionReason || "—")}</td>
+            <td>${actions}</td>
+          </tr>`;
+        }).join("");
+      }
+
+      const renderFiltered = () => renderEnrollments().catch(error => VS.toast(error.message, "err"));
+      if (VS.enrollments.isSharedMode()) {
+        $("#sharedEnrollmentManagerNote").textContent = "Yêu cầu và quyết định được lưu trên backend dùng chung.";
+      } else {
+        $("#sharedEnrollmentManagerNote").textContent = "Chế độ demo: dữ liệu chỉ được lưu trên trình duyệt này.";
+      }
+      [courseFilter, statusFilter].forEach(element => element.addEventListener("change", renderFiltered));
+      search.addEventListener("input", renderFiltered);
+      rows.addEventListener("click", async event => {
+        const button = event.target.closest("[data-enrollment-action]");
+        if (!button) return;
+        const decision = button.dataset.enrollmentAction;
+        let reason = "";
+        if (decision === "reject") {
+          reason = window.prompt("Lý do từ chối (không bắt buộc, tối đa 240 ký tự):", "");
+          if (reason === null) return;
+        }
+        try {
+          await VS.enrollments.review(Number(button.dataset.enrollmentId), decision, reason);
+          VS.toast(decision === "approve" ? "Đã duyệt yêu cầu ghi danh." : "Đã từ chối yêu cầu ghi danh.");
+          await renderEnrollments(VS.enrollments.isSharedMode());
+        } catch (error) {
+          VS.toast(error.message, "err");
+        }
+      });
+
+      renderEnrollments(true).catch(error => {
+        $("#sharedEnrollmentManagerNote").textContent = "Không tải được yêu cầu ghi danh dùng chung.";
+        VS.toast(error.message, "err");
+      });
     })();
   </script>
 </body>

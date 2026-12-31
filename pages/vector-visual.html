@@ -84,6 +84,78 @@
         </div>
       </section>
 
+      <!-- ================= TRẠM KIỂM TRA TUYẾN TÍNH ================= -->
+      <section class="sec" id="linearityLab">
+        <div class="sec-head">
+          <div>
+            <span class="eyebrow">Bài 1 · Nhập môn</span>
+            <h2>Đường thẳng nào là “đường thẳng ngoan?”</h2>
+            <p class="muted">Trước khi học định nghĩa, hãy kiểm tra hai quy tắc bằng mắt: nhân đầu vào có làm đầu ra nhân lên đúng số lần không; cộng hai đầu vào có cho đúng tổng hai đầu ra không?</p>
+          </div>
+        </div>
+        <div class="linearity-grid">
+          <div class="card linearity-controls">
+            <h3 class="mb-16">Chọn hàm số</h3>
+            <div class="linearity-functions" role="group" aria-label="Chọn hàm kiểm tra">
+              <button type="button" class="chip linearity-function active" data-linearity="slope3" aria-pressed="true">F(x) = x/3</button>
+              <button type="button" class="chip linearity-function" data-linearity="double" aria-pressed="false">F(x) = 2x</button>
+              <button type="button" class="chip linearity-function" data-linearity="square" aria-pressed="false">F(x) = x²</button>
+              <button type="button" class="chip linearity-function" data-linearity="affine" aria-pressed="false">F(x) = x + 3</button>
+            </div>
+
+            <div class="linearity-sliders">
+              <div class="field">
+                <label for="linearityX">Giá trị x <b id="linearityXValue" class="mono">4</b></label>
+                <input type="range" id="linearityX" min="0" max="10" step="0.5" value="4" aria-label="Giá trị x">
+              </div>
+              <div class="field">
+                <label for="linearityA">Hệ số nhân a <b id="linearityAValue" class="mono">2</b></label>
+                <select id="linearityA" aria-label="Hệ số nhân">
+                  <option value="2" selected>2</option>
+                  <option value="3">3</option>
+                  <option value="10">10</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="linearity-explanation">
+              <b id="linearityModelName">Mái nhà dốc đều</b>
+              <p id="linearityModelText" class="small muted mt-8">Đường thẳng qua gốc toạ độ: nhân đầu vào lên bao nhiêu lần thì đầu ra cũng tăng đúng bao nhiêu lần.</p>
+            </div>
+          </div>
+
+          <div class="card linearity-graph">
+            <div class="linearity-graph-head">
+              <div>
+                <span class="muted small">Đồ thị hàm số</span>
+                <h3 id="linearityFormula">F(x) = x/3</h3>
+              </div>
+              <span class="badge" id="linearityStatusBadge">Đang kiểm tra</span>
+            </div>
+            <canvas id="linearityCanvas" aria-label="Đồ thị minh hoạ tính tuyến tính"></canvas>
+          </div>
+
+          <div class="card linearity-checks">
+            <h3 class="mb-16">Hai phép thử</h3>
+            <div class="linearity-test-row">
+              <div>
+                <span class="small strong">1 · Tính chất tỉ lệ</span>
+                <p class="mono small mt-8" id="scaleCheckFormula"></p>
+              </div>
+              <span class="linearity-state" id="scaleCheckState"></span>
+            </div>
+            <div class="linearity-test-row">
+              <div>
+                <span class="small strong">2 · Tính chất cộng</span>
+                <p class="mono small mt-8" id="sumCheckFormula"></p>
+              </div>
+              <span class="linearity-state" id="sumCheckState"></span>
+            </div>
+            <div class="notice mt-16" id="linearityResult" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+
       <!-- ================= 3D ================= -->
       <section id="mod-3d" hidden>
         <div class="split">
@@ -149,6 +221,18 @@
                 <label class="check"><input type="checkbox" id="box3" checked> Hộp det</label>
                 <label class="check"><input type="checkbox" id="cube3" checked> Khối ảnh</label>
               </div>
+              <hr class="hr">
+              <div class="flex between flex-wrap vs-inline-4725bb7117">
+                <div>
+                  <b class="small">Chia để trị · v = (2,1,3)</b>
+                  <p class="xs muted mt-8">Tách vector thành ba thành phần, biến đổi từng phần rồi nối đuôi.</p>
+                </div>
+                <button class="btn btn-primary btn-sm" id="splitAxes">✣ Tách 3 trục</button>
+              </div>
+              <div class="split-phase mt-16" id="splitPhaseStatus" aria-live="polite">
+                <span class="split-phase-dot">1</span>
+                <div><b>Chưa bắt đầu</b><p class="xs muted">Bấm Tách 3 trục để xem Mv = Mv₁ + Mv₂ + Mv₃.</p></div>
+              </div>
             </div>
 
             <div class="card card-pad">
@@ -203,11 +287,11 @@
   <div id="footer-root"></div>
   <script src="../js/data.js"></script>
   <script src="../js/api.js"></script>
-  <script src="../js/main.js?v=20261126-4"></script>
+  <script src="../js/main.js?v=20261228-6"></script>
   <script src="../js/mascots.js"></script>
   <script src="../js/banner.js"></script>
-  <script src="../js/sim2d.js"></script>
-  <script src="../js/gl3d.js"></script>
+  <script src="../js/modules/sim2d.js"></script>
+  <script src="../js/modules/gl3d.js"></script>
   <script>
     (function () {
       const $ = VS.$;
@@ -303,6 +387,222 @@
       }));
       refresh2();
 
+      /* ================= TRẠM “ĐƯỜNG THẲNG NGOAN?” ================= */
+      const LINEARITY = {
+        slope3: {
+          label: "F(x) = x/3",
+          formula: "x/3",
+          fn: (x) => x / 3,
+          model: "Mái nhà dốc đều",
+          text: "Đường thẳng qua gốc toạ độ: nhân đầu vào lên bao nhiêu lần thì đầu ra cũng tăng đúng bao nhiêu lần.",
+          linear: true
+        },
+        double: {
+          label: "F(x) = 2x",
+          formula: "2x",
+          fn: (x) => 2 * x,
+          model: "Mái nhà dốc",
+          text: "Đường thẳng qua gốc toạ độ, ví dụ tỷ lệ 2:1 được giữ nguyên với mọi đầu vào.",
+          linear: true
+        },
+        square: {
+          label: "F(x) = x²",
+          formula: "x²",
+          fn: (x) => x * x,
+          model: "Mái vòm cong",
+          text: "Đường cong nên đầu ra không tăng theo cùng một tỷ lệ. Ví dụ nhân đầu vào lên 2 lần không có nghĩa là đầu ra đúng tăng 2 lần.",
+          linear: false
+        },
+        affine: {
+          label: "F(x) = x + 3",
+          formula: "x + 3",
+          fn: (x) => x + 3,
+          model: "Mái nhà kê cao 3m",
+          text: "Đường thẳng nhưng không đi qua gốc (0,0). Phần dịch chuyển 3 làm mất tính tuyến tính thuần túy.",
+          linear: false
+        }
+      };
+      let linearityKey = "slope3";
+      const linearityCanvas = $("#linearityCanvas");
+
+      function drawLinearityGraph() {
+        if (!linearityCanvas) return;
+        const rect = linearityCanvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(280, rect.width);
+        const h = Math.max(220, rect.height);
+        linearityCanvas.width = Math.round(w * dpr);
+        linearityCanvas.height = Math.round(h * dpr);
+        const ctx = linearityCanvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const css = getComputedStyle(document.body);
+        const get = (name, fallback) => css.getPropertyValue(name).trim() || fallback;
+        const ink = get("--ink", "#0e1726");
+        const muted = get("--muted", "#5b6b80");
+        const line = get("--line", "#e2e8f1");
+        const brand = get("--brand", "#0e9f8a");
+        const accent = get("--accent", "#4f46e5");
+        const warn = get("--warn", "#b45309");
+
+        const pad = { left: 42, right: 18, top: 20, bottom: 34 };
+        const pw = w - pad.left - pad.right;
+        const ph = h - pad.top - pad.bottom;
+        const xMax = 10;
+        const yMax = 13;
+        const px = (x) => pad.left + (x / xMax) * pw;
+        const py = (y) => pad.top + ph - (y / yMax) * ph;
+        const f = LINEARITY[linearityKey].fn;
+
+        ctx.fillStyle = get("--surface-2", "#eef3f9");
+        ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = line;
+        ctx.lineWidth = 1;
+        ctx.font = "11px Inter, sans-serif";
+        ctx.fillStyle = muted;
+        for (let x = 0; x <= xMax; x += 1) {
+          ctx.beginPath();
+          ctx.moveTo(px(x), pad.top);
+          ctx.lineTo(px(x), pad.top + ph);
+          ctx.stroke();
+          if (x % 2 === 0) ctx.fillText(String(x), px(x) - 3, pad.top + ph + 20);
+        }
+        for (let y = 0; y <= yMax; y += 2) {
+          ctx.beginPath();
+          ctx.moveTo(pad.left, py(y));
+          ctx.lineTo(pad.left + pw, py(y));
+          ctx.stroke();
+          ctx.fillText(String(y), 10, py(y) + 4);
+        }
+
+        ctx.strokeStyle = muted;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, pad.top);
+        ctx.lineTo(pad.left, pad.top + ph);
+        ctx.lineTo(pad.left + pw, pad.top + ph);
+        ctx.stroke();
+
+        ctx.strokeStyle = brand;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        for (let i = 0; i <= 160; i++) {
+          const x = (i / 160) * xMax;
+          const y = Math.min(yMax, f(x));
+          if (i === 0) ctx.moveTo(px(x), py(y)); else ctx.lineTo(px(x), py(y));
+        }
+        ctx.stroke();
+
+        const x = num($("#linearityX").value, 4);
+        const a = num($("#linearityA").value, 2);
+        const y = f(x);
+        const ax = px(x);
+        const ay = py(Math.min(yMax, y));
+        ctx.fillStyle = accent;
+        ctx.beginPath();
+        ctx.arc(ax, ay, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = ink;
+        ctx.font = "700 12px Inter, sans-serif";
+        ctx.fillText(`x=${fmt(x)}, F(x)=${fmt(y)}`, ax + 10, ay - 10);
+
+        const axPoint = px(a * x);
+        const ayPoint = py(Math.min(yMax, f(a * x)));
+        ctx.strokeStyle = warn;
+        ctx.setLineDash([5, 5]);
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(ax, ay);
+        ctx.lineTo(axPoint, ayPoint);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = warn;
+        ctx.beginPath();
+        ctx.arc(axPoint, ayPoint, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = muted;
+        ctx.font = "11px Inter, sans-serif";
+        ctx.fillText("Đánh dấu F(a·x)", axPoint + 8, ayPoint - 8);
+
+        ctx.fillStyle = accent;
+        ctx.beginPath();
+        ctx.arc(px(0), py(0), 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = ink;
+        ctx.font = "700 11px Inter, sans-serif";
+        ctx.fillText("(0,0)", px(0) + 7, py(0) - 8);
+      }
+
+      function updateLinearity() {
+        const spec = LINEARITY[linearityKey];
+        const x = num($("#linearityX").value, 4);
+        const a = num($("#linearityA").value, 2);
+        const x2 = 3;
+        const fx = spec.fn(x);
+        const fax = spec.fn(a * x);
+        const afx = a * spec.fn(x);
+        const fsum = spec.fn(x + x2);
+        const sumfx = spec.fn(x) + spec.fn(x2);
+        const scalePass = Math.abs(fax - afx) < 1e-9;
+        const sumPass = Math.abs(fsum - sumfx) < 1e-9;
+        const linear = scalePass && sumPass;
+
+        $("#linearityXValue").textContent = fmt(x);
+        $("#linearityAValue").textContent = fmt(a);
+        $("#linearityFormula").textContent = "F(x) = " + spec.formula;
+        $("#linearityModelName").textContent = spec.model;
+        $("#linearityModelText").textContent = spec.text;
+
+        $("#scaleCheckFormula").innerHTML =
+          `F(a·x) = F(${fmt(a)}·${fmt(x)}) = ${fmt(fax)}<br>` +
+          `a·F(x) = ${fmt(a)}·${fmt(fx)} = ${fmt(afx)}`;
+        $("#sumCheckFormula").innerHTML =
+          `F(${fmt(x)} + ${fmt(x2)}) = ${fmt(fsum)}<br>` +
+          `F(${fmt(x)}) + F(${fmt(x2)}) = ${fmt(sumfx)}`;
+
+        const scaleState = $("#scaleCheckState");
+        scaleState.textContent = scalePass ? "✓" : "×";
+        scaleState.className = "linearity-state " + (scalePass ? "ok" : "bad");
+        const sumState = $("#sumCheckState");
+        sumState.textContent = sumPass ? "✓" : "×";
+        sumState.className = "linearity-state " + (sumPass ? "ok" : "bad");
+
+        const badge = $("#linearityStatusBadge");
+        const result = $("#linearityResult");
+        if (linear) {
+          badge.className = "badge badge-ok";
+          badge.textContent = "Thoả hai tính chất";
+          result.className = "notice mt-16";
+          result.innerHTML = "<b>Tuyến tính!</b> Nhân đầu vào lên a lần thì đầu ra cũng tăng đúng a lần, và phép cộng được giữ nguyên.";
+        } else if (linearityKey === "square") {
+          badge.className = "badge badge-danger";
+          badge.textContent = "Phi tuyến";
+          result.className = "notice danger mt-16";
+          result.innerHTML = "<b>Phi tuyến — đường cong.</b> Đầu ra không dự đoán được bằng tỷ lệ: F(a·x) ≠ a·F(x).";
+        } else {
+          badge.className = "badge badge-warn";
+          badge.textContent = "Affine, chưa tuyến tính";
+          result.className = "notice warn mt-16";
+          result.innerHTML = "<b>Đường thẳng nhưng không đi qua gốc (0,0).</b> Đây là ánh xạ affine; F(x) = x + 3 chưa là ánh xạ tuyến tính thuần túy.";
+        }
+        drawLinearityGraph();
+      }
+
+      VS.$$("[data-linearity]").forEach((button) => {
+        button.addEventListener("click", () => {
+          linearityKey = button.dataset.linearity;
+          VS.$$("[data-linearity]").forEach((item) => {
+            const active = item === button;
+            item.classList.toggle("active", active);
+            item.setAttribute("aria-pressed", String(active));
+          });
+          updateLinearity();
+        });
+      });
+      ["linearityX", "linearityA"].forEach((id) => $( "#" + id).addEventListener("input", updateLinearity));
+      window.addEventListener("resize", drawLinearityGraph);
+      updateLinearity();
+
       /* ================= 3D ================= */
       const cv3 = $("#cv3");
       const mIds = ["m00", "m01", "m02", "m10", "m11", "m12", "m20", "m21", "m22"];
@@ -310,6 +610,8 @@
       const setM3 = (m) => mIds.forEach((id, i) => (($( "#" + id).value = m[Math.floor(i / 3)][i % 3])));
       let view3 = null;
       let t = 1, playTimer = null;
+      let splitPhase = 0;
+      let splitTimer = null;
 
       function update3D() {
         const M = readM3();
@@ -341,6 +643,58 @@
         if (view3) { view3.invalidate(); }
       }
 
+      function updateSplitStatus(phase) {
+        const status = $("#splitPhaseStatus");
+        const phases = [
+          ["1", "Chưa bắt đầu", "Bấm Tách 3 trục để xem Mv = Mv₁ + Mv₂ + Mv₃."],
+          ["1", "Pha 1 · Tách thành phần", "v = (2,0,0) + (0,1,0) + (0,0,3). Ba mũi tên màu được tách trên 3 trục."],
+          ["2", "Pha 2 · Biến đổi riêng từng phần", "M(x,0,0) + M(0,y,0) + M(0,0,z)"],
+          ["3", "Pha 3 · Nối đuôi cộng lại", "Mv₂ trượt đến đầu Mv₁, Mv₃ trượt đến đầu tổng Mv₁ + Mv₂."],
+          ["4", "Pha 4 · Khớp đích", "Mv₁ + Mv₂ + Mv₃ = (4,4,5)."]
+        ];
+        const item = phases[phase] || phases[0];
+        status.className = "split-phase mt-16" + (phase === 4 ? " done" : phase > 0 ? " running" : "");
+        status.innerHTML = `<span class="split-phase-dot">${item[0]}</span><div><b>${item[1]}</b><p class="xs muted mono">${item[2]}</p></div>`;
+      }
+
+      function drawSplitAxes(v, M) {
+        if (splitPhase < 1) return;
+        const vecMul = (p) => [
+          M[0][0] * p[0] + M[0][1] * p[1] + M[0][2] * p[2],
+          M[1][0] * p[0] + M[1][1] * p[1] + M[1][2] * p[2],
+          M[2][0] * p[0] + M[2][1] * p[1] + M[2][2] * p[2]
+        ];
+        const add = (p, q) => [p[0] + q[0], p[1] + q[1], p[2] + q[2]];
+        const components = [[2, 0, 0], [0, 1, 0], [0, 0, 3]];
+        const transformed = components.map(vecMul);
+        const colors = ["#d95c5c", "#16a34a", "#4c6ef5"];
+
+        if (splitPhase === 1) {
+          components.forEach((p, i) => v.drawArrow([0, 0, 0], p, { color: colors[i], width: 3, label: "v" + (i + 1) }));
+          return;
+        }
+
+        if (splitPhase === 2) {
+          transformed.forEach((p, i) => v.drawArrow([0, 0, 0], p, { color: colors[i], width: 3, label: "Mv" + (i + 1) }));
+          return;
+        }
+
+        const mv1 = transformed[0];
+        const mv2 = transformed[1];
+        const mv3 = transformed[2];
+        const tail12 = mv1;
+        const tail3 = add(mv1, mv2);
+        v.drawArrow([0, 0, 0], mv1, { color: colors[0], width: 3, label: "Mv₁" });
+        if (splitPhase >= 3) {
+          v.drawArrow(tail12, tail3, { color: colors[1], width: 3, label: "Mv₂" });
+          v.drawArrow(tail3, add(tail3, mv3), { color: colors[2], width: 3, label: "Mv₃" });
+        }
+        if (splitPhase === 4) {
+          const sum = add(add(mv1, mv2), mv3);
+          v.drawArrow([0, 0, 0], sum, { color: "#f59e0b", width: 5, label: "Mv = (4,4,5)" });
+        }
+      }
+
       if (cv3) {
         view3 = VS.GL3D.create(cv3, { yaw: 0.62, pitch: 0.38, dist: 7.4 });
         view3.scene = (ctx, v) => {
@@ -359,6 +713,7 @@
           }
           if ($("#cube3").checked) v.drawCube(M, { t, color: c.accent, faceOpacity: 0.05 });
           cols.forEach((col, i) => v.drawArrow([0, 0, 0], col, { color: colColors[i], width: 2.6, label: "c" + "₁₂₃"[i] }));
+          drawSplitAxes(v, M);
         };
         update3D();
 
@@ -375,6 +730,28 @@
           $("#box3").checked = true;
           update3D();
         }));
+        $("#splitAxes").addEventListener("click", () => {
+          setM3([[1, 2, 0], [0, 1, 1], [1, 0, 1]]);
+          update3D();
+          if (splitTimer) {
+            clearInterval(splitTimer);
+            splitTimer = null;
+          }
+          splitPhase = 1;
+          updateSplitStatus(splitPhase);
+          $("#splitAxes").textContent = "↻ Phát lại";
+          view3.invalidate();
+          splitTimer = setInterval(() => {
+            if (splitPhase >= 4) {
+              clearInterval(splitTimer);
+              splitTimer = null;
+              return;
+            }
+            splitPhase++;
+            updateSplitStatus(splitPhase);
+            view3.invalidate();
+          }, 800);
+        });
         $("#id3").addEventListener("click", () => { setM3([[1, 0, 0], [0, 1, 0], [0, 0, 1]]); update3D(); });
         ["grid3", "axes3", "box3", "cube3"].forEach((id) => $( "#" + id).addEventListener("change", () => view3.invalidate()));
         $("#t3").addEventListener("input", (e) => {

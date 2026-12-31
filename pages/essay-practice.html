@@ -64,9 +64,10 @@
   <div id="footer-root"></div>
   <script src="../js/data.js"></script>
   <script src="../js/api.js"></script>
-  <script src="../js/main.js?v=20261126-4"></script>
+  <script src="../js/main.js?v=20261228-6"></script>
   <script src="../js/mascots.js"></script>
   <script src="../js/banner.js"></script>
+  <script src="../js/modules/ai-feedback.js"></script>
   <script>
     (function () {
       const $ = VS.$;
@@ -117,7 +118,8 @@
         const q = essays.find(x => x.id === state.id);
         const host = $("#workspace");
         if (!q) { host.innerHTML = ""; return; }
-        const draftKey = "vs_essay_draft_" + q.id;
+        const draftUser = VS.user();
+        const draftKey = "vs_essay_draft_" + (draftUser ? draftUser.id : "guest") + "_" + q.id;
         let draft = {};
         try { draft = JSON.parse(localStorage.getItem(draftKey) || "{}"); } catch (e) { draft = {}; }
         host.innerHTML = `
@@ -137,9 +139,22 @@
 
             <div class="answer-area mt-16">
               <label for="answer" class="small strong">Bài làm của bạn</label>
-              <textarea id="answer" class="mt-8" placeholder="Trình bày từng bước: công thức, phép biến đổi, kết luận…" aria-describedby="ansMeta"></textarea>
+              <textarea id="answer" class="mt-8" maxlength="${VS.aiFeedback.MAX_LENGTH}" placeholder="Trình bày từng bước: công thức, phép biến đổi, kết luận…" aria-describedby="ansMeta"></textarea>
               <div class="flex between mt-8"><span class="xs muted" id="ansMeta">0 ký tự · tối thiểu 40 để nộp</span><span class="xs muted" id="draftMeta"></span></div>
             </div>
+
+            <section class="ai-review mt-16" aria-labelledby="aiReviewTitle">
+              <div class="ai-review-head">
+                <div>
+                  <div class="flex ai-review-labels"><span class="badge badge-accent">AI mô phỏng</span><span class="xs muted">Không chấm điểm chính thức</span></div>
+                  <h4 id="aiReviewTitle" class="mt-8">Góp ý cho bài làm</h4>
+                  <p class="xs muted mt-8">Bản demo đối chiếu từ khóa với gợi ý của câu hỏi; kết quả không phải phản hồi từ mô hình AI thật.</p>
+                </div>
+                <button class="btn btn-ghost btn-sm" type="button" id="aiReviewBtn">Nhận góp ý</button>
+              </div>
+              <p class="xs muted mt-8" id="aiReviewStatus" role="status" aria-live="polite"></p>
+              <div id="aiReviewResult"></div>
+            </section>
 
             <div class="flex mt-16 vs-inline-4725bb7117">
               <button class="btn btn-primary btn-sm" id="submitBtn">Nộp bài &amp; tự chấm</button>
@@ -151,15 +166,69 @@
           </div>`;
 
         const ta = $("#answer");
+        const aiReviewBtn = $("#aiReviewBtn");
+        const aiReviewStatus = $("#aiReviewStatus");
+        const aiReviewResult = $("#aiReviewResult");
+        const reviewUserId = draftUser ? draftUser.id : null;
+        let aiReview = null;
         if (draft.text) {
           ta.value = draft.text;
           $("#draftMeta").textContent = "Khôi phục nháp " + (draft.at || "");
+        }
+        function renderAIReview(record, stale = false) {
+          if (!record) { aiReviewResult.innerHTML = ""; return; }
+          if (stale) {
+            aiReviewResult.innerHTML = `<div class="notice warn small">Bài làm đã thay đổi sau lần góp ý này. Hãy yêu cầu góp ý mới để phân tích phiên bản hiện tại.</div>`;
+            return;
+          }
+          if (record.status === "rejected") {
+            aiReviewResult.innerHTML = `<div class="notice muted small">Bạn đã từ chối góp ý này. Bài làm và điểm số không bị thay đổi.</div>`;
+            return;
+          }
+
+          const feedback = record.feedback;
+          const list = (items) => items.length
+            ? `<ul class="ai-review-list">${items.map(item => `<li>${VS.esc(item)}</li>`).join("")}</ul>`
+            : `<p class="xs muted">Chưa có mục nào được ghi nhận.</p>`;
+          const status = record.status === "accepted" ? "Bạn đã chấp nhận góp ý."
+            : record.status === "editing" ? "Bạn chọn tự chỉnh sửa bài làm theo góp ý."
+              : "Góp ý đã được tạo và lưu trên thiết bị.";
+          aiReviewResult.innerHTML = `
+            <div class="ai-review-result mt-12">
+              <p class="small strong">${VS.esc(feedback.summary)}</p>
+              <div class="ai-review-columns mt-12">
+                <div><b class="xs">Điểm đã đề cập</b>${list(feedback.strengths)}</div>
+                <div><b class="xs">Nên kiểm tra thêm</b>${list(feedback.missingPoints)}</div>
+              </div>
+              ${feedback.nextSteps.length ? `<div class="mt-12"><b class="xs">Gợi ý bước tiếp theo</b>${list(feedback.nextSteps)}</div>` : ""}
+              <p class="notice info xs mt-12">${VS.esc(feedback.explanation)}</p>
+              <p class="xs muted mt-8">${VS.esc(status)} Cập nhật: ${VS.esc(record.updatedAt || record.createdAt || "")}</p>
+              ${record.status === "pending" ? `
+                <div class="flex mt-12 ai-review-actions">
+                  <button class="btn btn-primary btn-xs" type="button" data-ai-action="accepted">Chấp nhận góp ý</button>
+                  <button class="btn btn-ghost btn-xs" type="button" data-ai-action="editing">Tự chỉnh sửa</button>
+                  <button class="btn btn-ghost btn-xs" type="button" data-ai-action="rejected">Từ chối</button>
+                </div>` : ""}
+            </div>`;
+        }
+        try {
+          aiReview = VS.aiFeedback.load(q.id, reviewUserId);
+          if (aiReview) {
+            renderAIReview(aiReview, ta.value.trim() !== aiReview.answerSnapshot);
+            aiReviewStatus.textContent = "Đã khôi phục góp ý trên thiết bị này.";
+          }
+        } catch (error) {
+          aiReviewStatus.textContent = error.message;
         }
         const meta = () => { $("#ansMeta").textContent = ta.value.trim().length + " ký tự · tối thiểu 40 để nộp"; };
         meta();
         let timer;
         ta.addEventListener("input", () => {
           meta();
+          if (aiReview && ta.value.trim() !== aiReview.answerSnapshot) {
+            renderAIReview(aiReview, true);
+            aiReviewStatus.textContent = "Bài làm đã đổi; góp ý cũ không còn khớp.";
+          }
           clearTimeout(timer);
           timer = setTimeout(() => saveDraft(true), 700);
         });
@@ -169,12 +238,79 @@
           if (!silent) VS.toast("Đã lưu nháp.");
         };
         $("#saveDraft").onclick = () => saveDraft(false);
+        aiReviewBtn.onclick = async () => {
+          const answer = ta.value.trim();
+          const validationError = VS.aiFeedback.validate(q, answer);
+          if (validationError) {
+            aiReviewStatus.textContent = validationError;
+            ta.focus();
+            return;
+          }
+
+          aiReviewBtn.disabled = true;
+          aiReviewBtn.textContent = "Đang phân tích…";
+          aiReviewBtn.setAttribute("aria-busy", "true");
+          aiReviewStatus.textContent = "Đang phân tích từ khóa trong bài làm…";
+          aiReviewResult.innerHTML = "";
+          try {
+            const feedback = await VS.aiFeedback.analyze(q, answer);
+            const now = VS.now();
+            const record = {
+              questionId: q.id,
+              userId: reviewUserId,
+              answerSnapshot: answer,
+              feedback,
+              status: "pending",
+              createdAt: now,
+              updatedAt: now
+            };
+            aiReview = record;
+            renderAIReview(record, ta.value.trim() !== answer);
+            try {
+              VS.aiFeedback.save(record, reviewUserId);
+              aiReviewStatus.textContent = ta.value.trim() === answer
+                ? "Góp ý mô phỏng đã được lưu trên thiết bị."
+                : "Góp ý đã tạo cho phiên bản trước; hãy chạy lại cho bài làm hiện tại.";
+            } catch (error) {
+              aiReviewStatus.textContent = error.message;
+            }
+          } catch (error) {
+            aiReviewStatus.textContent = error.message || "Không thể phân tích bài làm. Hãy thử lại.";
+          } finally {
+            aiReviewBtn.disabled = false;
+            aiReviewBtn.textContent = "Nhận góp ý";
+            aiReviewBtn.removeAttribute("aria-busy");
+          }
+        };
+        aiReviewResult.addEventListener("click", (event) => {
+          const button = event.target.closest("[data-ai-action]");
+          if (!button || !aiReview) return;
+          if (ta.value.trim() !== aiReview.answerSnapshot) {
+            renderAIReview(aiReview, true);
+            aiReviewStatus.textContent = "Bài làm đã đổi; hãy yêu cầu góp ý mới.";
+            return;
+          }
+
+          const next = { ...aiReview, status: button.dataset.aiAction, updatedAt: VS.now() };
+          try {
+            VS.aiFeedback.save(next, reviewUserId);
+            aiReview = next;
+            renderAIReview(aiReview);
+            aiReviewStatus.textContent = "Đã lưu lựa chọn góp ý. Bài nộp và điểm chính thức không thay đổi.";
+            if (next.status === "editing") ta.focus();
+          } catch (error) {
+            aiReviewStatus.textContent = error.message;
+          }
+        });
         $("#resetBtn").onclick = () => {
           if (!confirm("Xoá bài làm hiện tại?")) return;
           ta.value = "";
           localStorage.removeItem(draftKey);
           $("#draftMeta").textContent = "";
           $("#resultBox").innerHTML = "";
+          aiReviewResult.innerHTML = "";
+          aiReviewStatus.textContent = "Đã xoá bài nháp. Góp ý đã lưu trước đó vẫn được giữ riêng.";
+          aiReview = null;
           meta();
         };
 
