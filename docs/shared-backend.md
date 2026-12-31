@@ -13,6 +13,8 @@ VectorSpace vẫn chạy được ở chế độ demo không cần backend. Ở
 7. Chạy migration [`supabase/migrations/20261231120000_shared_signup_review.sql`](../supabase/migrations/20261231120000_shared_signup_review.sql) để tạo hàng chờ duyệt đăng ký dùng chung. Nếu đã có tài khoản mới nhưng chưa xuất hiện, chạy tiếp [`supabase/migrations/20261231180000_repair_missing_signup_review_requests.sql`](../supabase/migrations/20261231180000_repair_missing_signup_review_requests.sql) để bổ sung tài khoản pending bị bỏ sót trong 30 ngày gần nhất.
 8. Chạy migration [`supabase/migrations/20261231200000_shared_account_review_sync.sql`](../supabase/migrations/20261231200000_shared_account_review_sync.sql) để đồng bộ quyết định duyệt/từ chối giữa quản lý người dùng và thống kê lớp. Tài khoản đăng ký vai trò giảng viên chỉ xuất hiện trong hàng chờ quản trị viên.
 
+9. Chạy migration [`supabase/migrations/20261231212000_admin_reapprove_rejected_signup.sql`](../supabase/migrations/20261231212000_admin_reapprove_rejected_signup.sql) để hiển thị tài khoản sinh viên bị từ chối trong trang thống kê lớp và bật nút **Duyệt lại**. RPC cập nhật đồng thời `profiles` và `signup_review_requests` để các trang dùng chung cùng trạng thái.
+
 ## 2. Cấp tài khoản giảng viên/quản trị
 
 Đăng ký sinh viên từ VectorSpace hoặc tạo tài khoản trong **Authentication → Users**. Tài khoản đăng ký mới phải được duyệt trước khi đăng nhập. Chỉ quản trị viên Supabase mới được nâng vai trò và phân công giảng viên; người dùng không thể tự cấp quyền từ trình duyệt.
