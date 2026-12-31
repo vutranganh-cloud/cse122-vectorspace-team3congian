@@ -119,6 +119,53 @@ test("shared enrollment and account reviews use their RPC endpoints", async () =
   assert.ok(stored.has("vs_shared_auth_v1"));
 });
 
+test("shared lesson progress RPCs map records and keep the final lock request alive", async () => {
+  const record = {
+    student_id: "student-uuid",
+    lesson_id: "12",
+    first_read_percent: 75,
+    first_visit_id: "visit-uuid",
+    is_locked: true,
+    first_read_at: "2026-12-31T09:00:00.000Z",
+    locked_at: "2026-12-31T09:10:00.000Z",
+    updated_at: "2026-12-31T09:10:00.000Z"
+  };
+  const { VS, calls } = createSharedAuth({
+    fetchRoute: async url => {
+      if (url.includes("/auth/v1/token?grant_type=password")) {
+        return { body: { access_token: "remote-token", refresh_token: "remote-refresh", expires_in: 3600, user: { id: "student-uuid" } } };
+      }
+      if (url.includes("/rest/v1/profiles")) {
+        return { body: [{ id: "student-uuid", email: "student@example.edu", full_name: "Student", role: "student", status: "active" }] };
+      }
+      return { body: url.endsWith("get_my_lesson_read_progress") ? [record] : record };
+    }
+  });
+  await VS.session.login("student@example.edu", "correct-password");
+
+  const records = await VS.sharedAuth.getLessonReadProgress(12);
+  assert.equal(records[0].lessonId, "12");
+  assert.equal(records[0].firstReadPercent, 75);
+  assert.deepEqual(JSON.parse(calls[calls.length - 1].options.body), { p_lesson_id: "12" });
+
+  await VS.sharedAuth.startLessonRead(12, "visit-uuid");
+  assert.deepEqual(JSON.parse(calls[calls.length - 1].options.body), {
+    p_lesson_id: "12",
+    p_visit_id: "visit-uuid",
+    p_legacy_percent: null
+  });
+
+  await VS.sharedAuth.updateLessonReadProgress(12, "visit-uuid", 75, true, true);
+  const lockCall = calls[calls.length - 1];
+  assert.equal(lockCall.options.keepalive, true);
+  assert.deepEqual(JSON.parse(lockCall.options.body), {
+    p_lesson_id: "12",
+    p_visit_id: "visit-uuid",
+    p_percent: 75,
+    p_lock: true
+  });
+});
+
 test("shared signup records a requested instructor role without granting it", async () => {
   const { VS, calls } = createSharedAuth({
     fetchRoute: async () => ({ body: { id: "teacher-auth-id", email: "teacher@example.edu" } })

@@ -63,7 +63,8 @@
     const response = await fetch(baseUrl + "/rest/v1/" + path, {
       method: options.method || "GET",
       headers,
-      body: options.body === undefined ? undefined : JSON.stringify(options.body)
+      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      keepalive: options.keepalive === true
     });
     return parseResponse(response);
   };
@@ -158,6 +159,51 @@
     method: "POST",
     body: { p_profile_id: profileId, p_decision: decision }
   });
+  const mapLessonReadProgress = (record) => {
+    if (!record || typeof record !== "object") throw new Error("Backend trả về tiến độ bài học không hợp lệ.");
+    return {
+      studentId: record.student_id,
+      lessonId: String(record.lesson_id),
+      firstReadPercent: Number(record.first_read_percent),
+      firstVisitId: record.first_visit_id,
+      isLocked: record.is_locked,
+      firstReadAt: record.first_read_at,
+      lockedAt: record.locked_at,
+      updatedAt: record.updated_at
+    };
+  };
+  const getLessonReadProgress = async (lessonId) => {
+    const records = await apiRequest("rpc/get_my_lesson_read_progress", {
+      method: "POST",
+      body: { p_lesson_id: lessonId === null || lessonId === undefined ? null : String(lessonId) }
+    });
+    if (!Array.isArray(records)) throw new Error("Backend không trả về danh sách tiến độ bài học.");
+    return records.map(mapLessonReadProgress);
+  };
+  const startLessonRead = async (lessonId, visitId, legacyPercent) => {
+    const record = await apiRequest("rpc/start_lesson_read", {
+      method: "POST",
+      body: {
+        p_lesson_id: String(lessonId),
+        p_visit_id: visitId,
+        p_legacy_percent: legacyPercent === undefined ? null : legacyPercent
+      }
+    });
+    return mapLessonReadProgress(record);
+  };
+  const updateLessonReadProgress = async (lessonId, visitId, percent, lock, keepalive) => {
+    const record = await apiRequest("rpc/update_my_lesson_read_progress", {
+      method: "POST",
+      body: {
+        p_lesson_id: String(lessonId),
+        p_visit_id: visitId,
+        p_percent: percent,
+        p_lock: lock === true
+      },
+      keepalive: keepalive === true
+    });
+    return mapLessonReadProgress(record);
+  };
   const sendPasswordReset = (email, redirectTo) => {
     if (!isConfigured()) throw new Error("Chưa cấu hình backend dùng chung.");
     return authRequest("recover?redirect_to=" + encodeURIComponent(redirectTo), {
@@ -248,7 +294,10 @@
     approveSignupRequest,
     rejectSignupRequest,
     getPendingStudentAccounts,
-    reviewStudentAccount
+    reviewStudentAccount,
+    getLessonReadProgress,
+    startLessonRead,
+    updateLessonReadProgress
   };
 
   const localLogin = VS.session.login.bind(VS.session);

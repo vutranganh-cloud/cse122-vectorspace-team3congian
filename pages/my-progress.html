@@ -71,6 +71,9 @@
   <div id="footer-root"></div>
   <script src="../js/data.js"></script>
   <script src="../js/api.js"></script>
+  <script src="../js/shared-config.js"></script>
+  <script src="../js/modules/shared-auth.js"></script>
+  <script src="../js/modules/lesson-progress.js"></script>
   <script src="../js/main.js?v=20261228-6"></script>
   <script src="../js/mascots.js"></script>
   <script src="../js/banner.js"></script>
@@ -87,8 +90,22 @@
       const lessons = db.lessons.filter(l => l.status === "published");
       const doneIds = u.completedLessons || [];
       const state = { filter: "all", open: null };
+      let readProgressRecords = new Map();
 
       $("#greet").textContent = `Xin chào ${u.name} — ${lessons.filter(l => doneIds.includes(l.id)).length}/${lessons.length} bài giảng đã hoàn thành.`;
+
+      function renderLessonList() {
+        $("#lessonList").innerHTML = lessons.map(l => {
+          const record = readProgressRecords.get(String(l.id));
+          const readLabel = record
+            ? `${record.firstReadPercent}% · ${record.isLocked ? "Đã chốt từ lần đọc đầu" : "Lần đọc đầu tiên"}`
+            : "Chưa có lượt đọc";
+          return `<a href="lesson-view.html?id=${l.id}" class="${doneIds.includes(l.id) ? "lesson-done" : ""}">
+            <span>${doneIds.includes(l.id) ? "✓ " : ""}${VS.esc(l.title)}</span>
+            <span class="prog-lesson-state"><span class="xs muted">${doneIds.includes(l.id) ? "Đã học" : "Chưa học"}</span><small>${readLabel}</small></span>
+          </a>`;
+        }).join("");
+      }
 
       function renderKPIs() {
         const subs = mine();
@@ -120,11 +137,7 @@
           $("#chartScores").parentElement.style.display = "none";
         }
 
-        $("#lessonList").innerHTML = lessons.map(l =>
-          `<a href="lesson-view.html?id=${l.id}" class="${doneIds.includes(l.id) ? "lesson-done" : ""}">
-            <span>${doneIds.includes(l.id) ? "✓ " : ""}${VS.esc(l.title)}</span>
-            <span class="xs muted">${doneIds.includes(l.id) ? "Đã học" : "Chưa học"}</span>
-          </a>`).join("");
+        renderLessonList();
       }
 
       function renderHistory() {
@@ -167,6 +180,15 @@
 
       renderKPIs();
       renderHistory();
+      VS.lessonProgress.list(VS.lessonProgress.resolveIdentity(u), lessons.map(lesson => lesson.id))
+        .then((records) => {
+          readProgressRecords = records;
+          renderLessonList();
+        })
+        .catch((error) => {
+          console.error("Không thể tải tiến độ đọc bài học:", error);
+          VS.toast("Không thể tải tiến độ đọc bài học.", "danger");
+        });
       window.addEventListener("resize", () => { if (!$("#chartEmpty").hidden) return; renderKPIs(); });
     })();
   </script>

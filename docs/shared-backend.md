@@ -9,6 +9,7 @@ VectorSpace vẫn chạy được ở chế độ demo không cần backend. Ở
 3. Migration tạo profile, lớp dùng chung, phân công giảng viên, yêu cầu ghi danh, RLS và các RPC có kiểm tra quyền phía database.
 4. Để tạo cấu trúc backend cho nội dung giảng dạy và bài nộp/chấm điểm, chạy tiếp migration [`supabase/migrations/20261229160000_shared_teaching_data.sql`](../supabase/migrations/20261229160000_shared_teaching_data.sql). Migration này thêm bảng JSONB có RLS cho nội dung theo lớp và bảng bài nộp riêng; RPC chỉ trả phần nội dung đã xuất bản, không trả `private_data` hoặc đáp án/lời giải câu hỏi. Migration chỉ tạo schema và RPC, **không tự chuyển dữ liệu trong `localStorage` và cũng chưa khiến các trang frontend tự đồng bộ**. Cần cập nhật ứng dụng để gọi các API này trước khi dùng làm dữ liệu chung.
 5. Chạy migration [`supabase/migrations/20261230080000_pending_student_accounts.sql`](../supabase/migrations/20261230080000_pending_student_accounts.sql) để bật trạng thái `pending` cho tài khoản sinh viên mới và các RPC duyệt/từ chối tài khoản.
+6. Chạy migration [`supabase/migrations/20261231095900_first_read_progress.sql`](../supabase/migrations/20261231095900_first_read_progress.sql) để bật lưu tiến độ đọc đầu tiên qua Supabase. Migration tạo bảng có khoá duy nhất `(student_id, lesson_id)` và RPC kiểm tra `first_visit_id`/`is_locked` ở phía server.
 
 ## 2. Cấp tài khoản giảng viên/quản trị
 
@@ -70,7 +71,9 @@ Trong **Authentication → URL Configuration**, thêm địa chỉ trang `pages/
 ## Phạm vi và giới hạn
 
 - Dữ liệu **tài khoản đăng nhập và ghi danh** được chia sẻ qua Supabase.
-- Bài học, bài nộp, điểm, Q&A và các dữ liệu demo khác vẫn là dữ liệu cục bộ riêng cho đến khi được chuyển riêng sang backend.
+- Tiến độ đọc bài được chia sẻ giữa thiết bị khi đã chạy migration `20261231095900_first_read_progress.sql` và sinh viên đăng nhập bằng Supabase. Chỉ phiên đọc đầu được tăng phần trăm; chuyển tab chỉ lưu, còn rời bài/mở phiên mới sẽ khóa. Các request sau khi khóa chỉ nhận lại phần trăm đã chốt.
+- Ở chế độ demo/khách, tiến độ dùng localStorage theo khóa `vectorspace_progress:${studentId}:${lessonId}`; chế độ này không đồng bộ giữa thiết bị. Giá trị cũ `vs_lesson_read_<lessonId>` được chuyển một lần thành bản ghi đã khóa cho sinh viên hợp lệ đầu tiên mở bài đó, sau đó khóa cũ bị xóa để không chia sẻ tiến độ giữa các tài khoản.
+- Nội dung bài học, bài nộp, điểm, Q&A và các dữ liệu demo khác vẫn là dữ liệu cục bộ riêng cho đến khi được chuyển riêng sang backend.
 - Các tài khoản mẫu trong `js/data.js` không tự trở thành tài khoản Supabase. Tạo chúng trong Supabase Authentication nếu muốn dùng lại email demo; mật khẩu demo cục bộ không được gửi sang backend.
 - Đăng ký backend chỉ tạo sinh viên. Quản trị viên Supabase phải chủ động cấp vai trò giảng viên/quản trị và gán giảng viên vào lớp.
 - Nếu để trống cấu hình, app vẫn chạy ở chế độ demo cục bộ và hiển thị cảnh báo; chế độ đó không chia sẻ dữ liệu giữa trình duyệt.

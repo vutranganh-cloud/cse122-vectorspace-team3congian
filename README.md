@@ -5,7 +5,7 @@ Hệ thống hỗ trợ giảng dạy và học tập môn **Đại số tuyến
 
 Không cần cài đặt hay build. Dữ liệu mẫu được nạp tự động từ `js/data.js` vào key `vs_db_v1` ở lần mở đầu tiên. Vào **Cài đặt → Sao lưu & phục hồi** để xuất/nhập tệp JSON; dùng **Quản trị → Dashboard → Đặt lại dữ liệu** để khôi phục trạng thái ban đầu.
 
-Mặc định dữ liệu học tập của bản demo dùng `localStorage`, không tự chia sẻ giữa thiết bị. Có thể cấu hình Supabase Auth + PostgreSQL để chia sẻ tài khoản và luồng ghi danh; xem hướng dẫn [`docs/shared-backend.md`](docs/shared-backend.md). Trang thống kê lớp có thêm bảng dữ liệu giả từ MockAPI để minh hoạ gọi REST API; bảng này không phải hồ sơ hoặc điểm chính thức.
+Mặc định dữ liệu học tập của bản demo dùng `localStorage`, không tự chia sẻ giữa thiết bị. Có thể cấu hình Supabase Auth + PostgreSQL để chia sẻ tài khoản, luồng ghi danh và tiến độ đọc đầu tiên; xem hướng dẫn [`docs/shared-backend.md`](docs/shared-backend.md). Trang thống kê lớp có thêm bảng dữ liệu giả từ MockAPI để minh hoạ gọi REST API; bảng này không phải hồ sơ hoặc điểm chính thức.
 
 ## Tài khoản demo
 
@@ -60,6 +60,7 @@ vectorspace/
 │   ├── main.js            # header, nav, guard, tiện ích UI
 │   └── modules/
 │       ├── shared-auth.js # Supabase Auth + REST/RPC client
+│       ├── lesson-progress.js # First-read-only progress storage adapter
 │       ├── enrollments.js # Yêu cầu ghi danh cục bộ hoặc dùng chung
 │       ├── matrix.js      # Fraction + Gauss/det/nghịch đảo từng bước
 │       ├── gl3d.js        # mô phỏng 3D chiếu trên Canvas 2D
@@ -68,7 +69,7 @@ vectorspace/
 │   ├── data/db.json       # bản xuất dữ liệu seed (tham khảo)
 │   ├── brand/*.svg        # logo và 5 nhân vật SVG
 │   └── mockups/           # desktop, mobile, dark và state board
-├── supabase/migrations/   # Schema, RLS và RPC cho ghi danh dùng chung
+├── supabase/migrations/   # Schema, RLS và RPC cho ghi danh/tiến độ đọc dùng chung
 ├── design-handoff.html    # cổng xem gói bàn giao thiết kế
 └── docs/
     ├── sitemap.md         # sơ đồ trang và phân quyền
@@ -86,7 +87,7 @@ vectorspace/
 
 - Không framework, không bundler; các trang dùng `<script>` cổ điển nên chạy được cả qua `file://`.
 - Header/footer dựng bằng JS (`VS.ui.renderChrome`), phân quyền qua `data-auth` trên `<body>`.
-- Dữ liệu demo lưu ở `localStorage` (`vs_db_v1`, `vs_session_v1`, cài đặt, flashcards, bản nháp…). Bảng MockAPI ở trang thống kê là dữ liệu công khai minh hoạ, không chứa thông tin sinh viên thật. Khi cấu hình Supabase, đăng nhập và yêu cầu ghi danh dùng backend PostgreSQL; không lưu `service_role` key trong frontend. Hướng dẫn cấu hình: [`docs/shared-backend.md`](docs/shared-backend.md).
+- Dữ liệu demo lưu ở `localStorage` (`vs_db_v1`, `vs_session_v1`, cài đặt, flashcards, bản nháp…). Tiến độ đọc dùng khoá riêng theo sinh viên/bài; Supabase lưu tiến độ dùng chung nếu đã chạy migration tương ứng. Bảng MockAPI ở trang thống kê là dữ liệu công khai minh hoạ, không chứa thông tin sinh viên thật. Khi cấu hình Supabase, đăng nhập, ghi danh và tiến độ đọc đầu tiên dùng backend PostgreSQL; không lưu `service_role` key trong frontend. Hướng dẫn cấu hình: [`docs/shared-backend.md`](docs/shared-backend.md).
 - Mô phỏng 3D tự viết bằng phép chiếu trên Canvas 2D; mô phỏng 2D cũng dùng Canvas API.
 - Các trang ứng dụng nằm trong `pages/`; CSS responsive dùng chung được tách tại `css/responsive.css`.
 - Mở `index.html` ở thư mục gốc để tự chuyển đến ứng dụng trong `pages/`.

@@ -29,6 +29,9 @@
   <div id="footer-root"></div>
   <script src="../js/data.js"></script>
   <script src="../js/api.js"></script>
+  <script src="../js/shared-config.js"></script>
+  <script src="../js/modules/shared-auth.js"></script>
+  <script src="../js/modules/lesson-progress.js"></script>
   <script src="../js/main.js?v=20261228-6"></script>
   <script src="../js/mascots.js"></script>
   <script src="../js/banner.js"></script>
@@ -41,7 +44,7 @@
       const lesson = db.lessons.find(l => l.id === id);
       const nav = $("#lessonNav"), main = $("#lessonMain");
 
-      setTimeout(() => {
+      setTimeout(async () => {
         if (!lesson) {
           nav.innerHTML = `<a class="btn btn-ghost btn-sm btn-block" href="courses.html">← Về khóa học</a>`;
           main.innerHTML = `<div class="card empty">
@@ -57,25 +60,39 @@
         const chapters = db.chapters.filter(c => c.courseId === lesson.courseId).sort((a, b) => a.order - b.order);
         const courseLessons = db.lessons.filter(l => l.courseId === lesson.courseId);
         const published = courseLessons.filter(l => l.status === "published");
+        const progressIdentity = VS.lessonProgress.resolveIdentity(u);
+        const readProgressRecords = new Map();
+        let progressSession = null;
+        try {
+          const records = await VS.lessonProgress.list(progressIdentity, courseLessons.map(item => item.id));
+          records.forEach((record, lessonId) => readProgressRecords.set(lessonId, record));
+          progressSession = await VS.lessonProgress.begin(progressIdentity, lesson.id);
+          readProgressRecords.set(String(lesson.id), progressSession.snapshot());
+        } catch (error) {
+          console.error("Không thể tải tiến độ đọc bài học:", error);
+          VS.toast("Không thể tải hoặc lưu tiến độ đọc bài học.", "danger");
+        }
         const done = u ? (u.completedLessons || []).filter(lid => courseLessons.some(l => l.id === lid)).length : 0;
         const coursePct = published.length ? Math.round((done / published.length) * 100) : 0;
         const related = db.assignments.filter(a => a.lessonId === lesson.id);
         const lessonIcon = (item) => (u && (u.completedLessons || []).includes(item.id))
           ? VS.icon("check", 12)
           : item.status === "published" ? VS.icon("play", 11) : VS.icon("lock", 12);
+        const readRecord = progressSession ? progressSession.snapshot() : null;
 
         nav.innerHTML = `
           <div class="lesson-progress-head">
             <div><span class="lesson-progress-label">Tiến độ bài học</span><b class="small">${course.code} · ${chapter.title}</b></div>
-            <strong id="lessonPct">0%</strong>
+            <strong id="lessonPct">${readRecord ? readRecord.firstReadPercent : 0}%</strong>
           </div>
-          <div class="progress lesson-progress mb-8" id="lessonProgress" role="progressbar" aria-label="Tiến độ đọc bài giảng" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="lessonProgressBar" class="vs-inline-d2fba0f353"></span></div>
-          <div class="flex between xs muted mb-16"><span id="readStatus">Cuộn để cập nhật</span><span>Khóa học ${done}/${published.length} bài</span></div>
+          <div class="progress lesson-progress mb-8" id="lessonProgress" role="progressbar" aria-label="Tiến độ đọc bài giảng" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${readRecord ? readRecord.firstReadPercent : 0}"><span id="lessonProgressBar" class="vs-inline-d2fba0f353"></span></div>
+          <div class="flex between xs muted mb-16"><span id="readStatus">${readRecord ? (readRecord.isLocked ? "Đã chốt từ lần đọc đầu" : "Lần đọc đầu tiên") : "Không tải được tiến độ"}</span><span>Khóa học ${done}/${published.length} bài</span></div>
           ${chapters.map(ch => `
             <div class="lesson-chapter-title">Chương ${ch.order} — ${ch.title}</div>
             ${courseLessons.filter(l => l.chapterId === ch.id).sort((a, b) => a.order - b.order).map(l => `
               <a href="lesson-view.html?id=${l.id}" class="lesson-nav-item ${l.id === lesson.id ? "active" : ""} ${l.status !== "published" ? "locked" : ""}" ${l.id === lesson.id ? 'aria-current="page"' : ""}>
-                <span class="lesson-nav-icon">${lessonIcon(l)}</span><span>${l.title}</span>
+                <span class="lesson-nav-icon">${lessonIcon(l)}</span><span class="lesson-nav-copy"><span>${l.title}</span><small data-read-progress="${l.id}">${readProgressRecords.has(String(l.id)) ? `${readProgressRecords.get(String(l.id)).firstReadPercent}% · ${readProgressRecords.get(String(l.id)).isLocked ? "Đã chốt" : "Lần đầu"}` : "Chưa đọc"}</small></span>
+                <span class="lesson-nav-lock" data-read-lock="${l.id}" ${readProgressRecords.has(String(l.id)) && readProgressRecords.get(String(l.id)).isLocked ? "" : "hidden"}>${VS.icon("lock", 12)}</span>
               </a>`).join("")}
           `).join("")}
           <hr class="hr">
@@ -178,33 +195,175 @@
           setTimeout(() => location.reload(), 500);
         });
 
-        const readKey = "vs_lesson_read_" + lesson.id;
-        let savedRead = 0;
-        try { savedRead = Math.max(0, Math.min(100, Number(localStorage.getItem(readKey)) || 0)); } catch (e) {}
-        let lastRead = -1;
+        let layoutReady = false;
         let readFrame = 0;
-        const updateReadingProgress = () => {
-          readFrame = 0;
+        let updateTimer = 0;
+        let pendingPercent = readRecord ? readRecord.firstReadPercent : 0;
+        let finishPromise = null;
+        let progressErrorShown = false;
+        const scrollContainer = (() => {
+          let parent = main.parentElement;
+          while (parent && parent !== document.body && parent !== document.documentElement) {
+            const style = window.getComputedStyle(parent);
+            if (/(auto|scroll)/.test(style.overflowY) && parent.scrollHeight > parent.clientHeight + 1) return parent;
+            parent = parent.parentElement;
+          }
+          return null;
+        })();
+        const measureReadPercent = () => {
+          if (!layoutReady) return 0;
+          if (scrollContainer) {
+            const containerRect = scrollContainer.getBoundingClientRect();
+            const contentRect = main.getBoundingClientRect();
+            const contentTop = contentRect.top - containerRect.top + scrollContainer.scrollTop;
+            const contentBottom = contentTop + main.scrollHeight;
+            if (main.scrollHeight <= scrollContainer.clientHeight * 0.78) return 100;
+            const start = contentTop - 80;
+            const end = contentBottom - scrollContainer.clientHeight * 0.78;
+            const ratio = (scrollContainer.scrollTop - start) / Math.max(end - start, 1);
+            return Math.round(Math.max(0, Math.min(1, ratio)) * 100);
+          }
           const rect = main.getBoundingClientRect();
+          if (main.scrollHeight <= window.innerHeight * 0.78) return 100;
           const pageTop = window.scrollY + rect.top;
           const start = pageTop - 100;
-          const end = Math.max(pageTop + rect.height - window.innerHeight * 0.78, document.documentElement.scrollHeight - window.innerHeight);
+          const end = Math.max(
+            pageTop + main.scrollHeight - window.innerHeight * 0.78,
+            document.documentElement.scrollHeight - window.innerHeight
+          );
           const ratio = (window.scrollY - start) / Math.max(end - start, 1);
-          const value = Math.round(Math.max(0, Math.min(1, ratio)) * 100);
-          if (value === lastRead) return;
-          lastRead = value;
-          $("#lessonPct").textContent = value + "%";
-          $("#lessonProgressBar").style.width = value + "%";
-          $("#lessonProgress").setAttribute("aria-valuenow", String(value));
-          $("#readStatus").textContent = value === 100
-            ? "Đã đọc hết bài"
-            : value === 0 && savedRead > 0 && window.scrollY < 10 ? `Lần trước ${savedRead}%` : "Đang đọc…";
-          try { localStorage.setItem(readKey, String(value)); } catch (e) {}
+          return Math.round(Math.max(0, Math.min(1, ratio)) * 100);
         };
-        const queueReadingProgress = () => { if (!readFrame) readFrame = requestAnimationFrame(updateReadingProgress); };
-        window.addEventListener("scroll", queueReadingProgress, { passive: true });
-        window.addEventListener("resize", queueReadingProgress);
-        queueReadingProgress();
+        const renderReadProgress = (record, previewPercent) => {
+          if (!record) return;
+          const percent = record.isLocked
+            ? record.firstReadPercent
+            : Math.max(record.firstReadPercent, previewPercent || 0);
+          $("#lessonPct").textContent = percent + "%";
+          $("#lessonProgressBar").style.width = percent + "%";
+          $("#lessonProgress").setAttribute("aria-valuenow", String(percent));
+          $("#readStatus").textContent = record.isLocked ? "Đã chốt từ lần đọc đầu" : "Lần đọc đầu tiên";
+          $("#readStatus").title = "Tiến độ chỉ được ghi nhận ở lần đọc đầu tiên và không tăng ở các lần sau.";
+          const progressLabel = nav.querySelector(`[data-read-progress="${lesson.id}"]`);
+          if (progressLabel) progressLabel.textContent = `${percent}% · ${record.isLocked ? "Đã chốt" : "Lần đầu"}`;
+          const lockIcon = nav.querySelector(`[data-read-lock="${lesson.id}"]`);
+          if (lockIcon) lockIcon.hidden = !record.isLocked;
+        };
+        const reportProgressError = (error) => {
+          console.error("Không thể lưu tiến độ đọc bài học:", error);
+          if (progressErrorShown) return;
+          progressErrorShown = true;
+          VS.toast("Không thể lưu tiến độ đọc bài học.", "danger");
+        };
+        const persistReadProgress = (lock, keepalive) => {
+          if (!progressSession) return Promise.resolve(null);
+          if (updateTimer) {
+            clearTimeout(updateTimer);
+            updateTimer = 0;
+          }
+          const record = progressSession.snapshot();
+          const value = Math.max(
+            record.firstReadPercent,
+            pendingPercent,
+            layoutReady ? measureReadPercent() : 0
+          );
+          pendingPercent = value;
+          if (lock && finishPromise) return finishPromise;
+          const operation = lock
+            ? progressSession.finish(value, { keepalive })
+            : progressSession.update(value, { keepalive });
+          if (lock) finishPromise = operation;
+          return operation.then((nextRecord) => {
+            readProgressRecords.set(String(lesson.id), nextRecord);
+            pendingPercent = Math.max(pendingPercent, nextRecord.firstReadPercent);
+            renderReadProgress(nextRecord, pendingPercent);
+            return nextRecord;
+          }).catch((error) => {
+            reportProgressError(error);
+            return null;
+          });
+        };
+        const updateReadingProgress = () => {
+          readFrame = 0;
+          if (!layoutReady || !progressSession || finishPromise) return;
+          const record = progressSession.snapshot();
+          if (record.isLocked) {
+            renderReadProgress(record, record.firstReadPercent);
+            return;
+          }
+          pendingPercent = Math.max(pendingPercent, record.firstReadPercent, measureReadPercent());
+          renderReadProgress(record, pendingPercent);
+          if (progressSession.isRemote) {
+            if (!updateTimer) updateTimer = setTimeout(() => persistReadProgress(false, false), 600);
+          } else {
+            persistReadProgress(false, false);
+          }
+        };
+        const queueReadingProgress = () => {
+          if (!readFrame) readFrame = requestAnimationFrame(updateReadingProgress);
+        };
+        const saveWhenHidden = () => {
+          if (document.visibilityState === "hidden" && !finishPromise) {
+            persistReadProgress(false, true);
+          } else if (document.visibilityState === "visible" && progressSession) {
+            Promise.resolve(progressSession.refresh()).then((record) => {
+              renderReadProgress(record, pendingPercent);
+            }).catch(reportProgressError);
+          }
+        };
+        const lockReadingProgress = () => {
+          if (progressSession && !finishPromise) persistReadProgress(true, true);
+        };
+        if (progressSession) {
+          renderReadProgress(readRecord, pendingPercent);
+          window.addEventListener("pagehide", lockReadingProgress);
+          window.addEventListener("beforeunload", lockReadingProgress);
+          document.addEventListener("visibilitychange", saveWhenHidden);
+          window.addEventListener("storage", (event) => {
+            if (!progressSession.isRemote && event.key === progressSession.key) {
+              const record = progressSession.refresh();
+              pendingPercent = Math.max(pendingPercent, record.firstReadPercent);
+              renderReadProgress(record, pendingPercent);
+            }
+          });
+          const progressScrollTarget = scrollContainer || window;
+          progressScrollTarget.addEventListener("scroll", queueReadingProgress, { passive: true });
+          window.addEventListener("resize", queueReadingProgress);
+          if (typeof ResizeObserver === "function") {
+            const observer = new ResizeObserver(() => {
+              if (layoutReady) queueReadingProgress();
+            });
+            observer.observe(main);
+          }
+          const waitForAssets = () => new Promise((resolve) => {
+            if (document.readyState === "complete") {
+              resolve();
+              return;
+            }
+            window.addEventListener("load", resolve, { once: true });
+          });
+          await waitForAssets();
+          if (document.fonts && document.fonts.ready) await document.fonts.ready;
+          await new Promise((resolve) => {
+            let previousHeight = -1;
+            let stableFrames = 0;
+            let frames = 0;
+            const checkLayout = () => {
+              const height = main.scrollHeight;
+              stableFrames = height === previousHeight ? stableFrames + 1 : 0;
+              previousHeight = height;
+              frames += 1;
+              if (stableFrames >= 4 || frames >= 90) {
+                resolve();
+                return;
+              }
+              requestAnimationFrame(checkLayout);
+            };
+            requestAnimationFrame(checkLayout);
+          });
+          layoutReady = true;
+          queueReadingProgress();
+        }
       }, 350);
     })();
   </script>
