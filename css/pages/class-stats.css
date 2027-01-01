@@ -15,7 +15,6 @@
     .cs-enrollment-filters { margin: 16px 0; }
     .cs-enrollment-filters > * { min-width: 180px; }
     .cs-enrollment-actions { display: flex; flex-wrap: wrap; gap: 6px; }
-    .cs-account-requests h2 { margin: 0; font-size: 19px; }
     .cs-split > :first-child { grid-column: span 7; }
     .cs-split > :last-child { grid-column: span 5; }
     @media (max-width: 900px) {

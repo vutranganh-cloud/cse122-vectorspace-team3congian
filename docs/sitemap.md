@@ -17,6 +17,7 @@ flowchart TB
     EXAM["VS-06 · pages/exam-taking.html<br/>Đề kiểm tra"]
     FLASH["VS-08 · pages/flashcards.html<br/>Flashcards"]
     QA["VS-09 · pages/qa.html#/<id><br/>Hỏi đáp"]
+    REFS["VS-27 · pages/references.html<br/>Tài liệu tham khảo"]
   end
 
   subgraph AUTH["Xác thực"]
@@ -56,6 +57,7 @@ flowchart TB
   HOME --> MATRIX
   HOME --> FLASH
   HOME --> QA
+  HOME --> REFS
   HOME --> LOGIN
   HOME --> REGISTER
   COURSES --> LESSON
@@ -111,7 +113,8 @@ VectorSpace
 │   ├── VS-06 Đề kiểm tra
 │   ├── VS-07 Tự luận
 │   ├── VS-08 Flashcards
-│   └── VS-09 Hỏi đáp / chi tiết #/id
+│   ├── VS-09 Hỏi đáp / chi tiết #/id
+│   └── VS-27 Tài liệu tham khảo
 ├── Xác thực
 │   ├── VS-10 Đăng nhập ?next ?as
 │   ├── VS-11 Đăng ký
@@ -140,10 +143,10 @@ VectorSpace
 
 | Vai trò | Nhóm điều hướng chính | Khu vực tài khoản |
 | --- | --- | --- |
-| Khách | Trang chủ · Khóa học · Lab 3D · Luyện tập · Flashcards · Hỏi đáp | Đăng nhập · Đăng ký |
+| Khách | Trang chủ · Khóa học · Lab 3D · Luyện tập · Flashcards · Hỏi đáp · Tài liệu | Đăng nhập · Đăng ký |
 | Sinh viên | Nhóm công khai + Tiến độ | Avatar, tên, vai trò; Hồ sơ, Bảng điểm, Cài đặt, Đăng xuất |
 | Giảng viên | Nhóm công khai + Bài giảng, Bài tập, Chấm bài, Thống kê | Avatar, tên, vai trò; Hồ sơ, Cài đặt, Đăng xuất |
-| Quản trị | Trang chủ · Lab 3D · Luyện tập · Flashcards · Hỏi đáp + Người dùng, Quản lý khóa, Dashboard | Avatar, tên, vai trò; Hồ sơ, Cài đặt, Đăng xuất |
+| Quản trị | Trang chủ · Lab 3D · Luyện tập · Flashcards · Hỏi đáp · Tài liệu + Người dùng, Quản lý khóa, Dashboard | Avatar, tên, vai trò; Hồ sơ, Cài đặt, Đăng xuất |
 
 Chuông thông báo hiển thị trên mọi vai trò, kể cả khách; trang thông báo sẽ yêu cầu đăng nhập khi mở.
 
@@ -170,7 +173,7 @@ Chuông thông báo hiển thị trên mọi vai trò, kể cả khách; trang t
 
 ## 6. Footer và điểm truy cập chéo
 
-Footer có 4 nhóm: **Học tập**, **Công cụ**, **Tài khoản**, thương hiệu. Nhóm bạn Shin–Kazama–Nene–Bo–Bút Chì xuất hiện ở chân trang. Các CTA chính:
+Footer có 4 nhóm: **Học tập**, **Công cụ**, **Tài khoản**, thương hiệu. Nhóm bạn Shin–Kazama–Nene–Bo–Bút Chì xuất hiện ở chân trang. Mục **Tài liệu tham khảo** nằm trong nhóm Học tập. Các CTA chính:
 
 - Trang chủ → Lab 3D, Khóa học, Flashcards, Hỏi đáp, Tự luận.
 - Khóa học → Bài giảng → Lab/Ma trận/Đề/Flashcards.

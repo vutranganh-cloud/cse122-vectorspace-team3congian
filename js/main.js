@@ -150,7 +150,7 @@ window.addEventListener("storage", function (event) {
       <a href="essay-practice.html">${VS.icon("edit", 15)} Bài tập tự luận (có câu khó)</a>
       <a href="exam-taking.html">${VS.icon("clock", 15)} Đề kiểm tra tính giờ</a>
     </div></div>`;
-    let html = item("index.html", "Trang chủ") + (u && u.role === "admin" ? "" : item("courses.html", "Khóa học")) + item("vector-visual.html", "Lab 3D") + train + item("flashcards.html", "Flashcards") + item("qa.html", "Hỏi đáp");
+    let html = item("index.html", "Trang chủ") + (u && u.role === "admin" ? "" : item("courses.html", "Khóa học")) + item("vector-visual.html", "Lab 3D") + train + item("flashcards.html", "Flashcards") + item("qa.html", "Hỏi đáp") + item("references.html", "Tài liệu");
     if (u && u.role === "student") html += item("my-progress.html", "Tiến độ");
     if (u && u.role === "teacher") {
       html += item("lesson-editor.html", "Bài giảng") + item("assignment-manager.html", "Bài tập") + item("grading.html", "Chấm bài") + item("class-stats.html", "Thống kê");
@@ -207,7 +207,7 @@ window.addEventListener("storage", function (event) {
           <span data-mascot="pencil" data-size="44"></span>
         </div>
       </div>
-      <div><h4>Học tập</h4><a href="courses.html">Khóa học</a><a href="lesson-view.html?id=1">Bài giảng</a><a href="exam-taking.html">Đề kiểm tra</a><a href="flashcards.html">Flashcards</a></div>
+      <div><h4>Học tập</h4><a href="courses.html">Khóa học</a><a href="lesson-view.html?id=1">Bài giảng</a><a href="exam-taking.html">Đề kiểm tra</a><a href="flashcards.html">Flashcards</a><a href="references.html">Tài liệu tham khảo</a></div>
       <div><h4>Công cụ</h4><a href="vector-visual.html">Phòng lab 3D</a><a href="matrix-practice.html">Máy tính ma trận</a><a href="puzzle-tower.html">Tháp giải đố</a><a href="essay-practice.html">Luyện tự luận</a><a href="qa.html">Hỏi đáp</a></div>
       <div><h4>Tài khoản</h4><a href="login.html">Đăng nhập</a><a href="register.html">Đăng ký</a><a href="profile.html">Hồ sơ</a><a href="settings.html">Cài đặt</a></div>
     </div>

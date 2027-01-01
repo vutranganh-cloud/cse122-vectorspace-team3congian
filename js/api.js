@@ -20,6 +20,81 @@
       }
       if (!this.db || typeof this.db !== "object") this.db = clone(window.VS_SEED);
       if (!Array.isArray(this.db.enrollments)) this.db.enrollments = [];
+      let migrated = false;
+      if (!Array.isArray(this.db.flashcards)) {
+        this.db.flashcards = [];
+        migrated = true;
+      }
+      const cardIds = new Set(this.db.flashcards.map((card) => String(card.id)));
+      const addedCards = (window.VS_SEED.flashcards || []).filter((card) => !cardIds.has(String(card.id)));
+      if (addedCards.length) {
+        this.db.flashcards.push(...addedCards.map(clone));
+        migrated = true;
+      }
+      // Bổ sung các câu tự luận mới từ seed cho DB đã tồn tại (không ghi đè câu cũ đã có trong DB).
+      if (Array.isArray(this.db.questions) && Array.isArray(window.VS_SEED.questions)) {
+        const questionIds = new Set(this.db.questions.map((q) => String(q.id)));
+        const addedEssays = window.VS_SEED.questions.filter((q) =>
+          q.type === "essay" && !questionIds.has(String(q.id)) && Number(q.id) > 21);
+        if (addedEssays.length) {
+          this.db.questions.push(...addedEssays.map(clone));
+          migrated = true;
+        }
+        // Bổ sung câu hỏi trắc nghiệm mới (nếu seed có) mà DB chưa có
+        const addedMcq = window.VS_SEED.questions.filter((q) =>
+          q.type === "mcq" && !questionIds.has(String(q.id)));
+        if (addedMcq.length) {
+          this.db.questions.push(...addedMcq.map(clone));
+          migrated = true;
+        }
+      }
+      // Bổ sung khóa học / chương / bài giảng mới từ seed cho DB đã tồn tại.
+      const mergeMissing = (coll) => {
+        if (!Array.isArray(this.db[coll]) || !Array.isArray(window.VS_SEED[coll])) return;
+        const have = new Set(this.db[coll].map((x) => String(x.id)));
+        const missing = window.VS_SEED[coll].filter((x) => !have.has(String(x.id)));
+        if (missing.length) {
+          this.db[coll].push(...missing.map(clone));
+          migrated = true;
+        }
+      };
+      mergeMissing("courses");
+      mergeMissing("chapters");
+      mergeMissing("lessons");
+      // Nâng cấp bài giảng cũ: thêm mô phỏng/ứng dụng/nội dung mới nếu còn thiếu.
+      const seedLessons = Array.isArray(window.VS_SEED.lessons) ? window.VS_SEED.lessons : [];
+      if (Array.isArray(this.db.lessons)) {
+        seedLessons.forEach((seedLesson) => {
+          const cur = this.db.lessons.find((l) => l.id === seedLesson.id);
+          if (!cur) return;
+          if (!cur.sim && seedLesson.sim) { cur.sim = seedLesson.sim; cur.tasks = seedLesson.tasks || seedLesson.sim; cur.hasSim = true; migrated = true; }
+          if (!cur.apps && seedLesson.apps) { cur.apps = clone(seedLesson.apps); migrated = true; }
+          if ((!cur.skills || !cur.skills.length) && seedLesson.skills && seedLesson.skills.length) { cur.skills = clone(seedLesson.skills); migrated = true; }
+          if (cur.content && /Nội dung đang được biên soạn/.test(cur.content) && seedLesson.content) { cur.content = seedLesson.content; migrated = true; }
+        });
+      }
+      const teacher = Array.isArray(this.db.users)
+        ? this.db.users.find((user) => user.id === 9 && user.role === "teacher")
+        : null;
+      if (teacher && teacher.name === "TS. Lê Minh Anh") {
+        teacher.name = "ThS. Vũ Ngọc Chinh";
+        migrated = true;
+      }
+      const oldNotification = "TS. Lê Minh Anh đã trả lời câu hỏi “Hạng ma trận và số nghiệm…”.";
+      const notification = Array.isArray(this.db.notifications)
+        ? this.db.notifications.find((item) => item.id === 3 && item.body === oldNotification)
+        : null;
+      if (notification) {
+        notification.body = "ThS. Vũ Ngọc Chinh đã trả lời câu hỏi “Hạng ma trận và số nghiệm…”.";
+        migrated = true;
+      }
+      (Array.isArray(this.db.activity) ? this.db.activity : []).forEach((item) => {
+        if (typeof item.text === "string" && item.text.startsWith("TS. Lê Minh Anh ")) {
+          item.text = item.text.replace("TS. Lê Minh Anh ", "ThS. Vũ Ngọc Chinh ");
+          migrated = true;
+        }
+      });
+      if (migrated) this.save();
       return this.db;
     },
     save() {
@@ -247,8 +322,11 @@
       if (!safeHref(notification.href)) invalid(`thông báo ${i + 1} có liên kết không an toàn.`);
     });
     data.flashcards.forEach((card, i) => {
-      requireString(card, "term", `flashcard ${i + 1}`, false);
-      requireString(card, "def", `flashcard ${i + 1}`, false);
+      const label = `flashcard ${i + 1}`;
+      requireString(card, "topic", label, false);
+      requireString(card, "term", label, false);
+      requireString(card, "def", label, false);
+      if (card.difficulty !== undefined && !["Khá", "Khó", "Rất khó"].includes(card.difficulty)) invalid(`${label} có độ khó không hợp lệ.`);
     });
     data.activity.forEach((item, i) => {
       requireString(item, "time", `hoạt động ${i + 1}`, false);
@@ -375,7 +453,7 @@
   VS.label = (key) => (VS.STATUS[key] ? VS.STATUS[key][0] : key);
   VS.badge = (key) => {
     const s = VS.STATUS[key];
-    if (!s) return `<span class="badge">${key}</span>`;
-    return `<span class="badge badge-${s[1]}">${s[0]}</span>`;
+    if (!s) return '<span class="badge">' + key + '</span>';
+    return '<span class="badge badge-' + s[1] + '">' + s[0] + '</span>';
   };
 })();

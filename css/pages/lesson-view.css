@@ -18,10 +18,6 @@
     body.dark .lesson-nav-item.active { color: var(--brand); }
     .lesson-nav-item.locked { color: var(--muted); }
     .lesson-nav-icon { display: inline-grid; place-items: center; flex: 0 0 16px; height: 18px; }
-    .lesson-nav-copy { display: grid; min-width: 0; gap: 2px; }
-    .lesson-nav-copy small { color: var(--muted); font-size: 10px; font-weight: 500; }
-    .lesson-nav-lock { display: inline-grid; place-items: center; margin-left: auto; color: var(--muted); }
-    .lesson-nav-lock[hidden] { display: none; }
     @media (max-width: 980px) {
       .lesson-layout > :nth-child(n) { grid-column: 1 / -1; }
       .lesson-layout > :first-child { position: static; }
@@ -31,3 +27,23 @@
     .lesson-body h3:first-of-type { margin-top: 0; }
     .lesson-body p { margin-bottom: 10px; }
     .lesson-body ul, .lesson-body ol { margin: 8px 0 12px 4px; padding-left: 20px; color: var(--muted); }
+    .lesson-matrix { display: inline-flex; align-items: stretch; gap: 4px; margin: 0 3px; vertical-align: middle; }
+    .lesson-matrix-grid { display: grid; grid-template-columns: repeat(var(--matrix-columns), minmax(1.3em, max-content)); align-items: center; gap: 3px 9px; padding: 2px 1px; text-align: center; }
+    .lesson-matrix-bracket { flex: 0 0 6px; border-top: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; }
+    .lesson-matrix-bracket.is-left { border-left: 1.5px solid currentColor; }
+    .lesson-matrix-bracket.is-right { border-right: 1.5px solid currentColor; }
+    .sim3d-controls { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: flex-end; }
+    .sim3d-controls .field { min-width: 130px; flex: 1 1 130px; }
+    .sim3d-controls input[type=range] { width: 100%; }
+    .sim3d-matrow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .sim3d-matrow .field input { width: 100%; }
+    .app-examples { list-style: none; padding: 0; margin: 0; }
+    .app-examples li { display: flex; gap: 8px; padding: 6px 0; font-size: 13.5px; line-height: 1.55; }
+    .app-dot { color: var(--accent); flex: 0 0 auto; }
+    .app-skills { gap: 8px; }
+    .app-skill { display: inline-block; padding: 5px 11px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 12px; line-height: 1.4; }
+
+.lesson-nav-copy { display: grid; min-width: 0; gap: 2px; }
+.lesson-nav-copy small { color: var(--muted); font-size: 10px; font-weight: 500; }
+.lesson-nav-lock { display: inline-grid; place-items: center; margin-left: auto; color: var(--muted); }
+.lesson-nav-lock[hidden] { display: none; }

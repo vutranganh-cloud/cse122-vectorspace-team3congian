@@ -80,7 +80,6 @@
         </div>
         <div id="accountEmpty" class="empty" hidden><p class="small muted">Không có tài khoản sinh viên dùng chung phù hợp. Tài khoản demo chỉ lưu trên trình duyệt không được đồng bộ giữa các vai trò.</p></div>
       </section>
-
       <section class="card card-pad mb-16" aria-labelledby="mockStatsTitle">
         <div class="flex between mb-8">
           <div>
@@ -621,7 +620,10 @@
           if (reason === null) return;
         }
         try {
-          await VS.enrollments.review(button.dataset.enrollmentId, decision, reason);
+          const enrollmentId = VS.enrollments.isSharedMode()
+            ? button.dataset.enrollmentId
+            : Number(button.dataset.enrollmentId);
+          await VS.enrollments.review(enrollmentId, decision, reason);
           VS.toast(decision === "approve" ? "Đã duyệt yêu cầu ghi danh." : "Đã từ chối yêu cầu ghi danh.");
           await renderEnrollments(VS.enrollments.isSharedMode());
         } catch (error) {
