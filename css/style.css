@@ -692,6 +692,7 @@ body.dark .crew-card::before { opacity: .65; }
 
 /* ---------- Trang lỗi ---------- */
 .success-mascot { display: flex; justify-content: center; margin-bottom: 16px; }
+.reg-success-actions { justify-content: center; flex-wrap: wrap; }
 .oops-scene { display: flex; justify-content: center; margin-bottom: 4px; }
 .oops-num { font-size: 64px; font-weight: 800; letter-spacing: -.04em; background: linear-gradient(90deg, var(--brand), var(--violet), var(--pink)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
