@@ -5,6 +5,7 @@
   const config = window.VS_SHARED_CONFIG || {};
   const baseUrl = String(config.supabaseUrl || "").replace(/\/+$/, "");
   const anonKey = String(config.supabaseAnonKey || "");
+  let refreshInFlight = null;
 
   const isConfigured = () => /^https:\/\/[^/]+$/.test(baseUrl) && anonKey.length > 0;
   const readStoredAuth = () => {
@@ -24,11 +25,27 @@
   const authRequest = async (path, body, token) => {
     const headers = { apikey: anonKey, "Content-Type": "application/json" };
     if (token) headers.Authorization = "Bearer " + token;
-    return parseResponse(await fetch(baseUrl + "/auth/v1/" + path, {
-      method: "POST",
-      headers,
-      body: JSON.stringify(body)
-    }));
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 12000);
+    try {
+      const response = await fetch(baseUrl + "/auth/v1/" + path, {
+        method: "POST",
+        headers,
+        body: JSON.stringify(body),
+        signal: controller.signal
+      });
+      return await parseResponse(response);
+    } catch (error) {
+      if (error && error.name === "AbortError") {
+        throw new Error("Supabase không phản hồi sau 12 giây. Kiểm tra kết nối mạng và trạng thái project Supabase rồi thử lại.");
+      }
+      if (error instanceof TypeError) {
+        throw new Error("Không kết nối được tới Supabase. Kiểm tra mạng, URL backend và trạng thái project Supabase.");
+      }
+      throw error;
+    } finally {
+      clearTimeout(timeoutId);
+    }
   };
   const saveAuth = (data) => {
     const value = {
@@ -40,15 +57,48 @@
     localStorage.setItem(AUTH_KEY, JSON.stringify(value));
     return value;
   };
+  const clearSharedSession = () => {
+    if (VS.session && typeof VS.session.clear === "function") VS.session.clear();
+    else {
+      localStorage.removeItem(AUTH_KEY);
+      localStorage.removeItem(SESSION_KEY);
+      sessionStorage.removeItem(SESSION_KEY);
+    }
+  };
   const getAccessToken = async () => {
     if (!isConfigured()) throw new Error("Chưa cấu hình backend dùng chung.");
     const current = readStoredAuth();
     if (!current || !current.accessToken || !current.refreshToken) {
-      throw new Error("Hãy đăng nhập bằng tài khoản dùng chung để tiếp tục.");
+      clearSharedSession();
+      throw new Error("Phiên đăng nhập không còn hợp lệ. Hãy đăng nhập lại.");
     }
     if (current.expiresAt > Date.now() + 30000) return current.accessToken;
-    const refreshed = await authRequest("token?grant_type=refresh_token", { refresh_token: current.refreshToken });
-    return saveAuth(refreshed).accessToken;
+    if (!refreshInFlight) {
+      const refresh = async () => {
+        const latest = readStoredAuth();
+        if (!latest || !latest.accessToken || !latest.refreshToken) {
+          clearSharedSession();
+          throw new Error("Phiên đăng nhập không còn hợp lệ. Hãy đăng nhập lại.");
+        }
+        if (latest.expiresAt > Date.now() + 30000) return latest.accessToken;
+        try {
+          const refreshed = await authRequest("token?grant_type=refresh_token", { refresh_token: latest.refreshToken });
+          return saveAuth(refreshed).accessToken;
+        } catch (error) {
+          if (/invalid refresh token|refresh token.*(not found|invalid)/i.test(error.message || "")) {
+            clearSharedSession();
+            throw new Error("Phiên đăng nhập Supabase đã hết hạn. Hãy đăng nhập lại để tiếp tục.");
+          }
+          throw error;
+        }
+      };
+      const locks = window.navigator && window.navigator.locks;
+      const request = locks && typeof locks.request === "function"
+        ? locks.request("vectorspace-supabase-token-refresh", refresh)
+        : refresh();
+      refreshInFlight = request.finally(() => { refreshInFlight = null; });
+    }
+    return refreshInFlight;
   };
   const apiRequest = async (path, options = {}) => {
     if (!isConfigured()) throw new Error("Chưa cấu hình backend dùng chung.");
@@ -280,6 +330,25 @@
     method: "POST",
     body: { p_user_id: userId, p_note: String(note || "").trim() }
   });
+  const getManagedStudentAccounts = () => apiRequest("rpc/get_managed_student_accounts", {
+    method: "POST",
+    body: {}
+  });
+  const manageStudentAccountStatus = (userId, status) => {
+    if (!["active", "locked"].includes(status)) throw new Error("Trạng thái tài khoản không hợp lệ.");
+    return apiRequest("rpc/manage_student_account_status", {
+      method: "POST",
+      body: { p_user_id: userId, p_status: status }
+    });
+  };
+  const updateStudentAccountName = (userId, fullName) => apiRequest("rpc/update_student_account_name", {
+    method: "POST",
+    body: { p_user_id: userId, p_full_name: String(fullName || "").trim() }
+  });
+  const deleteStudentAccount = (userId) => apiRequest("rpc/delete_student_account", {
+    method: "POST",
+    body: { p_user_id: userId }
+  });
   const reapproveSignupRequest = (userId) => apiRequest("rpc/admin_reapprove_signup", {
     method: "POST",
     body: { p_user_id: userId }
@@ -333,6 +402,10 @@
     approveSignupRequest,
     rejectSignupRequest,
     reapproveSignupRequest,
+    getManagedStudentAccounts,
+    manageStudentAccountStatus,
+    updateStudentAccountName,
+    deleteStudentAccount,
     setSharedAccountStatus,
     updateSharedAccount,
     deleteSharedAccount,
