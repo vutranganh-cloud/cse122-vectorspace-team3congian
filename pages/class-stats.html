@@ -60,14 +60,17 @@
       <section class="card card-pad cs-account-requests mb-16" aria-labelledby="accountRequestTitle">
         <div class="flex between cs-enrollment-head">
           <div>
-            <h2 id="accountRequestTitle">Tài khoản sinh viên chờ duyệt</h2>
-            <p class="small muted">Duyệt hoặc từ chối tài khoản sinh viên vừa đăng ký.</p>
+            <h2 id="accountRequestTitle">Quản lý tài khoản sinh viên</h2>
+            <p class="small muted">Giảng viên chỉ có thể duyệt, khóa, sửa và xóa tài khoản sinh viên.</p>
             <p class="xs muted" id="sharedAccountManagerNote" role="status" aria-live="polite"></p>
           </div>
-          <span class="badge badge-warn" id="accountPendingCount" aria-live="polite">0 đang chờ</span>
+          <div class="flex">
+            <span class="badge badge-info" id="accountPendingCount" aria-live="polite">0 tài khoản</span>
+            <button class="btn btn-ghost btn-sm" type="button" id="refreshStudentAccounts">Tải lại</button>
+          </div>
         </div>
         <div class="toolbar cs-enrollment-filters">
-          <input type="search" id="accountSearch" placeholder="Tìm tên hoặc email…" aria-label="Tìm tài khoản sinh viên chờ duyệt">
+          <input type="search" id="accountSearch" placeholder="Tìm tên hoặc email…" aria-label="Tìm tài khoản sinh viên">
         </div>
         <div class="table-wrap">
           <table class="tbl">
@@ -75,7 +78,7 @@
             <tbody id="accountRows"></tbody>
           </table>
         </div>
-        <div id="accountEmpty" class="empty" hidden><p class="small muted">Không có tài khoản sinh viên đang chờ duyệt.</p></div>
+        <div id="accountEmpty" class="empty" hidden><p class="small muted">Không có tài khoản sinh viên dùng chung phù hợp. Tài khoản demo chỉ lưu trên trình duyệt không được đồng bộ giữa các vai trò.</p></div>
       </section>
 
       <section class="card card-pad mb-16" aria-labelledby="mockStatsTitle">
@@ -141,11 +144,23 @@
     </section>
   </main>
 
+  <dialog class="dlg" id="studentEditDlg" aria-labelledby="studentEditTitle">
+    <form id="studentEditForm" novalidate>
+      <div class="dlg-head"><h3 id="studentEditTitle">Sửa tài khoản sinh viên</h3><button type="button" class="icon-btn" id="studentEditClose" aria-label="Đóng">×</button></div>
+      <div class="dlg-body">
+        <div class="field"><label for="studentEditName">Họ và tên</label><input id="studentEditName" type="text" minlength="2" maxlength="120" required><div class="err" id="studentEditError"></div></div>
+        <div class="field"><label for="studentEditEmail">Email</label><input id="studentEditEmail" type="email" readonly></div>
+        <p class="xs muted">Giảng viên chỉ có thể sửa tên; vai trò và email được giữ nguyên.</p>
+      </div>
+      <div class="dlg-foot"><button type="button" class="btn btn-ghost btn-sm" id="studentEditCancel">Hủy</button><button type="submit" class="btn btn-primary btn-sm">Lưu</button></div>
+    </form>
+  </dialog>
+
   <div id="footer-root"></div>
   <script src="../js/data.js"></script>
   <script src="../js/api.js"></script>
   <script src="../js/shared-config.js"></script>
-  <script src="../js/modules/shared-auth.js"></script>
+  <script src="../js/modules/shared-auth.js?v=20270101-2"></script>
   <script src="../js/modules/enrollments.js"></script>
   <script src="../js/main.js?v=20261228-6"></script>
   <script src="../js/mascots.js"></script>
@@ -224,79 +239,161 @@
       const $ = VS.$;
       const search = $("#accountSearch");
       const rows = $("#accountRows");
-      let sharedPending = [];
+      const dialog = $("#studentEditDlg");
+      const refreshButton = $("#refreshStudentAccounts");
+      const nameInput = $("#studentEditName");
+      const emailInput = $("#studentEditEmail");
+      let students = [];
+      let editingStudent = null;
 
-      async function renderPendingAccounts(refresh = false) {
-        let pending = [];
-        if (VS.sharedAuth && VS.sharedAuth.isConfigured()) {
-          if (refresh) {
-            sharedPending = await VS.sharedAuth.getPendingStudentAccounts();
-          }
-          pending = sharedPending.map(account => ({
-            id: account.id,
-            name: account.full_name,
-            email: account.email,
-            role: account.role,
-            status: account.status,
-            joinedAt: ""
-          }));
-          $("#sharedAccountManagerNote").textContent = "Tài khoản và quyết định được lưu trên backend dùng chung.";
-        } else {
-          pending = VS.db().users.filter(user => user.role === "student" && ["pending", "rejected"].includes(user.status));
-          $("#sharedAccountManagerNote").textContent = "Chế độ demo: dữ liệu chỉ được lưu trên trình duyệt này.";
-        }
+      const escapeId = (value) => VS.esc(String(value));
+      const statusLabel = (status) => ({
+        active: "Hoạt động",
+        pending: "Chờ duyệt",
+        rejected: "Đã từ chối",
+        locked: "Đã khóa"
+      }[status] || status);
+      const statusClass = (status) => ({
+        active: "badge-ok",
+        pending: "badge-warn",
+        rejected: "badge-danger",
+        locked: "badge-danger"
+      }[status] || "badge-info");
 
-        const needle = search.value.trim().toLowerCase();
-        const visible = pending.filter(account =>
-          !needle || (account.name + " " + account.email).toLowerCase().includes(needle)
-        );
-        const pendingCount = pending.filter(account => account.status === "pending").length;
-        const rejectedCount = pending.filter(account => account.status === "rejected").length;
-        $("#accountPendingCount").textContent = `${pendingCount} đang chờ${rejectedCount ? ` · ${rejectedCount} bị từ chối` : ""}`;
-        $("#accountEmpty").hidden = visible.length > 0;
-        rows.innerHTML = visible.map(account => `<tr>
-          <td><b class="small">${VS.esc(account.name)}</b><div class="xs muted">${VS.esc(account.email)}</div></td>
-          <td><span class="badge badge-info">Sinh viên</span></td>
-          <td class="small muted">${account.joinedAt ? VS.fmtDate(account.joinedAt) : "Mới đăng ký"}</td>
-          <td><span class="badge ${account.status === "rejected" ? "badge-danger" : "badge-warn"}">${account.status === "rejected" ? "Đã từ chối" : "Chờ duyệt"}</span></td>
-          <td><div class="cs-enrollment-actions">
-            ${account.status === "rejected"
-              ? `<button class="btn btn-primary btn-sm" data-account-action="reapprove" data-account-id="${VS.esc(account.id)}">Duyệt lại</button>`
-              : `<button class="btn btn-primary btn-sm" data-account-action="approve" data-account-id="${VS.esc(account.id)}">Duyệt</button><button class="btn btn-ghost btn-sm" data-account-action="reject" data-account-id="${VS.esc(account.id)}">Từ chối</button>`}
-          </div></td>
-        </tr>`).join("");
-      }
-
-      search.addEventListener("input", () => renderPendingAccounts().catch(error => VS.toast(error.message, "err")));
-      rows.addEventListener("click", async event => {
-        const button = event.target.closest("[data-account-action]");
-        if (!button) return;
-        const decision = button.dataset.accountAction;
-        const actionGroup = button.parentElement;
-        if (decision === "reapprove" && !confirm("Duyệt lại tài khoản này và kích hoạt đăng nhập?")) return;
-        actionGroup.querySelectorAll("button").forEach(candidate => candidate.disabled = true);
+      async function loadStudents() {
+        refreshButton.disabled = true;
+        $("#sharedAccountManagerNote").textContent = "Đang đồng bộ danh sách tài khoản…";
         try {
           if (VS.sharedAuth && VS.sharedAuth.isConfigured()) {
-            if (decision === "reapprove") await VS.sharedAuth.reapproveSignupRequest(button.dataset.accountId);
-            else await VS.sharedAuth.reviewStudentAccount(button.dataset.accountId, decision);
+            students = await VS.sharedAuth.getManagedStudentAccounts();
+            $("#sharedAccountManagerNote").textContent = "Danh sách và thao tác được đồng bộ với trang quản trị qua backend dùng chung.";
           } else {
-            const db = VS.db();
-            const account = db.users.find(user => String(user.id) === button.dataset.accountId);
-            if (!account) throw new Error("Không tìm thấy tài khoản sinh viên.");
-            account.status = decision === "reject" ? "rejected" : "active";
+            students = VS.db().users.filter(user => user.role === "student");
+            $("#sharedAccountManagerNote").textContent = "Chế độ demo: dữ liệu chỉ được lưu trên trình duyệt này.";
+          }
+          renderStudents();
+        } finally {
+          refreshButton.disabled = false;
+        }
+      }
+
+      function renderStudents() {
+        const needle = search.value.trim().toLowerCase();
+        const visible = students.filter(account => !needle ||
+          `${account.full_name || account.name || ""} ${account.email || ""}`.toLowerCase().includes(needle));
+        const pendingCount = students.filter(account => account.status === "pending").length;
+        $("#accountPendingCount").textContent = `${students.length} tài khoản · ${pendingCount} chờ duyệt`;
+        $("#accountEmpty").hidden = visible.length > 0;
+        rows.innerHTML = visible.map(account => {
+          const id = escapeId(account.id);
+          const name = account.full_name || account.name || "Chưa có tên";
+          const joined = account.created_at || account.joinedAt;
+          const actions = [];
+          if (account.status === "pending") {
+            actions.push(`<button class="btn btn-primary btn-xs" data-student-action="approve" data-student-id="${id}">Duyệt</button>`);
+            actions.push(`<button class="btn btn-ghost btn-xs" data-student-action="reject" data-student-id="${id}">Từ chối</button>`);
+          } else if (account.status === "rejected") {
+            actions.push(`<button class="btn btn-primary btn-xs" data-student-action="reapprove" data-student-id="${id}">Duyệt lại</button>`);
+          } else if (account.status === "active") {
+            actions.push(`<button class="btn btn-ghost btn-xs" data-student-action="lock" data-student-id="${id}">Khóa</button>`);
+          } else if (account.status === "locked") {
+            actions.push(`<button class="btn btn-soft btn-xs" data-student-action="unlock" data-student-id="${id}">Mở khóa</button>`);
+          }
+          actions.push(`<button class="btn btn-ghost btn-xs" data-student-action="edit" data-student-id="${id}">Sửa</button>`);
+          actions.push(`<button class="btn btn-ghost btn-xs" data-student-action="delete" data-student-id="${id}">Xóa</button>`);
+          return `<tr>
+            <td><b class="small">${VS.esc(name)}</b><div class="xs muted">${VS.esc(account.email || "")}</div></td>
+            <td><span class="badge badge-info">Sinh viên</span></td>
+            <td class="small muted">${joined ? VS.fmtDate(joined) : "—"}</td>
+            <td><span class="badge ${statusClass(account.status)}">${VS.esc(statusLabel(account.status))}</span></td>
+            <td><div class="cs-enrollment-actions">${actions.join("")}</div></td>
+          </tr>`;
+        }).join("");
+      }
+
+      search.addEventListener("input", renderStudents);
+      refreshButton.addEventListener("click", () => loadStudents().catch(error => {
+        $("#sharedAccountManagerNote").textContent = "Không đồng bộ được danh sách sinh viên.";
+        VS.toast(error.message || "Không tải được danh sách sinh viên.", "err");
+      }));
+      rows.addEventListener("click", async event => {
+        const button = event.target.closest("[data-student-action]");
+        if (!button) return;
+        const action = button.dataset.studentAction;
+        const student = students.find(item => String(item.id) === button.dataset.studentId);
+        if (!student) return;
+        const name = student.full_name || student.name || student.email || "tài khoản này";
+        if (action === "delete" && !confirm(`Xóa vĩnh viễn tài khoản sinh viên ${name}? Dữ liệu gắn với tài khoản có thể bị xóa và không thể hoàn tác.`)) return;
+        if (action === "lock" && !confirm(`Khóa tài khoản ${name}? Sinh viên sẽ không thể đăng nhập cho đến khi được mở khóa.`)) return;
+        if (action === "reject" && !confirm(`Từ chối tài khoản ${name}?`)) return;
+        if (action === "reapprove" && !confirm(`Duyệt lại tài khoản ${name} và cho phép đăng nhập?`)) return;
+        if (action === "edit") {
+          editingStudent = student;
+          nameInput.value = student.full_name || student.name || "";
+          emailInput.value = student.email || "";
+          $("#studentEditError").textContent = "";
+          dialog.showModal();
+          nameInput.focus();
+          return;
+        }
+        rows.querySelectorAll("button").forEach(item => item.disabled = true);
+        try {
+          if (VS.sharedAuth && VS.sharedAuth.isConfigured()) {
+            if (action === "approve" || action === "reject") await VS.sharedAuth.reviewStudentAccount(student.id, action);
+            else if (action === "reapprove") await VS.sharedAuth.reapproveSignupRequest(student.id);
+            else if (action === "lock" || action === "unlock") await VS.sharedAuth.manageStudentAccountStatus(student.id, action === "lock" ? "locked" : "active");
+            else if (action === "delete") await VS.sharedAuth.deleteStudentAccount(student.id);
+          } else {
+            const user = VS.db().users.find(item => String(item.id) === String(student.id));
+            if (!user) throw new Error("Không tìm thấy tài khoản sinh viên.");
+            if (action === "approve" || action === "reapprove" || action === "unlock") user.status = "active";
+            else if (action === "reject") user.status = "rejected";
+            else if (action === "lock") user.status = "locked";
+            else if (action === "delete") VS.db().users = VS.db().users.filter(item => String(item.id) !== String(student.id));
             VS.save();
           }
-          VS.toast(decision === "reject" ? "Đã từ chối tài khoản sinh viên." : decision === "reapprove" ? "Đã duyệt lại tài khoản sinh viên." : "Đã duyệt tài khoản sinh viên.");
-          await renderPendingAccounts(VS.sharedAuth && VS.sharedAuth.isConfigured());
+          VS.toast(({ approve: "Đã duyệt tài khoản sinh viên.", reject: "Đã từ chối tài khoản sinh viên.", reapprove: "Đã duyệt lại tài khoản sinh viên.", lock: "Đã khóa tài khoản sinh viên.", unlock: "Đã mở khóa tài khoản sinh viên.", delete: "Đã xóa tài khoản sinh viên." })[action]);
+          await loadStudents();
         } catch (error) {
-          actionGroup.querySelectorAll("button").forEach(candidate => candidate.disabled = false);
-          VS.toast(error.message, "err");
+          VS.toast(error.message || "Không cập nhật được tài khoản sinh viên.", "err");
+          rows.querySelectorAll("button").forEach(item => item.disabled = false);
         }
       });
 
-      renderPendingAccounts(true).catch(error => {
-        $("#sharedAccountManagerNote").textContent = "Không tải được tài khoản chờ duyệt.";
-        VS.toast(error.message, "err");
+      $("#studentEditClose").onclick = $("#studentEditCancel").onclick = () => dialog.close();
+      $("#studentEditForm").addEventListener("submit", async event => {
+        event.preventDefault();
+        const fullName = nameInput.value.trim();
+        if (!editingStudent || fullName.length < 2 || fullName.length > 120) {
+          $("#studentEditError").textContent = "Họ tên cần có từ 2 đến 120 ký tự.";
+          nameInput.focus();
+          return;
+        }
+        const submit = $("#studentEditForm").querySelector("[type='submit']");
+        submit.disabled = true;
+        try {
+          if (VS.sharedAuth && VS.sharedAuth.isConfigured()) {
+            await VS.sharedAuth.updateStudentAccountName(editingStudent.id, fullName);
+          } else {
+            const user = VS.db().users.find(item => String(item.id) === String(editingStudent.id));
+            if (!user) throw new Error("Không tìm thấy tài khoản sinh viên.");
+            user.name = fullName;
+            VS.save();
+          }
+          dialog.close();
+          VS.toast("Đã cập nhật tên sinh viên.");
+          await loadStudents();
+        } catch (error) {
+          VS.toast(error.message || "Không sửa được tài khoản sinh viên.", "err");
+        } finally {
+          submit.disabled = false;
+        }
+      });
+
+      loadStudents().catch(error => {
+        $("#sharedAccountManagerNote").textContent = "Không tải được danh sách sinh viên.";
+        $("#accountEmpty").hidden = false;
+        VS.toast(error.message || "Không tải được danh sách sinh viên.", "err");
       });
     })();
   </script>
