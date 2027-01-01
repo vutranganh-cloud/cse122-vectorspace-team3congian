@@ -61,7 +61,8 @@
         const published = courseLessons.filter(l => l.status === "published");
         const done = u ? (u.completedLessons || []).filter(lid => courseLessons.some(l => l.id === lid)).length : 0;
         const coursePct = published.length ? Math.round((done / published.length) * 100) : 0;
-        const related = db.assignments.filter(a => a.lessonId === lesson.id);
+        const relatedAll = db.assignments.filter(a => a.lessonId === lesson.id);
+        const related = relatedAll.filter(a => !VS.assignScope || VS.assignScope.visibleFor(a, u, db));
         const lessonIcon = (item) => (u && (u.completedLessons || []).includes(item.id))
           ? VS.icon("check", 12)
           : item.status === "published" ? VS.icon("play", 11) : VS.icon("lock", 12);

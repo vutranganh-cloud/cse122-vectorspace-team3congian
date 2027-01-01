@@ -253,7 +253,7 @@ begin
     raise exception 'This request does not exist or has already been reviewed';
   end if;
 
-  if not public.is_enrollment_manager(v_request.course_id) then
+  if not private.is_enrollment_manager(v_request.course_id) then
     raise exception 'You cannot review requests for this course';
   end if;
 

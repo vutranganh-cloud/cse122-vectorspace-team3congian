@@ -108,6 +108,46 @@
   VS.db = () => VS.store.init();
   VS.save = () => VS.store.save();
 
+  /* ---------- Gán lớp: phạm vi bài tập/đề theo lớp học ---------- */
+  // courseId = null/undefined → giao cho tất cả các lớp (mô hình cũ).
+  // courseId = n → chỉ lớp (khoá học) n có bài đó.
+  VS.assignScope = {
+    courseIdOf(item, db) {
+      if (!item) return null;
+      if (item.courseId != null && item.courseId !== "") return Number(item.courseId);
+      const store = db || VS.db();
+      const lesson = item.lessonId != null ? (store.lessons || []).find((l) => l.id === item.lessonId) : null;
+      return lesson && lesson.courseId != null ? Number(lesson.courseId) : null;
+    },
+    courseById(courseId, db) {
+      if (courseId == null) return null;
+      return ((db || VS.db()).courses || []).find((c) => c.id === Number(courseId)) || null;
+    },
+    courseLabel(courseId, db) {
+      const course = this.courseById(courseId, db);
+      return course ? `${course.code} · ${course.title}` : "Chưa gán lớp";
+    },
+    // Danh sách courseId mà sinh viên hiện tại đã được duyệt ghi danh.
+    studentCourseIds(db, userId) {
+      const store = db || VS.db();
+      const session = typeof VS.session !== "undefined" && VS.session ? VS.session.get() : null;
+      const sid = userId != null ? userId : session && session.id;
+      if (sid == null) return new Set();
+      return new Set((store.enrollments || [])
+        .filter((e) => e.status === "approved" && String(e.studentId) === String(sid))
+        .map((e) => Number(e.courseId)));
+    },
+    // Bài tập/đề có hiển thị cho người dùng này không?
+    visibleFor(item, user, db) {
+      const need = this.courseIdOf(item, db);
+      if (need == null) return true;
+      if (!user) return false;
+      if (user.role !== "student") return true;
+      const done = this.studentCourseIds(db, user.id);
+      return done.has(need);
+    }
+  };
+
   const mockApiBaseUrl = () => {
     const raw = String((window.VS_SHARED_CONFIG || {}).mockApiBaseUrl || "").trim();
     if (!raw) return "";

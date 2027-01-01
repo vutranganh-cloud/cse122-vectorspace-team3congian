@@ -48,7 +48,7 @@
       };
 
       function renderIntro() {
-        const exams = db.exams;
+        const exams = db.exams.filter(e => !VS.assignScope || VS.assignScope.visibleFor(e, VS.user(), db));
         const published = exams.filter(e => e.status === "published");
         if (!published.length) {
           root.innerHTML = `<div class="empty"><div class="empty-ic">${VS.icon("flag", 24)}</div><h2>Chưa có đề nào được mở</h2><p>Giảng viên chưa xuất bản đề kiểm tra. Hãy quay lại sau.</p><a class="btn btn-primary mt-16" href="courses.html">Xem khóa học</a></div>`;

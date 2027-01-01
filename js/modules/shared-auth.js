@@ -186,6 +186,32 @@
     method: "POST",
     body: { p_enrollment_id: Number(id), p_decision: decision, p_reason: reason || "" }
   });
+  const getSignupReviewRequests = () => apiRequest(
+    "signup_review_requests?select=user_id,email,full_name,requested_role,status,requested_at,reviewed_at,review_note&order=requested_at.desc"
+  );
+  const getAdminProfiles = () => apiRequest(
+    "profiles?select=id,email,full_name,role,status&order=full_name.asc"
+  );
+  const approveSignupRequest = (userId) => apiRequest("rpc/admin_approve_signup", {
+    method: "POST",
+    body: { p_user_id: userId }
+  });
+  const rejectSignupRequest = (userId, note = "") => apiRequest("rpc/admin_reject_signup", {
+    method: "POST",
+    body: { p_user_id: userId, p_note: String(note || "").trim() }
+  });
+  const getPendingStudentAccounts = () => apiRequest("rpc/get_pending_student_accounts", {
+    method: "POST",
+    body: {}
+  });
+  const reviewStudentAccount = (profileId, decision) => apiRequest("rpc/review_shared_student_account", {
+    method: "POST",
+    body: { p_profile_id: profileId, p_decision: decision }
+  });
+  const reapproveSignupRequest = (userId) => apiRequest("rpc/admin_reapprove_signup", {
+    method: "POST",
+    body: { p_user_id: userId }
+  });
 
   VS.sharedAuth = {
     isConfigured,
@@ -205,7 +231,14 @@
     getManagerRequests,
     getProfiles,
     requestEnrollment,
-    reviewEnrollment
+    reviewEnrollment,
+    getSignupReviewRequests,
+    getAdminProfiles,
+    approveSignupRequest,
+    rejectSignupRequest,
+    reapproveSignupRequest,
+    getPendingStudentAccounts,
+    reviewStudentAccount
   };
 
   const localLogin = VS.session.login.bind(VS.session);
