@@ -19,7 +19,7 @@
         <div>
           <span class="eyebrow">Giảng viên</span>
           <h1 class="vs-inline-c0dddbcf7f">Bài tập &amp; ngân hàng đề</h1>
-          <p class="muted">Tạo bài tập, đề kiểm tra và quản lý câu hỏi trắc nghiệm/tự luận dùng chung.</p>
+          <p class="muted">Tạo bài tập, đề kiểm tra và quản lý câu hỏi trắc nghiệm/tự luận dùng chung. Chọn lớp (khoá học) để giao bài đúng lớp học phần.</p>
         </div>
         <span class="badge badge-info" id="amTotal"></span>
       </div>
@@ -51,11 +51,16 @@
     (function () {
       const $ = VS.$;
       const db = VS.db();
-      const state = { tab: "assignments", aq: "", at: "all", as: "all", eq: "", qq: "", qt: "all", qd: "all" };
+      const state = { tab: "assignments", aq: "", at: "all", as: "all", ac: "all", eq: "", ec: "all", qq: "", qt: "all", qd: "all" };
       const qText = (q) => q.content.replace(/\s+/g, " ").slice(0, 90);
       const typeBadge = (t) => VS.badge(t === "trac_nghiem" ? "trac_nghiem" : "tu_luan");
       const qTypeLabel = (type) => type === "mcq" ? "Trắc nghiệm" : "Tự luận";
       const lessonName = (id) => { const l = db.lessons.find(x => x.id === id); return l ? l.title : "—"; };
+      const courseName = (id) => VS.assignScope.courseLabel(VS.assignScope.courseIdOf({ courseId: id }), db);
+      const courseOptions = (selected) => `<option value="">Chưa gán lớp (tất cả lớp)</option>` +
+        db.courses.map(c => `<option value="${c.id}" ${Number(selected) === c.id ? "selected" : ""}>${VS.esc(c.code)} · ${VS.esc(c.title)}</option>`).join("");
+      const courseFilterOptions = `<option value="all">Mọi lớp</option><option value="none">Chưa gán lớp</option>` +
+        db.courses.map(c => `<option value="${c.id}" ${state.ac === String(c.id) ? "selected" : ""}>${VS.esc(c.code)} · ${VS.esc(c.title)}</option>`).join("");
       const subCount = (a) => db.submissions.filter(s => s.kind === "assignment" && s.refId === a.id).length;
       const examAttempts = (e) => db.submissions.filter(s => s.kind === "exam" && s.refId === e.id).length;
 
@@ -95,18 +100,21 @@
         if (needle) list = list.filter(a => a.title.toLowerCase().includes(needle));
         if (state.at !== "all") list = list.filter(a => a.type === state.at);
         if (state.as !== "all") list = list.filter(a => a.status === state.as);
+        if (state.ac !== "all") list = list.filter(a => state.ac === "none" ? VS.assignScope.courseIdOf(a, db) == null : String(VS.assignScope.courseIdOf(a, db)) === state.ac);
         $("#tabPanel").innerHTML = `
           <div class="am-toolbar">
             <input type="search" class="search" id="aSearch" placeholder="Tìm bài tập…" value="${VS.esc(state.aq)}" aria-label="Tìm bài tập">
             <select id="aType" aria-label="Loại bài tập"><option value="all">Mọi loại</option><option value="trac_nghiem" ${state.at === "trac_nghiem" ? "selected" : ""}>Trắc nghiệm</option><option value="tu_luan" ${state.at === "tu_luan" ? "selected" : ""}>Tự luận</option></select>
             <select id="aStatus" aria-label="Trạng thái"><option value="all">Mọi trạng thái</option><option value="open" ${state.as === "open" ? "selected" : ""}>Đang mở</option><option value="closed" ${state.as === "closed" ? "selected" : ""}>Đã đóng</option></select>
+            <select id="aClass" aria-label="Lớp học" class="vs-inline-30e741d98e">${courseFilterOptions}</select>
             <button class="btn btn-primary btn-sm" id="newAssignment">+ Tạo bài tập</button>
           </div>
           <div class="card vs-inline-22a267439b">
             <div class="table-wrap"><table class="tbl">
-              <thead><tr><th>Tiêu đề</th><th>Bài học</th><th>Loại</th><th>Độ khó</th><th>Hạn nộp</th><th>Trạng thái</th><th>Đã nộp</th><th></th></tr></thead>
+              <thead><tr><th>Tiêu đề</th><th>Lớp</th><th>Bài học</th><th>Loại</th><th>Độ khó</th><th>Hạn nộp</th><th>Trạng thái</th><th>Đã nộp</th><th></th></tr></thead>
               <tbody>${list.length ? list.map(a => `<tr>
                 <td><b>${VS.esc(a.title)}</b><div class="xs muted">${a.questionIds.length} câu hỏi</div></td>
+                <td class="small muted">${VS.esc(courseName(VS.assignScope.courseIdOf(a, db)))}</td>
                 <td class="small muted">${VS.esc(lessonName(a.lessonId))}</td>
                 <td>${typeBadge(a.type)}</td>
                 <td>${VS.badge(a.difficulty)}</td>
@@ -118,7 +126,7 @@
                   <button class="btn btn-ghost btn-xs" data-toggle="${a.id}">${a.status === "open" ? "Đóng" : "Mở"}</button>
                   <button class="btn btn-ghost btn-xs vs-inline-497726e8c9" data-del="${a.id}">Xoá</button>
                 </div></td>
-              </tr>`).join("") : `<tr><td colspan="8"><div class="empty vs-inline-669b48f4b8"><p class="small muted">Không có bài tập phù hợp.</p></div></td></tr>`}</tbody>
+              </tr>`).join("") : `<tr><td colspan="9"><div class="empty vs-inline-669b48f4b8"><p class="small muted">Không có bài tập phù hợp.</p></div></td></tr>`}</tbody>
             </table></div>
           </div>`;
         $("#aSearch").oninput = (e) => {
@@ -127,6 +135,7 @@
         };
         $("#aType").onchange = (e) => { state.at = e.target.value; renderAssignments(); };
         $("#aStatus").onchange = (e) => { state.as = e.target.value; renderAssignments(); };
+        $("#aClass").onchange = (e) => { state.ac = e.target.value; renderAssignments(); };
         $("#newAssignment").onclick = () => assignmentForm(null);
         VS.$$("#tabPanel [data-edit]").forEach(b => b.onclick = () => assignmentForm(Number(b.dataset.edit)));
         VS.$$("#tabPanel [data-toggle]").forEach(b => b.onclick = () => {
@@ -175,16 +184,20 @@
       function assignmentForm(id) {
         const a = id ? db.assignments.find(x => x.id === id) : null;
         const lessons = db.lessons.filter(l => l.status === "published");
+        const assignedCourse = a ? VS.assignScope.courseIdOf(a, db) : null;
         openForm(a ? "Sửa bài tập" : "Tạo bài tập", `
           <div class="field"><label for="afTitle">Tiêu đề</label><input type="text" id="afTitle" value="${a ? VS.esc(a.title) : ""}" placeholder="Ví dụ: Khử Gauss cơ bản"><div class="err"></div></div>
           <div class="field-row">
             <div class="field"><label for="afLesson">Gắn với bài giảng</label><select id="afLesson">${lessons.map(l => `<option value="${l.id}" ${a && a.lessonId === l.id ? "selected" : ""}>${VS.esc(l.title)}</option>`).join("")}</select></div>
+            <div class="field"><label for="afCourse">Giao cho lớp (khoá học)</label><select id="afCourse">${courseOptions(assignedCourse)}</select><div class="xs muted mt-8">Chọn lớp để chỉ sinh viên đã được duyệt ghi danh lớp đó thấy bài này.</div></div>
+          </div>
+          <div class="field-row">
             <div class="field"><label for="afType">Loại</label><select id="afType"><option value="trac_nghiem" ${a && a.type === "trac_nghiem" ? "selected" : ""}>Trắc nghiệm</option><option value="tu_luan" ${a && a.type === "tu_luan" ? "selected" : ""}>Tự luận</option></select></div>
+            <div class="field"><label for="afStatus">Trạng thái</label><select id="afStatus"><option value="open" ${a && a.status === "open" ? "selected" : ""}>Đang mở</option><option value="closed" ${a && a.status === "closed" ? "selected" : ""}>Đã đóng</option></select></div>
           </div>
           <div class="field-row">
             <div class="field"><label for="afDiff">Độ khó</label><select id="afDiff"><option value="de" ${a && a.difficulty === "de" ? "selected" : ""}>Dễ</option><option value="trung_binh" ${a && a.difficulty === "trung_binh" ? "selected" : ""}>Trung bình</option><option value="kho" ${a && a.difficulty === "kho" ? "selected" : ""}>Khó</option></select></div>
             <div class="field"><label for="afDue">Hạn nộp</label><input type="date" id="afDue" value="${a ? a.dueDate : ""}"><div class="err"></div></div>
-            <div class="field"><label for="afStatus">Trạng thái</label><select id="afStatus"><option value="open" ${a && a.status === "open" ? "selected" : ""}>Đang mở</option><option value="closed" ${a && a.status === "closed" ? "selected" : ""}>Đã đóng</option></select></div>
           </div>
           <div class="field"><label for="afNote">Ghi chú cho sinh viên</label><textarea id="afNote" rows="2">${a ? VS.esc(a.note || "") : ""}</textarea></div>
           ${questionPicker(a ? a.questionIds : [], a ? a.type : "trac_nghiem", "af")}
@@ -196,8 +209,9 @@
           const ids = [...document.querySelectorAll("#afPicker input:checked")].map(i => Number(i.value));
           err($("#afPicker"), ids.length === 0 ? "Chọn ít nhất một câu hỏi." : ""); if (!ids.length) ok = false;
           if (!ok) return;
+          const courseVal = $("#afCourse").value;
           const payload = {
-            title: title.value.trim(), lessonId: Number($("#afLesson").value), type: $("#afType").value,
+            title: title.value.trim(), courseId: courseVal ? Number(courseVal) : null, lessonId: Number($("#afLesson").value), type: $("#afType").value,
             difficulty: $("#afDiff").value, dueDate: due.value, status: $("#afStatus").value,
             note: $("#afNote").value.trim(), questionIds: ids
           };
@@ -211,17 +225,20 @@
       /* ---------------- Đề kiểm tra ---------------- */
       function renderExams() {
         const needle = state.eq.toLowerCase().trim();
-        const list = db.exams.filter(e => !needle || e.title.toLowerCase().includes(needle));
+        let list = db.exams.filter(e => !needle || e.title.toLowerCase().includes(needle));
+        if (state.ec !== "all") list = list.filter(e => String(VS.assignScope.courseIdOf(e, db)) === state.ec);
         $("#tabPanel").innerHTML = `
           <div class="am-toolbar">
             <input type="search" class="search" id="eSearch" placeholder="Tìm đề kiểm tra…" value="${VS.esc(state.eq)}" aria-label="Tìm đề kiểm tra">
+            <select id="eClass" aria-label="Lớp học" class="vs-inline-30e741d98e">${courseFilterOptions}</select>
             <button class="btn btn-primary btn-sm" id="newExam">+ Tạo đề kiểm tra</button>
           </div>
           <div class="card vs-inline-22a267439b">
             <div class="table-wrap"><table class="tbl">
-              <thead><tr><th>Đề</th><th>Số câu</th><th>Thời gian</th><th>Trạng thái</th><th>Lượt làm</th><th></th></tr></thead>
+              <thead><tr><th>Đề</th><th>Lớp</th><th>Số câu</th><th>Thời gian</th><th>Trạng thái</th><th>Lượt làm</th><th></th></tr></thead>
               <tbody>${list.length ? list.map(e => `<tr>
                 <td><b>${VS.esc(e.title)}</b><div class="xs muted">${VS.esc((e.description || "").slice(0, 80))}</div></td>
+                <td class="small muted">${VS.esc(courseName(VS.assignScope.courseIdOf(e, db)))}</td>
                 <td>${e.questionIds.length}</td>
                 <td>${e.minutes} phút</td>
                 <td>${VS.badge(e.status)}</td>
@@ -231,13 +248,14 @@
                   <button class="btn btn-ghost btn-xs" data-toggle="${e.id}">${e.status === "published" ? "Thu hồi" : "Xuất bản"}</button>
                   <button class="btn btn-ghost btn-xs vs-inline-497726e8c9" data-del="${e.id}">Xoá</button>
                 </div></td>
-              </tr>`).join("") : `<tr><td colspan="6"><div class="empty vs-inline-669b48f4b8"><p class="small muted">Chưa có đề kiểm tra.</p></div></td></tr>`}</tbody>
+              </tr>`).join("") : `<tr><td colspan="7"><div class="empty vs-inline-669b48f4b8"><p class="small muted">Chưa có đề kiểm tra.</p></div></td></tr>`}</tbody>
             </table></div>
           </div>`;
         $("#eSearch").oninput = (e) => {
           state.eq = e.target.value; renderExams();
           const el = $("#eSearch"); el.focus(); el.setSelectionRange(el.value.length, el.value.length);
         };
+        $("#eClass").onchange = (e) => { state.ec = e.target.value; renderExams(); };
         $("#newExam").onclick = () => examForm(null);
         VS.$$("#tabPanel [data-edit]").forEach(b => b.onclick = () => examForm(Number(b.dataset.edit)));
         VS.$$("#tabPanel [data-toggle]").forEach(b => b.onclick = () => {
@@ -255,11 +273,15 @@
 
       function examForm(id) {
         const e = id ? db.exams.find(x => x.id === id) : null;
+        const assignedCourse = e ? VS.assignScope.courseIdOf(e, db) : 1;
         openForm(e ? "Sửa đề kiểm tra" : "Tạo đề kiểm tra", `
           <div class="field"><label for="efTitle">Tên đề</label><input type="text" id="efTitle" value="${e ? VS.esc(e.title) : ""}" placeholder="Ví dụ: Kiểm tra cuối kỳ"><div class="err"></div></div>
           <div class="field"><label for="efDesc">Mô tả</label><textarea id="efDesc" rows="2">${e ? VS.esc(e.description || "") : ""}</textarea></div>
           <div class="field-row">
             <div class="field"><label for="efMin">Thời gian (phút)</label><input type="number" id="efMin" min="5" max="180" value="${e ? e.minutes : 30}"><div class="err"></div></div>
+            <div class="field"><label for="efCourse">Giao cho lớp (khoá học)</label><select id="efCourse">${courseOptions(assignedCourse)}</select></div>
+          </div>
+          <div class="field-row">
             <div class="field"><label for="efStatus">Trạng thái</label><select id="efStatus"><option value="draft" ${e && e.status === "draft" ? "selected" : ""}>Bản nháp</option><option value="published" ${e && e.status === "published" ? "selected" : ""}>Xuất bản</option></select></div>
           </div>
           ${questionPicker(e ? e.questionIds : [], null, "ef")}
@@ -272,9 +294,10 @@
           const ids = [...document.querySelectorAll("#efPicker input:checked")].map(i => Number(i.value));
           err($("#efPicker"), ids.length < 2 ? "Đề cần ít nhất 2 câu hỏi." : ""); if (ids.length < 2) ok = false;
           if (!ok) return;
-          const payload = { title: title.value.trim(), description: $("#efDesc").value.trim(), minutes: m, status: $("#efStatus").value, questionIds: ids };
+          const courseVal = $("#efCourse").value;
+          const payload = { title: title.value.trim(), description: $("#efDesc").value.trim(), minutes: m, courseId: courseVal ? Number(courseVal) : null, status: $("#efStatus").value, questionIds: ids };
           if (e) Object.assign(e, payload);
-          else db.exams.push(Object.assign({ id: VS.uid("exams"), courseId: 1, createdAt: VS.today() }, payload));
+          else db.exams.push(Object.assign({ id: VS.uid("exams"), createdAt: VS.today() }, payload));
           VS.save(); dlg.close(); render(); VS.toast(e ? "Đã cập nhật đề." : "Đã tạo đề kiểm tra.");
         });
         bindPicker("ef");

@@ -13,7 +13,8 @@ window.VS_SEED = {
     { id: 8, name: "Bùi Anh Khoa", email: "khoa@vs.edu.vn", password: "123456", role: "student", status: "pending", joinedAt: "2026-11-21", bio: "", completedLessons: [] },
     { id: 9, name: "ThS. Vũ Ngọc Chinh", email: "teacher@vs.edu.vn", password: "123456", role: "teacher", status: "active", joinedAt: "2026-07-01", bio: "Giảng viên Bộ môn Toán ứng dụng, phụ trách CSE122.", completedLessons: [] },
     { id: 10, name: "ThS. Trần Xuân Hòa", email: "hoa@vs.edu.vn", password: "123456", role: "teacher", status: "active", joinedAt: "2026-07-01", bio: "", completedLessons: [] },
-    { id: 11, name: "Quản trị viên", email: "admin@vs.edu.vn", password: "123456", role: "admin", status: "active", joinedAt: "2026-06-01", bio: "Quản trị hệ thống VectorSpace.", completedLessons: [] }
+    { id: 11, name: "Quản trị viên", email: "admin@vs.edu.vn", password: "123456", role: "admin", status: "active", joinedAt: "2026-06-01", bio: "Quản trị hệ thống VectorSpace.", completedLessons: [] },
+    { id: 12, name: "Huỳnh Lan Chi", email: "chi@vs.edu.vn", password: "123456", role: "student", status: "active", joinedAt: "2026-11-23", bio: "", completedLessons: [1] }
   ],
 
   courses: [
@@ -247,12 +248,12 @@ window.VS_SEED = {
   ],
 
   assignments: [
-    { id: 1, lessonId: 3, title: "Khử Gauss nâng cao", type: "trac_nghiem", difficulty: "trung_binh", dueDate: "2026-12-05", status: "open", questionIds: [2, 6, 10], note: "Làm trên máy tính từng bước rồi đối chiếu đáp án." },
-    { id: 2, lessonId: 2, title: "Tự luận: Định thức & ứng dụng", type: "tu_luan", difficulty: "kho", dueDate: "2026-12-10", status: "open", questionIds: [17, 18], note: "Trình bày biện luận đầy đủ, ghi rõ các trường hợp." },
-    { id: 3, lessonId: 4, title: "Trắc nghiệm: Không gian vector", type: "trac_nghiem", difficulty: "de", dueDate: "2026-12-03", status: "open", questionIds: [5, 9, 12], note: "" },
-    { id: 4, lessonId: 5, title: "Tự luận: Cơ sở & chiều", type: "tu_luan", difficulty: "kho", dueDate: "2026-12-15", status: "open", questionIds: [16, 20], note: "Chứng minh hoặc nêu phản ví dụ rõ ràng." },
-    { id: 5, lessonId: 6, title: "Ôn tập: Ánh xạ tuyến tính", type: "trac_nghiem", difficulty: "trung_binh", dueDate: "2026-12-12", status: "open", questionIds: [7, 8, 11], note: "" },
-    { id: 6, lessonId: 1, title: "Bài tập tổng hợp chương 1", type: "trac_nghiem", difficulty: "de", dueDate: "2026-11-30", status: "closed", questionIds: [1, 3, 4], note: "Đã đóng để chấm điểm." }
+    { id: 1, courseId: 1, lessonId: 3, title: "Khử Gauss nâng cao", type: "trac_nghiem", difficulty: "trung_binh", dueDate: "2026-12-05", status: "open", questionIds: [2, 6, 10], note: "Làm trên máy tính từng bước rồi đối chiếu đáp án." },
+    { id: 2, courseId: 1, lessonId: 2, title: "Tự luận: Định thức & ứng dụng", type: "tu_luan", difficulty: "kho", dueDate: "2026-12-10", status: "open", questionIds: [17, 18], note: "Trình bày biện luận đầy đủ, ghi rõ các trường hợp." },
+    { id: 3, courseId: 1, lessonId: 4, title: "Trắc nghiệm: Không gian vector", type: "trac_nghiem", difficulty: "de", dueDate: "2026-12-03", status: "open", questionIds: [5, 9, 12], note: "" },
+    { id: 4, courseId: 1, lessonId: 5, title: "Tự luận: Cơ sở & chiều", type: "tu_luan", difficulty: "kho", dueDate: "2026-12-15", status: "open", questionIds: [16, 20], note: "Chứng minh hoặc nêu phản ví dụ rõ ràng." },
+    { id: 5, courseId: 1, lessonId: 6, title: "Ôn tập: Ánh xạ tuyến tính", type: "trac_nghiem", difficulty: "trung_binh", dueDate: "2026-12-12", status: "open", questionIds: [7, 8, 11], note: "" },
+    { id: 6, courseId: 1, lessonId: 1, title: "Bài tập tổng hợp chương 1", type: "trac_nghiem", difficulty: "de", dueDate: "2026-11-30", status: "closed", questionIds: [1, 3, 4], note: "Đã đóng để chấm điểm." }
   ],
 
   exams: [
@@ -602,10 +603,27 @@ giữ nguyên các vector dọc đường y = -x. Đây là “phép kéo giãn 
     { id: 5, studentId: 6, kind: "assignment", refId: 1, title: "Khử Gauss nâng cao", score: 9, maxScore: 10, status: "graded", submittedAt: "2026-11-11", feedback: "Rất tốt, trình bày rõ ràng từng bước.", essayText: "", answers: {} },
     { id: 6, studentId: 1, kind: "exam", refId: 1, title: "Kiểm tra giữa kỳ — Đại số tuyến tính", score: 6, maxScore: 6, status: "graded", submittedAt: "2026-11-18", feedback: "Phần trắc nghiệm đạt 6/6. Tự luận đã chấm: 3/4. Tổng 9/10.", essayText: "Câu 14: 2u-v = (0,4,-5); u·v = -1. Câu 19: CH4 + 2O2 → CO2 + 2H2O.", answers: { 1: 0, 2: 1, 3: 1, 4: 1, 6: 2, 7: 0, 10: 2, 12: 2 } },
     { id: 7, studentId: 7, kind: "assignment", refId: 4, title: "Tự luận: Cơ sở & chiều", score: null, maxScore: 10, status: "pending", submittedAt: "2026-11-21", feedback: "", essayText: "Câu 16: rank bằng 2 do dòng 2 gấp đôi dòng 1, không gian nghiệm có cơ sở (-1, -1, 1). Câu 20: trị riêng 3 và 1, vector riêng (1,1) và (1,-1), chéo hoá được vì có 2 vector riêng độc lập. Ý nghĩa: giãn theo đường y=x.", answers: {} },
-    { id: 8, studentId: 2, kind: "exam", refId: 1, title: "Kiểm tra giữa kỳ — Đại số tuyến tính", score: 5.25, maxScore: 6, status: "graded", submittedAt: "2026-11-18", feedback: "Trắc nghiệm 5.25/6 — xem lại câu hạng ma trận.", essayText: "Câu 14 em tính 2u−v=(0,4,−5).", answers: { 1: 0, 2: 1, 3: 1, 4: 0, 6: 3, 7: 0, 10: 2, 12: 2 } }
+    { id: 8, studentId: 2, kind: "exam", refId: 1, title: "Kiểm tra giữa kỳ — Đại số tuyến tính", score: 5.25, maxScore: 6, status: "graded", submittedAt: "2026-11-18", feedback: "Trắc nghiệm 5.25/6 — xem lại câu hạng ma trận; tự luận làm đúng phần cân bằng hoá học, còn thiếu ý ở câu 14.", essayText: "Câu 14: em tính 2u−v=(0,4,−5). Câu 19: CH4 + 2O2 → CO2 + 2H2O.", answers: { 1: 0, 2: 1, 3: 1, 4: 0, 6: 3, 7: 0, 10: 2, 12: 2 } },
+    { id: 9, studentId: 4, kind: "assignment", refId: 2, title: "Tự luận: Định thức & ứng dụng", score: null, maxScore: 10, status: "pending", submittedAt: "2026-11-22", feedback: "", essayText: "Câu 17: Em tính det M = -(m-1)²(m+2). Nếu m khác 1 và -2 thì hệ có nghiệm duy nhất. Khi m = 1 em thấy các phương trình trùng nhau nên vô số nghiệm. Khi m = -2 thì vô nghiệm. Câu 18: em áp dụng det(2A) = 2·det A rồi cộng các định thức.", answers: {} },
+    { id: 10, studentId: 6, kind: "assignment", refId: 2, title: "Tự luận: Định thức & ứng dụng", score: 9, maxScore: 10, status: "graded", submittedAt: "2026-11-20", feedback: "Tổng hợp đúng cả hai câu, điều kiện duy nhất / vô số / vô nghiệm nêu rõ.", essayText: "Câu 17: Lập det M = -(m-1)²(m+2). Nếu m ∉ {1, -2}: nghiệm duy nhất. m = 1: vô số nghiệm. m = -2: vô nghiệm. Câu 18: det(2A·B⁻¹·Aᵀ) = det(2A)·det(B⁻¹)·det(Aᵀ) = 8·(1/-3)·2 = -16/3.", answers: {} },
+    { id: 11, studentId: 7, kind: "exam", refId: 2, title: "Luyện đề cuối kỳ", score: null, maxScore: 6, status: "pending", submittedAt: "2026-11-23", feedback: "", essayText: "Câu 20: M = [[2,1],[1,2]] có trị riêng 3 và 1; vector riêng (1,1) và (1,-1), chéo hoá được vì có 2 vector riêng độc lập.", answers: { 1: 0, 2: 1, 3: 1, 4: 1, 6: 2, 7: 0, 10: 2, 12: 2 } },
+    { id: 12, studentId: 12, kind: "assignment", refId: 2, title: "Tự luận: Định thức & ứng dụng", score: null, maxScore: 10, status: "pending", submittedAt: "2026-11-24", feedback: "", essayText: "Câu 17: Em lập det M = -(m-1)²(m+2). Nếu m khác 1 và -2 thì hệ có nghiệm duy nhất. Khi m = 1 các phương trình trùng nhau nên vô số nghiệm. Khi m = -2 thì vô nghiệm. Câu 18: det(2A·B⁻¹·Aᵀ) = det(2A) · det(B⁻¹) · det(Aᵀ) = 8 · (1/-3) · 2 = -16/3.", answers: {} },
+    { id: 13, studentId: 12, kind: "exam", refId: 1, title: "Kiểm tra giữa kỳ — Đại số tuyến tính", score: 5.5, maxScore: 6, status: "graded", submittedAt: "2026-11-18", feedback: "Trắc nghiệm tốt; tự luận cần trình bày đủ bước cho câu 14.", essayText: "Câu 14: 2u−v = (0,4,−5). Câu 19: CH4 + 2O2 → CO2 + 2H2O.", answers: { 1: 0, 2: 1, 3: 1, 4: 1, 6: 2, 7: 0, 10: 2, 12: 2 } }
   ],
 
-  enrollments: [],
+  enrollments: [
+    { id: 1, courseId: 1, studentId: 1, status: "approved", requestedAt: "2026-11-02 08:10", reviewedAt: "2026-11-02 09:00", reviewedBy: 9 },
+    { id: 2, courseId: 1, studentId: 2, status: "approved", requestedAt: "2026-11-02 08:20", reviewedAt: "2026-11-02 09:05", reviewedBy: 9 },
+    { id: 3, courseId: 1, studentId: 3, status: "approved", requestedAt: "2026-11-02 08:30", reviewedAt: "2026-11-02 09:10", reviewedBy: 9 },
+    { id: 4, courseId: 1, studentId: 4, status: "approved", requestedAt: "2026-11-03 08:15", reviewedAt: "2026-11-03 09:00", reviewedBy: 9 },
+    { id: 5, courseId: 1, studentId: 5, status: "approved", requestedAt: "2026-11-03 08:40", reviewedAt: "2026-11-03 09:05", reviewedBy: 9 },
+    { id: 6, courseId: 1, studentId: 6, status: "approved", requestedAt: "2026-11-04 08:05", reviewedAt: "2026-11-04 09:00", reviewedBy: 9 },
+    { id: 7, courseId: 1, studentId: 7, status: "approved", requestedAt: "2026-11-04 08:25", reviewedAt: "2026-11-04 09:10", reviewedBy: 9 },
+    { id: 8, courseId: 1, studentId: 8, status: "pending", requestedAt: "2026-11-20 10:15" },
+    { id: 9, courseId: 2, studentId: 2, status: "approved", requestedAt: "2026-11-05 08:00", reviewedAt: "2026-11-05 09:00", reviewedBy: 10 },
+    { id: 10, courseId: 2, studentId: 6, status: "pending", requestedAt: "2026-11-21 14:30" },
+    { id: 11, courseId: 1, studentId: 12, status: "approved", requestedAt: "2026-11-23 08:10", reviewedAt: "2026-11-23 09:00", reviewedBy: 9 }
+  ],
 
   qa: [
     {
