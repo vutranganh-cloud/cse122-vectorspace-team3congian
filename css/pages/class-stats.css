@@ -1,4 +1,6 @@
 .cs-charts { display: grid; grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr)); gap: 16px; }
+.cs-enrollment-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.cs-account-requests .tbl td:last-child { min-width: 260px; }
     .cs-charts > * { grid-column: span 6; }
     @media (max-width: 860px) { .cs-charts > :nth-child(n) { grid-column: 1 / -1; } }
     .cs-chart-box { height: 230px; }
