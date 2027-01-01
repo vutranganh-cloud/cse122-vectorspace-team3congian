@@ -33,6 +33,8 @@
   <script src="../js/mascots.js"></script>
   <script src="../js/banner.js"></script>
   <script src="../js/modules/sim2d.js"></script>
+  <script src="../js/modules/gl3d.js"></script>
+  <script src="../js/modules/lab3d-kit.js"></script>
   <script>
     (function () {
       const $ = VS.$;
@@ -92,23 +94,27 @@
           <hr class="hr">
           <a class="btn btn-ghost btn-sm btn-block" href="courses.html">← Về khóa học</a>`;
 
-        const simBlock = lesson.hasSim ? `
+        const simKey = lesson.sim || (lesson.hasSim ? "span" : "");
+        const app = lesson.apps || null;
+        const skills = Array.isArray(lesson.skills) ? lesson.skills : [];
+        const appsBlock = (app || skills.length) ? `
+          <div class="card card-pad mt-24">
+            <div class="flex between flex-wrap mb-16">
+              <div><span class="eyebrow">Ứng dụng thực tế</span><h3 class="mt-8">${VS.esc(app ? app.title : "Ứng dụng của bài học")}</h3></div>
+              <span class="badge badge-accent">${course.code}</span>
+            </div>
+            ${app && app.examples ? `<ul class="app-examples">${app.examples.map(e => `<li><span class="app-dot">▸</span><span>${VS.esc(e)}</span></li>`).join("")}</ul>` : ""}
+            ${skills.length ? `<div class="mt-16"><b class="small">Bạn áp dụng được ngay:</b><div class="flex flex-wrap mt-8 app-skills">${skills.map(s => `<span class="app-skill">${VS.esc(s)}</span>`).join("")}</div></div>` : ""}
+          </div>` : "";
+        const simBlock = simKey ? `
           <div class="card card-pad mt-24">
             <div class="flex between flex-wrap mb-16 vs-inline-f3d7ce7732">
-              <div><h3>Mô phỏng: span của hai vector</h3><p class="muted small">αu + βv quét toàn bộ bao tuyến tính của {u, v}.</p></div>
+              <div><h3>Mô phỏng 3D trực quan</h3><p class="muted small">Kéo để xoay không gian, cuộn để phóng to — quan sát trực tiếp khái niệm của bài.</p></div>
               <a class="btn btn-ghost btn-sm" href="vector-visual.html">Mở lab 3D</a>
             </div>
-            <div class="canvas-box canvas-h-320 vs-inline-2b583d7389"><canvas id="spanCv"></canvas></div>
-            <div class="field-row">
-              <div class="field"><label>α = <b id="av">0.8</b></label><input type="range" id="ra" min="-2" max="2" step="0.1" value="0.8"></div>
-              <div class="field"><label>β = <b id="bv">0.8</b></label><input type="range" id="rb" min="-2" max="2" step="0.1" value="0.8"></div>
-            </div>
-            <div class="flex flex-wrap vs-inline-17dd99a096">
-              <button class="chip active" data-vec="indep">Độc lập tuyến tính</button>
-              <button class="chip" data-vec="dep">Phụ thuộc tuyến tính</button>
-              <button class="chip" data-vec="same">Cùng phương</button>
-            </div>
-            <div class="notice small" id="spanInfo"></div>
+            <div class="canvas-box canvas-h-340" id="sim3dBox"><canvas id="sim3dCv" aria-label="Mô phỏng 3D của bài học"></canvas></div>
+            <div id="sim3dControls" class="sim3d-controls mt-16"></div>
+            <div class="notice small" id="sim3dInfo"></div>
           </div>` : "";
 
         main.innerHTML = `
@@ -134,6 +140,7 @@
             ${lesson.objectives ? `<hr class="hr"><b>Mục tiêu bài học</b><ul class="mt-8 vs-inline-662e3d569f">${lesson.objectives.map(o => `<li>${o}</li>`).join("")}</ul>` : ""}
           </div>
           ${simBlock}
+          ${appsBlock}
           ${related.length ? `<div class="card card-pad mt-24">
             <h3 class="mb-8">Bài tập liên quan</h3>
             ${related.map(a => `<div class="flex between flex-wrap vs-inline-509bfcfec0">
@@ -149,33 +156,185 @@
                       ${next ? `<a class="btn btn-primary btn-sm" href="lesson-view.html?id=${next.id}">${next.title} →</a>` : ""}`; })()}
           </div>`;
 
-        if (lesson.hasSim) {
-          const vecSets = {
-            indep: { u: [2, 1], v: [-0.5, 2] },
-            dep: { u: [1.5, 1], v: [3, 2] },
-            same: { u: [2, 0.5], v: [2, 0.5] }
+        if (simKey && VS.LAB3D) {
+          const cv = $("#sim3dCv");
+          const host = $("#sim3dControls");
+          const info = $("#sim3dInfo");
+          const lab = VS.LAB3D.make(simKey, cv);
+          const ctl = (label, id, min, max, step, val) =>
+            `<div class="field"><label for="${id}">${label} = <b id="${id}V">${val}</b></label><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}"></div>`;
+          const vecCtl = (name, comps, vals) => comps.map((c, i) =>
+            `<div class="field"><label>${name}<sub>${i + 1}</sub></label><input type="number" step="0.5" id="vec-${name}-${i}" value="${vals[i]}"></div>`).join("");
+          let controlsHTML = "";
+          const apply = () => { };
+          // Trạng thái hiển thị (đồng bộ với lab) để dùng trong chú thích
+          const simState = { k: 2, ridge: false, n: 3 };
+          const showInfo = () => {
+            const st = simState;
+            const r = lab.result();
+            info.className = "notice small";
+            if (simKey === "dot") {
+              info.innerHTML = `u·v = <b>${VS.LAB3D.fmt(r.dot)}</b> · ‖u‖ = ${VS.LAB3D.fmt(r.nu)} · ‖v‖ = ${VS.LAB3D.fmt(r.nv)} · cos θ = <b>${VS.LAB3D.fmt(r.cos)}</b> → θ = <b>${r.ang.toFixed(1)}°</b>. ` +
+                (r.ang > 89.9 && r.ang < 90.1 ? "Hai vector <b>vuông góc</b> (u·v ≈ 0)." : r.cos > 0 ? "Góc nhọn — cùng hướng." : "Góc tù — ngược hướng.") +
+                ` Cauchy–Schwarz: |u·v| ≤ ‖u‖‖v‖ ${r.cauchy ? "✓" : "✗"}.`;
+            } else if (simKey === "ortho") {
+              info.innerHTML = `Toạ độ theo cơ sở trực chuẩn: v = <b>${r.coords.map(VS.LAB3D.fmt).join("·e₁, ")}…</b> · ‖v‖² = ${VS.LAB3D.fmt(r.norm2)} = tổng bình phương các toạ độ — chính là định lý Pythagore tổng quát.`;
+            } else if (simKey === "proj") {
+              info.innerHTML = `Hình chiếu lên mặt phẳng: <b>${VS.LAB3D.fmt(r.foot[0])}, ${VS.LAB3D.fmt(r.foot[1])}, ${VS.LAB3D.fmt(r.foot[2])}</b> · khoảng cách vuông góc ‖v⊥‖ = <b>${VS.LAB3D.fmt(r.dist)}</b>. Đoạn nét đứt luôn vuông góc mặt phẳng.`;
+            } else if (simKey === "gs") {
+              info.innerHTML = r.dependent ? "v₂ đã là bội của v₁ (hoặc nằm trong span) ⇒ sau khi trừ phần chồng lên u₁, u₂ co về <b>vector 0</b> → bộ vector phụ thuộc tuyến tính." : `Gram–Schmidt: ‖u₂‖ = <b>${VS.LAB3D.fmt(r.n2)}</b>, ‖u₃‖ = <b>${VS.LAB3D.fmt(r.n3)}</b> — ba vector trực giao (màu mảnh) độc lập tuyến tính, tạo cơ sở mới.`;
+            } else if (simKey === "lsq") {
+              info.innerHTML = `Nghiệm bình phương tối thiểu: x̂ = (${VS.LAB3D.fmt(r.x[0])}, ${VS.LAB3D.fmt(r.x[1])}) · phần dư ‖b − Ax̂‖ = <b>${VS.LAB3D.fmt(r.residual)}</b> — phần dư vuông góc với không gian cột C(A).`;
+            } else if (simKey === "svd") {
+              info.innerHTML = r.rank === 3 ? `rank = 3: ellipsoid đầy đủ 3 bán trục σ = (${VS.LAB3D.fmt(r.sv[0])}, ${VS.LAB3D.fmt(r.sv[1])}, ${VS.LAB3D.fmt(r.sv[2])}).` : r.rank === 2 ? "rank = 2: bán trục σ₃ = 0 → ellipsoid bị ép thành <b>mặt phẳng</b> (mất chiều thứ 3)." : "rank = 1: bị ép thành <b>đoạn thẳng</b> theo hướng σ₁.";
+            } else if (simKey === "quad") {
+              info.innerHTML = `Dạng toàn phương xᵀAx với trị riêng (${r.eigs.map(VS.LAB3D.fmt).join(", ")}) ⇒ <b>${r.type}</b>. ` + (r.type === "xác định dương" ? "Mọi vector khác 0 cho q(x) > 0 — điểm gốc là cực tiểu." : r.type === "không xác định" ? "Có λ dương và âm → bề mặt yên ngựa." : "");
+            } else if (simKey === "fourier") {
+              info.innerHTML = `Tín hiệu = tổng đóng góp của các sóng: a₁ = ${VS.LAB3D.fmt(r.a[0])}, a₂ = ${VS.LAB3D.fmt(r.a[1])}, a₃ = ${VS.LAB3D.fmt(r.a[2])}. Mỗi hệ số Fourier là hình chiếu của tín hiệu lên một sóng trực giao.`;
+            } else if (simKey === "cov") {
+              info.innerHTML = `Phương sai theo 3 trục chính: λ = (${r.lam.map(VS.LAB3D.fmt).join(", ")}) · phần trăm: ${r.pct.map(x => Math.round(x) + "%").join(" / ")}. PCI₁ nắm nhiều phương sai nhất — giữ trục này là giữ lại phần lớn “thông tin” của đám mây.`;
+            } else if (simKey === "reg") {
+              info.innerHTML = `MSE = <b>${VS.LAB3D.fmt(r.loss)}</b> (${st.ridge ? "có phạt λ‖w‖² → ridge" : "không phạt"}). Đường nét đứt = lỗi từng điểm dữ liệu tới mặt phẳng dự báo; kéo hệ số w để giảm MSE.`;
+            } else if (simKey === "neural") {
+              info.innerHTML = `Độ chính xác phân loại trên 60 điểm: <b>${Math.round(r.acc * 100)}%</b>. Đường xanh là w·x + b = 0; vector cam là trọng số w — pháp tuyến của đường phân cách.`;
+            } else if (simKey === "dyn") {
+              info.innerHTML = `Sau ${st.k} bước lặp: ‖Aᵏv‖ = <b>${VS.LAB3D.fmt(r.norm)}</b> (tỷ lệ so với ban đầu: <b>${VS.LAB3D.fmt(r.growth)}×</b>). |λ| > 1 ⇒ hướng này phình to; mọi hướng khác dần về hướng vector riêng.`;
+            } else if (simKey === "markov") {
+              info.innerHTML = `Phân bố sau ${st.n} bước: (${r.pN.map(VS.LAB3D.fmt).join(", ")}) — ${r.stable ? "<b>đã ổn định</b>: đây là vector riêng của Tᵀ ứng với λ = 1." : "chưa ổn định — tăng số bước để hội tụ về phân bố dừng."}`;
+            } else if (simKey === "net") {
+              info.innerHTML = `Cân bằng nút B: vào ${VS.LAB3D.fmt(r.flow[0] + r.flow[1])} = ra ${VS.LAB3D.fmt(r.flow[2] + 0)} + ... · chênh lệch hiện tại: <b>${VS.LAB3D.fmt(r.balanceB)}</b>. Cân bằng dòng tại mọi nút chính là hệ Ax = b.`;
+            } else if (simKey === "span") {
+              info.innerHTML = r.dependent ? "det[u v] = 0 → hai vector <b>phụ thuộc tuyến tính</b>; span chỉ là một đường thẳng (chiều 1)." : "det[u v] ≠ 0 → hai vector <b>độc lập tuyến tính</b>; span = mặt phẳng (chiều 2): mọi điểm đều biểu diễn được dạng αu + βv.";
+            } else if (simKey === "basis") {
+              info.innerHTML = r.rank === 3 ? "rank = 3 → ba vector <b>độc lập tuyến tính</b>, tạo thành cơ sở của ℝ³; số chiều = 3." : r.rank === 2 ? "rank = 2 → các vector <b>phụ thuộc tuyến tính</b>; span chỉ là mặt phẳng (chiều 2)." : "rank = 1 → span chỉ là một đường thẳng (chiều 1).";
+            } else if (simKey === "eigen") {
+              info.innerHTML = `Trị riêng λ = (${r.eigs.map(VS.LAB3D.fmt).join(", ")}) — mỗi vector riêng chỉ bị kéo dài/co lại theo hệ số λ, không đổi hướng (Av = λv). Ellipsoid là ảnh của hình cầu đơn vị.`;
+            } else if (simKey === "diag") {
+              info.innerHTML = `Chéo hoá: A = P D P⁻¹ với D = diag(${r.eigs.map(VS.LAB3D.fmt).join(", ")}). Ảnh của khối đơn vị là hộp chữ nhật nằm đúng 3 trục riêng.`;
+            } else if (simKey === "ev") {
+              info.innerHTML = `Ma trận mở rộng đưa về dạng bậc thang: hệ có <b>nghiệm duy nhất (1, 2, 3)</b> — giao điểm của ba mặt phẳng. Mỗi bước khử tương ứng làm lộ mặt phẳng tiếp theo.`;
+            } else if (simKey === "cg") {
+              info.innerHTML = `Liên hợp gradient trên A = diag(κ, 1): sau ${Math.min(st.k, 2)} bước (tối đa 2 vì không gian 2 chiều), nghiệm = (${VS.LAB3D.fmt(r.x[0])}, ${VS.LAB3D.fmt(r.x[1])}), ‖r‖ = <b>${r.residual.toFixed(3)}</b>. κ = ${r.kappa} ⇒ càng lớn κ càng khó hội tụ.`;
+            } else {
+              info.innerHTML = `det = <b>${VS.LAB3D.fmt(r.det)}</b> · |det| = thể tích ảnh của khối đơn vị = <b>${VS.LAB3D.fmt(r.volume)}</b> · rank = ${r.rank} · ${r.invertible ? "khả nghịch" : "không khả nghịch (làm dẹt không gian)"}.`;
+            }
           };
-          let vec = "indep";
-          const cv = $("#spanCv");
-          const draw = () => {
-            const { u: uu, v: vv } = vecSets[vec];
-            const a = parseFloat($("#ra").value), b = parseFloat($("#rb").value);
-            $("#av").textContent = a.toFixed(1);
-            $("#bv").textContent = b.toFixed(1);
-            const res = VS.SIM2.span(cv, { u: uu, v: vv, a, b, range: 5 });
-            const det = uu[0] * vv[1] - uu[1] * vv[0];
-            $("#spanInfo").className = "notice small" + (Math.abs(det) < 1e-9 ? " warn" : "");
-            $("#spanInfo").innerHTML = Math.abs(det) < 1e-9
-              ? `det[<i>u v</i>] = 0 → hai vector <b>phụ thuộc tuyến tính</b>. span chỉ là một đường thẳng (chiều 1); không thể tạo thành cơ sở của R².`
-              : `det[<i>u v</i>] = ${det.toFixed(2)} ≠ 0 → hai vector <b>độc lập tuyến tính</b>. span = toàn bộ R² (chiều 2): mọi điểm trong mặt phẳng đều biểu diễn được dạng αu + βv.`;
+          const bindRange = (id, setter) => {
+            const el = $("#" + id);
+            if (!el) return;
+            el.addEventListener("input", () => {
+              const v = parseFloat(el.value);
+              const labv = $("#" + id + "V"); if (labv) labv.textContent = v.toFixed(1);
+              setter(v); showInfo();
+            });
           };
-          ["ra", "rb"].forEach(idr => $("#" + idr).addEventListener("input", draw));
-          VS.$$("[data-vec]").forEach(ch => ch.addEventListener("click", () => {
-            vec = ch.dataset.vec;
-            VS.$$("[data-vec]").forEach(x => x.classList.toggle("active", x === ch));
-            draw();
-          }));
-          draw();
+          const bindMatrix = (id, setter) => {
+            const el = $("#" + id);
+            if (!el) return;
+            el.addEventListener("input", () => { setter(parseFloat(el.value)); showInfo(); });
+          };
+          // --- Nối control theo từng lab ---
+          if (simKey === "dot") {
+            controlsHTML = vecCtl("u", [0, 1, 2], [2, 1, 0.5]) + vecCtl("v", [0, 1, 2], [-1, 2, 1.5]);
+            host.innerHTML = controlsHTML;
+            ["u", "v"].forEach(name => [0, 1, 2].forEach(i => {
+              const el = $("#vec-" + name + "-" + i);
+              el.addEventListener("input", () => { lab.setVec(name, i, parseFloat(el.value) || 0); showInfo(); });
+            }));
+          } else if (simKey === "ortho") {
+            host.innerHTML = vecCtl("v", [0, 1, 2], [2, 1.2, 1]) + `<div class="xs muted">Trục e₁, e₂, e₃ trực chuẩn — mỗi thành phần là độ dài hình chiếu của v lên trục đó.</div>`;
+            [0, 1, 2].forEach(i => {
+              const el = $("#vec-v-" + i);
+              el.addEventListener("input", () => {
+                const v = [parseFloat($("#vec-v-0").value) || 0, parseFloat($("#vec-v-1").value) || 0, parseFloat($("#vec-v-2").value) || 0];
+                lab.set("v", v); showInfo();
+              });
+            });
+          } else if (simKey === "proj") {
+            host.innerHTML = vecCtl("v", [0, 1, 2], [2, 2, 1.6]) + `<div class="flex flex-wrap"><button class="chip active" data-n="0,1,0">mặt phẳng ngang</button><button class="chip" data-n="1,0,0">mặt phẳng đứng</button><button class="chip" data-n="1,1,0">mặt phẳng nghiêng</button></div>`;
+            [0, 1, 2].forEach(i => { const el = $("#vec-v-" + i); el.addEventListener("input", () => { lab.set("v", [parseFloat($("#vec-v-0").value) || 0, parseFloat($("#vec-v-1").value) || 0, parseFloat($("#vec-v-2").value) || 0]); showInfo(); }); });
+            host.querySelectorAll("[data-n]").forEach(b => b.addEventListener("click", () => { host.querySelectorAll("[data-n]").forEach(x => x.classList.toggle("active", x === b)); lab.set("n", b.dataset.n.split(",").map(Number)); showInfo(); }));
+          } else if (simKey === "gs") {
+            host.innerHTML = vecCtl("v₁", [0, 1, 2], [1, 0.5, 0]) + vecCtl("v₂", [0, 1, 2], [1.2, 1.6, 0.3]) + vecCtl("v₃", [0, 1, 2], [0.6, 0.8, 2]);
+            const readV = (n) => [0, 1, 2].map(i => parseFloat($(`#vec-${n}-${i}`).value) || 0);
+            ["v₁", "v₂", "v₃"].forEach(n => [0, 1, 2].forEach(i => {
+              $(`#vec-${n}-${i}`).addEventListener("input", () => { lab.set(n, readV(n)); showInfo(); });
+            }));
+          } else if (simKey === "lsq") {
+            host.innerHTML = vecCtl("b", [0, 1, 2], [1.2, 2.2, 0.6]) + ctl("Độ nghiêng mặt phẳng C(A)", "tilt", 0, 2, 0.1, 0.6);
+            [0, 1, 2].forEach(i => $(`#vec-b-${i}`).addEventListener("input", () => { lab.set("b", [0, 1, 2].map(j => parseFloat($(`#vec-b-${j}`).value) || 0)); showInfo(); }));
+            bindRange("tilt", v => lab.set("tilt", v));
+          } else if (simKey === "svd") {
+            host.innerHTML = ctl("σ₁", "s1", 0.2, 3, 0.1, 2.2) + ctl("σ₂", "s2", 0.2, 3, 0.1, 1.1) + ctl("σ₃", "s3", 0.2, 3, 0.1, 0.55) + ctl("Giữ hạng r", "rank", 1, 3, 1, 3);
+            bindRange("s1", v => lab.set("s1", v)); bindRange("s2", v => lab.set("s2", v)); bindRange("s3", v => lab.set("s3", v));
+            bindRange("rank", v => lab.set("rank", Math.round(v)));
+          } else if (simKey === "quad") {
+            host.innerHTML = ctl("λ₁", "l1", -2.5, 2.5, 0.1, 1.6) + ctl("λ₂", "l2", -2.5, 2.5, 0.1, 0.8);
+            bindRange("l1", v => lab.set("l1", v)); bindRange("l2", v => lab.set("l2", v));
+          } else if (simKey === "fourier") {
+            host.innerHTML = ctl("a₁ sin t", "a1", 0, 1.5, 0.05, 1) + ctl("a₂ cos 2t", "a2", 0, 1.5, 0.05, 0.6) + ctl("a₃ sin 3t", "a3", 0, 1.5, 0.05, 0.4);
+            ["a1", "a2", "a3"].forEach(k => bindRange(k, v => lab.set(k, v)));
+          } else if (simKey === "cov") {
+            host.innerHTML = ctl("Độ trải dữ liệu", "spread", 0.3, 1.6, 0.05, 1) + ctl("Số trục chính PCA", "n", 1, 3, 1, 2);
+            bindRange("spread", v => lab.set("spread", v)); bindRange("n", v => lab.set("n", Math.round(v)));
+          } else if (simKey === "reg") {
+            host.innerHTML = ctl("w₁", "w1", -2, 2.5, 0.05, 1.2) + ctl("w₂", "w2", -2, 2.5, 0.05, 0.6) + ctl("b", "b", -2, 2, 0.05, 0.4) + ctl("λ (ridge)", "lam", 0, 2, 0.05, 0) +
+              `<label class="check small"><input type="checkbox" id="ridgeOn"> Bật phạt L2 (ridge)</label>`;
+            ["w1", "w2", "b"].forEach(k => bindRange(k, v => lab.set(k, v)));
+            bindRange("lam", v => lab.set("lam", v));
+            $("#ridgeOn").addEventListener("change", (e) => { simState.ridge = e.target.checked; lab.set("ridge", simState.ridge); showInfo(); });
+          } else if (simKey === "neural") {
+            host.innerHTML = ctl("w₁", "w1", -2, 2.5, 0.05, 1.2) + ctl("w₂", "w2", -2, 2.5, 0.05, 0.8) + ctl("bias b", "bias", -2.5, 2.5, 0.05, -0.6);
+            ["w1", "w2", "bias"].forEach(k => bindRange(k, v => lab.set(k, v)));
+          } else if (simKey === "dyn") {
+            host.innerHTML = ctl("Số bước lặp k", "k", 0, 12, 1, 2) + ctl("Trị riêng λ", "lambda", 0.5, 1.6, 0.05, 1.35) + ctl("Góc xoay mỗi bước", "angle", 0, 1.2, 0.05, 0.3);
+            bindRange("k", v => { simState.k = Math.round(v); lab.set("k", simState.k); }); bindRange("lambda", v => lab.set("lambda", v)); bindRange("angle", v => lab.set("angle", v));
+          } else if (simKey === "markov") {
+            host.innerHTML = ctl("Số bước", "n", 0, 12, 1, 3) + `<div class="xs muted">Ma trận chuyển T (cột-stochastic): mỗi trạng thái giữ 60–70% và chia phần còn lại cho 2 trạng thái kia.</div>`;
+            bindRange("n", v => { simState.n = Math.round(v); lab.set("n", simState.n); });
+          } else if (simKey === "net") {
+            host.innerHTML = ctl("Dòng A→B", "x", 0, 3, 0.1, 1.2) + ctl("Dòng B→D", "s1", 0, 3, 0.1, 2) + ctl("Dòng C→D", "s2", 0, 3, 0.1, 1);
+            ["x", "s1", "s2"].forEach(k => bindRange(k, v => lab.set(k, v)));
+          } else if (simKey === "span") {
+            host.innerHTML = ctl("α", "a", -2, 2, 0.05, 0.8) + ctl("β", "b", -2, 2, 0.05, 0.8) + `<div class="xs muted">αu + βv quét toàn bộ bao tuyến tính của {u, v}.</div>`;
+            bindRange("a", v => lab.set("a", v)); bindRange("b", v => lab.set("b", v));
+          } else if (simKey === "basis") {
+            host.innerHTML = ctl("Kéo v₃ theo v₁ + v₂ (phụ thuộc)", "dep", 0, 1, 0.05, 0) + `<div class="xs muted">v₃ = (1−t)·v₃ᵍốc + t·(v₁ + v₂): t = 1 ⇒ ba vector phụ thuộc tuyến tính.</div>`;
+            bindRange("dep", v => {
+              const t = v; const v1 = [1.6, 0.4, 0.2], v2 = [0.3, 1.5, 0.4], v3 = [0.9, 1.9, 0.6];
+              const combo = [v1[0] + v2[0], v1[1] + v2[1], v1[2] + v2[2]];
+              lab.set("v3", [v3[0] * (1 - t) + combo[0] * t, v3[1] * (1 - t) + combo[1] * t, v3[2] * (1 - t) + combo[2] * t]);
+            });
+          } else if (simKey === "eigen" || simKey === "diag") {
+            host.innerHTML = ctl("λ₁", "l1", -2.5, 2.5, 0.1, 2) + ctl("λ₂", "l2", -2.5, 2.5, 0.1, 1) + ctl("λ₃", "l3", -2.5, 2.5, 0.1, 0.5);
+            ["l1", "l2", "l3"].forEach(k => bindRange(k, v => lab.set(k, v)));
+          } else if (simKey === "ev") {
+            host.innerHTML = ctl("Số mặt phẳng khử", "step", 1, 3, 1, 3) + `<div class="xs muted">Mỗi mặt phẳng = một phương trình của hệ. Giao của cả 3 mặt là nghiệm duy nhất.</div>`;
+            bindRange("step", v => lab.set("step", Math.round(v)));
+          } else if (simKey === "cg") {
+            host.innerHTML = ctl("Số điều kiện κ", "kap", 1, 12, 0.5, 4) + ctl("Số bước CG", "steps", 0, 2, 1, 2) + `<div class="xs muted">A = diag(κ, 1), b = (1, 1): CG giải chính xác sau ≤ 2 bước; đường vàng là các bước lặp.</div>`;
+            bindRange("kap", v => lab.set("kap", v));
+            bindRange("steps", v => { simState.k = Math.round(v); lab.set("steps", simState.k); });
+          } else if (simKey === "linear" || simKey === "matrix" || simKey === "det") {
+            host.innerHTML = `<div class="xs muted">Nhập ma trận 3×3 (hoặc bấm preset):</div>` +
+              [0, 1, 2].map(i => `<div class="field-row sim3d-matrow" data-row="${i}">` + [0, 1, 2].map(j => `<div class="field"><label>a${i + 1}${j + 1}</label><input type="number" step="0.25" data-m="${i}-${j}" value="${[[1, 0.45, 0], [0, 0.8, 0.25], [0.3, 0, 1]][i][j]}"></div>`).join("") + `</div>`).join("") +
+              `<div class="flex flex-wrap"><button class="chip" data-mpreset="rot">Xoay 45°</button><button class="chip" data-mpreset="scale">Co giãn ×2</button><button class="chip" data-mpreset="flat">Chiếu phẳng (det=0)</button><button class="chip" data-mpreset="shear">Shear</button><button class="chip" data-mpreset="id">I</button></div>`;
+            const readM = () => [[0, 0, 0], [0, 0, 0], [0, 0, 0]].map((_, i) => [0, 0, 0].map((_, j) => parseFloat(host.querySelector(`[data-m="${i}-${j}"]`).value) || 0));
+            const setM = (M) => { [0, 1, 2].forEach(i => [0, 1, 2].forEach(j => { host.querySelector(`[data-m="${i}-${j}"]`).value = M[i][j]; })); lab.set("M", M); showInfo(); };
+            host.querySelectorAll("[data-m]").forEach(el => el.addEventListener("input", () => { lab.set("M", readM()); showInfo(); }));
+            const presets = {
+              rot: [[0.707, -0.707, 0], [0.707, 0.707, 0], [0, 0, 1]],
+              scale: [[2, 0, 0], [0, 2, 0], [0, 0, 2]],
+              flat: [[1, 0, 0], [0, 1, 0], [0, 0, 0]],
+              shear: [[1, 0.8, 0], [0, 1, 0], [0, 0, 1]],
+              id: [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+            };
+            host.querySelectorAll("[data-mpreset]").forEach(b => b.addEventListener("click", () => {
+              host.querySelectorAll("[data-mpreset]").forEach(x => x.classList.toggle("active", x === b));
+              setM(presets[b.dataset.mpreset]);
+            }));
+          }
+          showInfo();
         }
 
         $("#doneBtn").addEventListener("click", () => {

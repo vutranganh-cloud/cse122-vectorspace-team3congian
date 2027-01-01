@@ -32,3 +32,13 @@
     .lesson-matrix-bracket { flex: 0 0 6px; border-top: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; }
     .lesson-matrix-bracket.is-left { border-left: 1.5px solid currentColor; }
     .lesson-matrix-bracket.is-right { border-right: 1.5px solid currentColor; }
+    .sim3d-controls { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: flex-end; }
+    .sim3d-controls .field { min-width: 130px; flex: 1 1 130px; }
+    .sim3d-controls input[type=range] { width: 100%; }
+    .sim3d-matrow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .sim3d-matrow .field input { width: 100%; }
+    .app-examples { list-style: none; padding: 0; margin: 0; }
+    .app-examples li { display: flex; gap: 8px; padding: 6px 0; font-size: 13.5px; line-height: 1.55; }
+    .app-dot { color: var(--accent); flex: 0 0 auto; }
+    .app-skills { gap: 8px; }
+    .app-skill { display: inline-block; padding: 5px 11px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 12px; line-height: 1.4; }

@@ -1,3 +1,8 @@
+.essay-list { max-height: 560px; overflow-y: auto; padding-right: 4px; }
+.essay-list::-webkit-scrollbar { width: 8px; }
+.essay-list::-webkit-scrollbar-thumb { background: var(--line); border-radius: 999px; }
+.ep-pager { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
+.ep-pager .xs { white-space: nowrap; }
 .ep-split > :first-child { grid-column: span 4; }
     .ep-split > :last-child { grid-column: span 8; }
     .ep-left { position: sticky; top: 84px; }
